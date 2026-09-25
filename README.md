@@ -6,7 +6,7 @@ The project combines:
 
 - Project research and requirements documentation.
 - Reference photos and technical PDFs.
-- A React/Vite espresso machine simulator prototype.
+- A React/Vite espresso machine simulator prototype for early testing only.
 - Hardware interface and testing notes for the HIL system.
 
 ## Main Documents
@@ -16,6 +16,8 @@ The project combines:
 - `nuova-simonelli-react-simulator/README.md` explains how to run the simulator prototype.
 
 ## Run The Simulator
+
+The current frontend is a temporary prototype/demo. It is included to show the project idea and test interactions, but it is not the final frontend that will be used in the finished system.
 
 ```bash
 cd nuova-simonelli-react-simulator
@@ -31,4 +33,3 @@ Then open the local URL printed by Vite.
 2. Commit small, clear changes.
 3. Open a pull request before merging to `main`.
 4. Do not commit `node_modules`, build output, temporary files, or private credentials.
-

@@ -2,6 +2,10 @@
 
 Interactive React/Vite prototype with a CSS-built espresso machine model.
 
+## Prototype Status
+
+This frontend is a temporary test/demo interface. It is included to show the current project idea and experiment with machine interactions, but it is not the final frontend that will be used in the finished system.
+
 ## Run
 
 ```bash
