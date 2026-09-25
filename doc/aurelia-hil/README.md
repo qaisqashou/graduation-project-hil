@@ -1,0 +1,53 @@
+# Aurelia HIL Project Documentation
+
+This folder separates the project data into focused Markdown files. The original combined table remains available at [Aurelia_MCD_Project_Data_Table.md](../Aurelia_MCD_Project_Data_Table.md), but this folder is intended to be easier to review, update, and use during implementation.
+
+## Document Map
+
+| File | Purpose |
+|---|---|
+| [01_machine_profile.md](01_machine_profile.md) | Confirmed machine facts, useful specifications, and project assumptions. |
+| [02_source_documents.md](02_source_documents.md) | What each PDF contains and how reliable it is for the project. |
+| [03_electrical_symbols_and_parts.md](03_electrical_symbols_and_parts.md) | Electrical diagram codes and important MCD spare-part codes. |
+| [04_control_board_04900714.md](04_control_board_04900714.md) | Control board facts, selected `04900714` evidence, the 2GR versus 3-4GR risk, and board-photo checklist. |
+| [05_signal_mapping_and_measurement.md](05_signal_mapping_and_measurement.md) | Tables to fill after measuring connectors, pins, voltage, and signal behavior. |
+| [06_hil_interface_and_safety.md](06_hil_interface_and_safety.md) | Safe hardware interface approach between the board and Arduino/ESP32. |
+| [07_simulation_model.md](07_simulation_model.md) | Virtual espresso machine behavior to simulate. |
+| [08_ai_knowledge_base.md](08_ai_knowledge_base.md) | Suggested AI data structure, logs, and evidence rules. |
+| [09_troubleshooting_rules.md](09_troubleshooting_rules.md) | Manual-based and project-based troubleshooting rules. |
+| [10_test_scenarios_and_fault_injection.md](10_test_scenarios_and_fault_injection.md) | HIL test cases and fault injection cases. |
+| [11_data_collection_checklists.md](11_data_collection_checklists.md) | Practical checklist for photos, measurements, and final missing data. |
+| [12_revised_requirements_specifications.md](12_revised_requirements_specifications.md) | Revised requirements/specifications responding to professor feedback about board inputs, board outputs, and off-the-shelf signal limits. |
+| [13_missing_before_travel.md](13_missing_before_travel.md) | Focused checklist of measurements and photos to collect before leaving the real machine and sensors. |
+| [14_machine_operation_scenarios.md](14_machine_operation_scenarios.md) | Timeline-style machine behavior scenarios from power-on through refill, heating, brewing, and missing-sensor faults. |
+| [15_arduino_connection.md](15_arduino_connection.md) | Arduino/MCU interface guide, starting with the relay-based temperature sensor emulator. |
+
+## Current High-Priority Truths
+
+| Item | Current Position |
+|---|---|
+| Target machine | Nuova Simonelli Aurelia MCD, 2 group project target. |
+| Machine source | MCD spare-parts book version 09-2019, older Aurelia Plus parts data, user screenshot, Aurelia manuals, and electrical diagrams. |
+| Control board | Physical board sticker photos dated 2026-08-26 confirm board code `04900714`; screenshot and older Aurelia parts data identify it as an Aurelia Plus 3/4GR main electronic unit. Key 2-group HIL pins are now measured and documented. |
+| Physical HIL hardware | Only the `04900714` main control board is real hardware in the test rig. The pump, valves, heater, flowmeters, level probe, pressure feedback, temperature feedback, buttons, and machine behavior are simulated or emulated through protected interface circuits. |
+| First prototype scope | Emulate the 2 group machine around the real board: detect `EV1`, `EV2`, pump, fill, and heater commands, then send simulated flowmeter, level, pressure, temperature, Group 1, Group 2, and Hot Water button feedback. |
+| Out of first prototype scope | Display emulation, service/programming buttons, extra optional function buttons, and dead-battery behavior. The real display may stay connected only as a visual diagnostic output. |
+| Professor-feedback scope | Include only board inputs and outputs that can be generated, sensed, isolated, and logged using practical off-the-shelf controllers and interface components. |
+| Safety rule | Never connect 208-240 V or 230 V machine wiring directly to Arduino, ESP32, Raspberry Pi, USB, or a laptop. Use isolation and measure first. |
+| Biggest remaining data | Final connector photos, harness wire colors, and the final isolation schematic before wiring Arduino/MCU hardware. |
+
+## Recommended Work Order
+
+1. Create the connector map from board photos before powering anything.
+2. Measure low-voltage rails and identify isolated safe test points.
+3. Measure each board output and input electrical behavior with no real machine loads or sensors connected.
+4. Build one simulated loop first: emulate Group 1 button input, read isolated `EV1` and pump outputs, then generate flowmeter pulses.
+5. Add boiler level, fill valve, and heater/pressure emulation after the first brew loop is stable.
+6. Feed all measurement results into the AI knowledge base and troubleshooting rules.
+
+## Source Caution
+
+The PDF text was extracted automatically. Some text is clean, but some older PDFs have OCR spacing and character issues. Use these Markdown files as the project working base, then visually confirm critical facts in the original PDFs before final report submission or hardware wiring.
+
+
+

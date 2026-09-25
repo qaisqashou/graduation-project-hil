@@ -1,0 +1,24 @@
+# Nuova Simonelli React Simulator
+
+Interactive React/Vite prototype with an original generated espresso machine render.
+
+## Run
+
+```bash
+npm install
+npm run dev
+```
+
+Then open the local URL printed by Vite.
+
+## What is interactive
+
+- Click the physical buttons directly on the rendered machine.
+- Utility keypad: power, fill boiler, heating, settings.
+- Group 1 and Group 2: 30 ml, 60 ml, 90 ml, manual, stop.
+- Simulated pump, group solenoid, brew timer, water flow, boiler temperature and level.
+- The machine body is an original generated render, with React overlay controls for interaction.
+
+## Important
+
+The exact button meanings are approximate from the supplied reference. They can be changed in `src/App.jsx` in the `GROUP_PROGRAMS` and `UTILITY_BUTTONS` arrays to match the real machine.

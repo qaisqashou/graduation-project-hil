@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "markitdown": {
+      "source": "jackspace/claudeskillz",
+      "sourceType": "github",
+      "skillPath": "skills/scientific-pkg-markitdown/SKILL.md",
+      "computedHash": "507bd9d6b58dd42f08f4668b93a74b6f54b219ccf91deca8843d4e49ef86310f"
+    }
+  }
+}

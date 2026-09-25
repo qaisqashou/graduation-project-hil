@@ -1,0 +1,34 @@
+# AI-Assisted HIL Testing and Troubleshooting System
+
+Graduation project for a safe Hardware-in-the-Loop testing and troubleshooting platform for the Nuova Simonelli Aurelia espresso machine control board.
+
+The project combines:
+
+- Project research and requirements documentation.
+- Reference photos and technical PDFs.
+- A React/Vite espresso machine simulator prototype.
+- Hardware interface and testing notes for the HIL system.
+
+## Main Documents
+
+- `PROJECT_OVERVIEW.md` explains the full project scope for new teammates.
+- `doc/aurelia-hil/README.md` links the detailed HIL documentation.
+- `nuova-simonelli-react-simulator/README.md` explains how to run the simulator prototype.
+
+## Run The Simulator
+
+```bash
+cd nuova-simonelli-react-simulator
+npm install
+npm run dev
+```
+
+Then open the local URL printed by Vite.
+
+## Team Workflow
+
+1. Create a branch for each task.
+2. Commit small, clear changes.
+3. Open a pull request before merging to `main`.
+4. Do not commit `node_modules`, build output, temporary files, or private credentials.
+
