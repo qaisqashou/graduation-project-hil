@@ -1,4 +1,4 @@
-﻿# Control Board 04900714
+# Control Board 04900714
 
 ## Known Information
 
@@ -28,7 +28,7 @@ Groups 3 and 4 should remain optional in the simulator unless the board connecto
 |---|---|---|
 | The selected board is a 3/4 group Plus board while the prototype scope is 2 group. | Extra outputs such as `EV3` and `EV4` may exist but may not be used. | Emulate only `EV1` and `EV2` first; document any unused board outputs after inspection. |
 | The MCD 09-2019 parts book lists `04900814`, not `04900714`. | MCD-derived part and harness data is useful, but it is not exact proof of the selected board pinout. | Use MCD parts as supporting context only; rely on the `04900714` board photos and measurements for wiring. |
-| The board sticker confirms part identity, not safe wiring points. | The exact PCB connectors, signal voltages, and test points are still unknown. | Measure the real board before connecting Arduino, ESP32, USB, or a laptop. |
+| The board sticker confirms part identity, not safe wiring points. | The exact PCB connectors, signal voltages, and test points are still unknown. | Measure the real board before connecting Arduino Mega, USB, or a laptop. |
 | The board may be sold as a replacement part. | The board may not match every machine harness without adapters or unused connectors. | Compare the physical board connectors to the actual harness before building the interface. |
 | A `.T` timer variant exists in the price list. | `04900714.T` may not be the same as `04900714`. | Treat `.T` as a related variant only; the physical board label confirms plain `04900714`. |
 
@@ -72,8 +72,8 @@ Fill this table after physical inspection.
 | TBD | TBD | TBD | TBD | `EV2` group 2 valve command | Output | TBD | TBD | Read through isolation; no real valve required. |
 | TBD | TBD | TBD | TBD | `EV3` group 3 valve | Optional output | TBD | TBD | Ignore unless the real harness uses it. |
 | TBD | TBD | TBD | TBD | `EV4` group 4 valve | Optional output | TBD | TBD | Ignore unless the real harness uses it. |
-| TBD | TBD | TBD | TBD | Flowmeter 1 emulator | Input | Pulse | TBD | Arduino/ESP32 generates compatible pulses after measurement. |
-| TBD | TBD | TBD | TBD | Flowmeter 2 emulator | Input | Pulse | TBD | Arduino/ESP32 generates compatible pulses after measurement. |
+| TBD | TBD | TBD | TBD | Flowmeter 1 emulator | Input | Pulse | TBD | Arduino Mega generates compatible pulses after measurement. |
+| TBD | TBD | TBD | TBD | Flowmeter 2 emulator | Input | Pulse | TBD | Arduino Mega generates compatible pulses after measurement. |
 | TBD | TBD | TBD | TBD | `LP` level-probe emulator | Input | TBD | TBD | Emulate low/full behavior; do not assume logic level. |
 | TBD | TBD | TBD | TBD | `EVL` level-valve command | Output | TBD | TBD | Read through isolation; no real fill valve required. |
 | TBD | TBD | TBD | TBD | `HE` heater command | Output/control | TBD | TBD | Sense safe command/control point only; no real heater required. |
@@ -82,7 +82,7 @@ Fill this table after physical inspection.
 
 ## Do Not Assume
 
-Do not assume that a connector is low voltage because it is on the PCB. The board may route mains voltage or relay-switched loads. Every connector must be measured and classified before connecting any Arduino, ESP32, USB logic analyzer, or laptop.
+Do not assume that a connector is low voltage because it is on the PCB. The board may route mains voltage or relay-switched loads. Every connector must be measured and classified before connecting any Arduino Mega, USB logic analyzer, or laptop.
 
 
 

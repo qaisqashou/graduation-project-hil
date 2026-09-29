@@ -106,7 +106,7 @@ The platform will help test board behavior, simulate sensors and actuators, inje
 | Prototype machine scope | 2-group espresso machine behavior |
 | Real hardware under test | Main electronic control board only |
 | Board code | `04900714 / 8NS00714` |
-| Interface device | Arduino or ESP32 |
+| Interface device | Arduino Mega |
 | Simulation host | Laptop first, Raspberry Pi optional |
 | AI role | Troubleshooting assistant and test-support module |
 
@@ -117,7 +117,7 @@ Real control board
         |
 Protected electrical interface
         |
-Arduino / ESP32
+Arduino Mega
         |
 Software simulation
         |
@@ -165,7 +165,7 @@ This page should contain one large diagram. It should be visual and easy to unde
                                   USB / Serial / API
                                           |
                            +--------------+--------------+
-                           | Arduino / ESP32 Interface   |
+                           | Arduino Mega Interface   |
                            | - Reads board outputs       |
                            | - Sends emulated inputs     |
                            | - Logs signal states        |
@@ -209,7 +209,7 @@ Design notes:
 
 - Use boxes and arrows.
 - Use different colors for hardware, software, and AI.
-- Clearly mark the isolation boundary between the real board and Arduino/ESP32.
+- Clearly mark the isolation boundary between the real board and Arduino Mega.
 - Add a warning label near the board side: **No direct MCU connection to 230 V signals.**
 
 ---
@@ -246,7 +246,7 @@ This page should show that work has already started.
 | Missing Data | Why It Matters |
 |---|---|
 | Exact connector pinout | Required before wiring the interface |
-| Signal voltage levels | Required to protect Arduino/ESP32 and laptop |
+| Signal voltage levels | Required to protect Arduino Mega and laptop |
 | Flowmeter pulse behavior | Required to emulate water flow |
 | Level probe behavior | Required to emulate boiler level |
 | Pressure feedback type | Required to model heater/pressure logic |
@@ -285,7 +285,7 @@ This page should show the professor that the next work is careful and measurable
 
 ### Rule Before Connection
 
-No Arduino, ESP32, Raspberry Pi, USB cable, or laptop should be connected to the board until the signal type and voltage are confirmed.
+No Arduino Mega, Raspberry Pi, USB cable, or laptop should be connected to the board until the signal type and voltage are confirmed.
 
 ---
 
@@ -327,7 +327,7 @@ The first strong demo should be:
 2. Real board activates Group 1 valve and pump outputs.
 3. Interface detects these outputs safely.
 4. Simulation starts virtual water flow.
-5. Arduino/ESP32 sends flowmeter pulses back to the board.
+5. Arduino Mega sends flowmeter pulses back to the board.
 6. Board completes or stops the dosing cycle.
 7. System logs the test.
 8. AI explains whether behavior was normal or abnormal.
@@ -352,7 +352,7 @@ The espresso machine uses high-voltage electrical parts such as:
 
 ### Safety Rules
 
-1. Do not connect Arduino, ESP32, Raspberry Pi, USB, or laptop directly to any high-voltage signal.
+1. Do not connect Arduino Mega, Raspberry Pi, USB, or laptop directly to any high-voltage signal.
 2. Measure every signal before designing the interface circuit.
 3. Use optocouplers, relays, voltage dividers, isolation modules, or other protection circuits where needed.
 4. Prefer detecting low-voltage control-side signals instead of high-voltage load-side signals.
@@ -384,7 +384,7 @@ Use a simple chart. It does not need to be complex.
 | Phase 1 | Finalize documentation and professor-approved scope | Week 1 |
 | Phase 2 | Board photos, connector map, and signal measurement | Weeks 1-2 |
 | Phase 3 | Safe interface circuit design | Weeks 2-3 |
-| Phase 4 | Arduino/ESP32 firmware for signal reading/emulation | Weeks 3-5 |
+| Phase 4 | Arduino Mega firmware for signal reading/emulation | Weeks 3-5 |
 | Phase 5 | Coffee machine simulation model | Weeks 4-6 |
 | Phase 6 | AI knowledge base and troubleshooting rules | Weeks 5-7 |
 | Phase 7 | Fault injection and test logging | Weeks 7-8 |
@@ -413,7 +413,7 @@ Prepare these questions and ask them near the end of the meeting.
 
 1. Is the current project scope acceptable: real control board plus simulated machine environment?
 2. Should the first prototype focus only on Group 1 first, then expand to Group 2?
-3. Is Arduino/ESP32 acceptable as the interface device, or should we use Raspberry Pi directly?
+3. Is Arduino Mega acceptable as the interface device, or should we use Raspberry Pi directly?
 4. How much AI functionality is expected for the final evaluation?
 5. Should the AI focus more on troubleshooting, automatic test generation, or both?
 6. Is it acceptable to exclude display emulation from the first prototype?
@@ -452,7 +452,7 @@ We selected the Nuova Simonelli Aurelia control board as the target board and co
 manuals, electrical diagrams, parts references, and board photos.
 
 Our current plan is to keep only the real control board as physical hardware and simulate the
-rest of the espresso machine using Arduino/ESP32, a software model, and safe isolation circuits.
+rest of the espresso machine using Arduino Mega, a software model, and safe isolation circuits.
 
 Before wiring anything, we want to confirm the project scope, the first prototype features, and
 the expected level of AI functionality.

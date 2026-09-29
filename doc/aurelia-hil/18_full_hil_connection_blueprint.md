@@ -1,0 +1,767 @@
+# Full HIL Connection Blueprint
+
+This file is the full connection blueprint for the first practical HIL build.
+
+It combines the hardware details from:
+
+- [`06_hil_interface_and_safety.md`](06_hil_interface_and_safety.md)
+- [`15_arduino_connection.md`](15_arduino_connection.md)
+- [`17_dashboard_sensor_presentation.md`](17_dashboard_sensor_presentation.md)
+
+## Project Scope For This Blueprint
+
+The real hardware under test is:
+
+```text
+Nuova Simonelli Aurelia main board 04900714
+```
+
+The interface controller is:
+
+```text
+Arduino Mega
+```
+
+The computer running the dashboard/simulation is:
+
+```text
+Raspberry Pi 5, 4 GB RAM
+```
+
+The current dashboard version includes:
+
+| Signal / Function | Direction | Included Now? |
+|---|---|---:|
+| `EV1` Group 1 solenoid output | Board -> HIL | Yes, read-only |
+| `EV2` Group 2 solenoid output | Board -> HIL | Yes, read-only |
+| `EVL` refill solenoid output | Board -> HIL | Yes, read-only |
+| `EVHW` hot-water solenoid output | Board -> HIL | Yes, read-only |
+| `PM` pump output | Board -> HIL | Yes, read-only |
+| Pressure Switch / heating demand | Software logic, optional telemetry | Yes, automatic |
+| Temperature / heat sensor emulator | HIL -> Board | Yes |
+| Water level `LP` emulator | HIL -> Board | Yes |
+| Group 1 flowmeter emulator | HIL -> Board | Yes |
+| Group 2 flowmeter emulator | HIL -> Board | Yes |
+| Group 1 / Group 2 / Hot Water buttons | HIL -> Board | No, deferred |
+| Steam levers / service buttons | HIL -> Board | No, deferred |
+
+## High-Level Block Diagram
+
+```text
+Raspberry Pi 5, 4 GB RAM
+  - Runs dashboard
+  - Runs simulation logic
+  - Stores logs
+  - Sends JSON commands
+          |
+          | USB serial
+          v
+Arduino Mega
+  - Reads dashboard commands
+  - Controls relay module inputs
+  - Controls PC817 pulse inputs
+  - Reads isolated AC detector outputs
+  - Reports telemetry back to Raspberry Pi
+          |
+          +------------------ relay module input side
+          |                     |
+          |                     +-- relay contact side -> board sensor/contact pins
+          |
+          +------------------ PC817 input side
+          |                     |
+          |                     +-- isolated PC817 output side -> board flowmeter pins
+          |
+          +------------------ AC detector logic side
+                                |
+                                +-- isolated AC detector high-voltage side -> board outputs
+
+04900714 control board
+  - Real board under test
+  - No real pump, valves, heater, boiler, flowmeters, water path, or sensors required
+```
+
+## Critical Safety Boundary
+
+Never connect Arduino Mega, Raspberry Pi, USB, or laptop hardware directly to machine 208-240 V / 230 V wiring.
+
+Use this rule:
+
+```text
+Board high-voltage side -> rated isolated module -> Arduino Mega logic side
+```
+
+For every connection:
+
+| Side | Can Share Arduino Ground? | Notes |
+|---|---:|---|
+| Relay module input side | Yes | Arduino controls relay coils/module inputs. |
+| Relay contact side | No | This side touches board pins only. |
+| PC817 input side | Yes | Arduino generates LED/input pulses. |
+| PC817 isolated output side | No | This side touches board flowmeter pins only. |
+| AC detector logic output side | Yes | Arduino reads low-voltage detector output. |
+| AC detector high-voltage input side | No | This side touches board AC outputs only. |
+| Raspberry Pi USB side | Yes through USB serial | Only talks to Arduino Mega, not to board pins. |
+
+## Component List
+
+Based on the current docs, the first build needs these blocks.
+
+| Component | Quantity | Purpose |
+|---|---:|---|
+| Raspberry Pi 5, 4 GB RAM | 1 | Runs dashboard, simulation, logs, and AI helper. |
+| Arduino Mega | 1 | Real-time interface controller. |
+| USB cable, Raspberry Pi to Arduino Mega | 1 | Serial communication and possibly Arduino logic power. |
+| 5 V relay module | At least 3 channels now | Temperature cold, temperature hot, water level full. |
+| PC817 optocoupler module | 2 channels used | Group 1 and Group 2 flowmeter pulses. |
+| Rated 220/230 VAC detector / optocoupler input module | 5 channels required, 6 if pressure telemetry is added | Reads `EV1`, `EV2`, `EVL`, `EVHW`, `PM`, optional pressure/heating telemetry. |
+| Precision resistor `200 kOhm`, 1 percent preferred | 1 | Cold temperature sensor emulation. |
+| Precision resistor `120 kOhm` or `150 kOhm`, 1 percent preferred | 1 | Hot temperature sensor emulation. |
+| External 5 V supply | 1, minimum 2 A, better 3 A | Powers relay module and PC817/module side if needed. |
+| Terminal blocks / screw terminals | As needed | Safer connection than loose jumpers near the board. |
+| Labels / wire markers | As needed | Prevents pin mistakes. |
+| Enclosure / insulated mounting plate | 1 | Keeps high-voltage and low-voltage sections separated. |
+| Emergency disconnect / safe power switch | 1 | Lets power be removed without touching live wiring. |
+
+Items to confirm from the exact modules you bought:
+
+| Item To Confirm | Why It Matters |
+|---|---|
+| Relay module active-low or active-high | Firmware must know whether `LOW` or `HIGH` turns a relay ON. |
+| Relay module VCC/JD-VCC wiring | Some relay boards need separate coil power and logic power. |
+| PC817 module active-low or active-high | Firmware must know whether `LOW` or `HIGH` turns the optocoupler ON. |
+| PC817 output terminal labels | Must identify the isolated transistor output before connecting to board pins. |
+| AC detector input rating | Must be rated for 220/230 VAC. |
+| AC detector output logic | Many modules output `LOW` when AC is present; firmware must normalize this. |
+| Raspberry Pi power supply | Raspberry Pi 5 should have a stable supply and should not power relay coils. |
+
+## Power Blueprint
+
+### Raspberry Pi 5
+
+```text
+Raspberry Pi 5 power -> dedicated Raspberry Pi USB-C power supply
+```
+
+The Raspberry Pi should run:
+
+```text
+Dashboard / web app
+Simulation logic
+Test logs
+Serial communication to Arduino Mega
+```
+
+### Arduino Mega
+
+```text
+Raspberry Pi USB -> Arduino Mega USB
+```
+
+The USB connection is for:
+
+```text
+Serial communication
+Arduino programming
+Arduino logic power if stable
+```
+
+Do not power relay coils or high-current modules from the Raspberry Pi USB port.
+
+### External 5 V Supply For Interface Modules
+
+Use one external 5 V supply for Arduino-side modules:
+
+```text
+External 5 V + -> relay module VCC/JD-VCC as required
+External 5 V - -> relay module GND
+
+External 5 V + -> PC817 VCC
+External 5 V - -> PC817 GND
+
+Arduino Mega GND -> external 5 V supply GND
+```
+
+Only the low-voltage module input side shares Arduino ground.
+
+The relay contact side, PC817 isolated output side, and AC detector high-voltage side must remain isolated from Arduino/Raspberry Pi ground.
+
+## Raspberry Pi To Arduino Mega Communication
+
+Use USB serial.
+
+Possible Linux device names:
+
+```text
+/dev/ttyACM0
+/dev/ttyACM1
+/dev/ttyUSB0
+```
+
+Use newline-delimited JSON.
+
+Dashboard -> Arduino Mega example:
+
+```json
+{"temperature":"cold","level":"full","flow_g1":"good","flow_g2":"no_flow"}
+```
+
+Arduino Mega -> Dashboard example:
+
+```json
+{"ev1":0,"ev2":0,"evl":0,"evhw":0,"pm":0,"heater":0,"pressure_switch":null,"flow1_hz":0,"flow2_hz":0}
+```
+
+Use this meaning:
+
+```text
+1 = ON / active
+0 = OFF / inactive
+null = unknown / not wired / not validated
+```
+
+## Proposed Arduino Mega Pin Plan
+
+This is the first wiring proposal. It can be changed later, but keep one table as the source of truth.
+
+### Arduino Digital Outputs
+
+| Arduino Pin | Signal Name | Module Input | Purpose |
+|---|---|---|---|
+| D2 | `TEMP_COLD_RELAY` | Relay CH1 IN | Connects `200 kOhm` cold resistor. |
+| D3 | `TEMP_HOT_RELAY` | Relay CH2 IN | Connects `120/150 kOhm` hot resistor. |
+| D4 | `LEVEL_FULL_RELAY` | Relay CH3 IN | Bridges `LP` to `GND` for level full. |
+| D5 | `FLOW_G1_OPTO` | PC817 CH1 IN | Generates Group 1 flowmeter pulses. |
+| D6 | `FLOW_G2_OPTO` | PC817 CH2 IN | Generates Group 2 flowmeter pulses. |
+
+### Arduino Digital Inputs
+
+Use pullups or module-defined logic as required by the detector board.
+
+| Arduino Pin | Signal Name | Module Output | Meaning After Firmware Normalization |
+|---|---|---|---|
+| D22 | `SENSE_EV1` | AC detector logic output | `EV1` Group 1 solenoid ON/OFF |
+| D23 | `SENSE_EV2` | AC detector logic output | `EV2` Group 2 solenoid ON/OFF |
+| D24 | `SENSE_EVL` | AC detector logic output | Refill solenoid ON/OFF |
+| D25 | `SENSE_EVHW` | AC detector logic output | Hot-water solenoid ON/OFF |
+| D26 | `SENSE_PM` | AC detector logic output | Pump ON/OFF |
+| D27 | `SENSE_HEATING_DEMAND` | Optional AC detector output | Pressure-switch / heating demand telemetry, if wired |
+
+If the Pressure Switch is software-only in the current version, leave D27 unwired and report `pressure_switch` from simulation logic.
+
+## Temperature / Heat Sensor Wiring
+
+Purpose:
+
+```text
+Simulate the boiler temperature sensor.
+```
+
+Board pins:
+
+```text
+Pin 18 = blue temperature sensor wire / about 5.09 V line
+Pin 15 = brown temperature sensor wire / temperature signal path
+```
+
+Relay channels:
+
+```text
+Relay CH1 = cold resistor
+Relay CH2 = hot resistor
+```
+
+Contact-side wiring:
+
+```text
+Board pin 18 -> Relay CH1 COM
+Relay CH1 NO -> 200 kOhm resistor -> Board pin 15
+
+Board pin 18 -> Relay CH2 COM
+Relay CH2 NO -> 120 kOhm or 150 kOhm resistor -> Board pin 15
+```
+
+Arduino-side wiring:
+
+```text
+Relay CH1 IN -> Arduino Mega D2
+Relay CH2 IN -> Arduino Mega D3
+Relay module VCC/JD-VCC -> external 5 V as required
+Relay module GND -> external 5 V GND and Arduino GND
+```
+
+State table:
+
+| Dashboard State | D2 / CH1 | D3 / CH2 | Board Sees |
+|---|---|---|---|
+| `cold` | ON | OFF | About `200 kOhm` |
+| `hot` | OFF | ON | About `120-150 kOhm` |
+| `missing` | OFF | OFF | Open circuit |
+
+Firmware rule:
+
+```text
+Never turn CH1 and CH2 ON together.
+```
+
+Test before board connection:
+
+```text
+1. Connect relay module only.
+2. Command cold/hot/missing from dashboard.
+3. Confirm relay LEDs/clicks.
+4. On the contact-side wires, measure:
+   cold = about 200 kOhm
+   hot = about 120-150 kOhm
+   missing = open circuit / OL
+5. Only then connect to board pins 18 and 15.
+```
+
+## Water Level Sensor Wiring
+
+Purpose:
+
+```text
+Simulate boiler level probe `LP`.
+```
+
+Board pins:
+
+```text
+Pin 13 = LP level input
+Pin 14 = GND reference for LP
+```
+
+Relay channel:
+
+```text
+Relay CH3 = level full contact
+```
+
+Contact-side wiring:
+
+```text
+Board pin 13 LP  -> Relay CH3 COM
+Board pin 14 GND -> Relay CH3 NO
+```
+
+Arduino-side wiring:
+
+```text
+Relay CH3 IN -> Arduino Mega D4
+Relay module VCC/JD-VCC -> external 5 V as required
+Relay module GND -> external 5 V GND and Arduino GND
+```
+
+State table:
+
+| Dashboard State | D4 / CH3 | Board Sees |
+|---|---|---|
+| `level = full` | ON | `LP` connected to `GND` |
+| `level = low` | OFF | `LP` open |
+
+Expected board behavior:
+
+| Level State | Expected Board Response |
+|---|---|
+| `low` | Board should request refill: `EVL=ON`, usually `PM=ON`. |
+| `full` | Board should see level satisfied and avoid refill error. |
+
+Test before board connection:
+
+```text
+1. Connect relay module only.
+2. Command level low/full.
+3. Confirm CH3 changes state.
+4. With board powered OFF and unplugged, check continuity on contact wires:
+   low = open
+   full = continuity
+5. Only then connect to board pins 13 and 14.
+```
+
+## Water Flowmeter Wiring
+
+Purpose:
+
+```text
+Simulate Group 1 and Group 2 flowmeter pulses.
+```
+
+Use PC817 optocoupler channels, not mechanical relays.
+
+Board pins:
+
+```text
+Pin 27 = shared flowmeter supply / power line
+Pin 26 = DOS1 / Group 1 pulse line
+Pin 23 = DOS2 / Group 2 pulse line
+Pin 25 = GND1
+Pin 22 = GND2
+```
+
+PC817 isolated output side:
+
+```text
+PC817 CH1 output terminal 1 -> board pin 27
+PC817 CH1 output terminal 2 -> board pin 26
+
+PC817 CH2 output terminal 1 -> board pin 27
+PC817 CH2 output terminal 2 -> board pin 23
+```
+
+Arduino-side wiring:
+
+```text
+PC817 IN1 -> Arduino Mega D5
+PC817 IN2 -> Arduino Mega D6
+PC817 VCC -> external 5 V or Arduino 5 V, depending on module current
+PC817 GND -> Arduino GND / external 5 V GND
+```
+
+Dashboard states:
+
+| Dashboard State | Arduino Action | Board Sees |
+|---|---|---|
+| `flow_g1 = good` | Pulse D5 / PC817 CH1 | Group 1 flow pulses |
+| `flow_g1 = no_flow` | Stop D5 pulses | No Group 1 flow |
+| `flow_g2 = good` | Pulse D6 / PC817 CH2 | Group 2 flow pulses |
+| `flow_g2 = no_flow` | Stop D6 pulses | No Group 2 flow |
+
+First firmware pulse behavior:
+
+```text
+Good flow = regular pulses
+No flow = no pulses
+Low flow = not included yet
+```
+
+Expected board behavior:
+
+| Scenario | Expected Board Response |
+|---|---|
+| Group 1 active + good flow | Board accepts Group 1 flow. |
+| Group 1 active + no flow | Board should eventually show `DOSER ERR. GR.1`. |
+| Group 2 active + good flow | Board accepts Group 2 flow. |
+| Group 2 active + no flow | Board should eventually show `DOSER ERR. GR.2`. |
+
+Test before board connection:
+
+```text
+1. Connect Arduino Mega to PC817 module input side only.
+2. Command Group 1 good flow.
+3. Confirm PC817 CH1 LED/output activity.
+4. Command Group 2 good flow.
+5. Confirm PC817 CH2 LED/output activity.
+6. Command no flow and confirm no pulses.
+7. Only then connect the isolated output side to board pins.
+```
+
+## Read-Only Solenoid And Pump Detection
+
+Purpose:
+
+```text
+Read board output commands without connecting real loads to Arduino Mega.
+```
+
+Use a rated 220/230 VAC detector / optocoupler input module.
+
+Board output mapping:
+
+| Board Output | Board Point | AC Detector High-Voltage Side |
+|---|---|---|
+| `EV1` Group 1 solenoid | Pin 1 to Neutral | AC detector CH1 input |
+| `EV2` Group 2 solenoid | Pin 2 to Neutral | AC detector CH2 input |
+| `PM` pump | Pin 5 to Neutral | AC detector CH3 input |
+| `EVL` refill solenoid | Pin 6 to Neutral | AC detector CH4 input |
+| `EVHW` hot-water solenoid | Pin 7 to Neutral | AC detector CH5 input |
+
+Arduino low-voltage side:
+
+| AC Detector Channel | Arduino Mega Pin | Telemetry Field |
+|---|---|---|
+| CH1 | D22 | `ev1` |
+| CH2 | D23 | `ev2` |
+| CH3 | D26 | `pm` |
+| CH4 | D24 | `evl` |
+| CH5 | D25 | `evhw` |
+
+Measured output behavior:
+
+```text
+Board output OFF = about 0-1 VAC
+Board output ON  = about 230-237 VAC
+```
+
+Most detector modules use inverted logic:
+
+```text
+AC present = Arduino input LOW
+AC absent  = Arduino input HIGH
+```
+
+Firmware should normalize this:
+
+```text
+Telemetry 1 = board output ON
+Telemetry 0 = board output OFF
+Telemetry null = unknown / not wired / not validated
+```
+
+Dashboard behavior:
+
+```text
+EV1, EV2, EVL, EVHW, PM are read-only.
+The user cannot force them ON/OFF from the dashboard.
+```
+
+## Pressure Switch / Heating Demand Logic
+
+Current decision:
+
+```text
+Pressure Switch is software logic, not a manual dashboard switch.
+```
+
+Dashboard logic value:
+
+| Logic Value | Dashboard Label | Meaning |
+|---:|---|---|
+| `1` / `ON` | `Heating Demand` / `Pressure Low` | Virtual pressure/temperature is below target. |
+| `0` / `OFF` | `OK` | Virtual pressure/temperature reached target. |
+| `null` | `Unknown` | Logic or telemetry is unavailable. |
+
+Software behavior:
+
+```text
+If virtual pressure/temp is below target:
+  pressure_switch = 1
+
+If virtual pressure/temp reaches target:
+  pressure_switch = 0
+
+If heater command is active but virtual pressure/temp does not rise:
+  fault = heater_no_rise
+```
+
+Optional read-only telemetry later:
+
+| Signal | Board Point | Detector | Arduino Pin |
+|---|---|---|---|
+| Heating demand / pressure-switch telemetry | Pressure-switch two terminals | Rated AC detector CH6 | D27 |
+
+Measured behavior from previous docs:
+
+```text
+Pressure switch about 0 VAC = pressure OK / no heating demand
+Pressure switch about 228-237 VAC = heating demand active / pressure low
+```
+
+If CH6 is not wired, the dashboard should still compute pressure-switch state from simulation logic.
+
+## Raspberry Pi Dashboard Responsibilities
+
+The Raspberry Pi 5 should run:
+
+```text
+Dashboard UI
+Serial service to Arduino Mega
+Virtual machine state
+Pressure-switch logic
+Test logs
+Fault-state evaluation
+AI helper / knowledge lookup later
+```
+
+The dashboard should let the user change only:
+
+```text
+temperature = cold / hot / missing
+level = full / low
+flow_g1 = good / no_flow
+flow_g2 = good / no_flow
+```
+
+The dashboard should show as read-only:
+
+```text
+EV1
+EV2
+EVL
+EVHW
+PM
+Pressure Switch
+Heater / heating demand if telemetry exists
+```
+
+## Arduino Mega Firmware Responsibilities
+
+Arduino Mega should:
+
+```text
+1. Read JSON commands from Raspberry Pi over USB serial.
+2. Switch temperature relays safely.
+3. Switch water-level relay safely.
+4. Generate or stop flowmeter pulses through PC817 channels.
+5. Read isolated AC detector outputs.
+6. Normalize active-low/active-high module behavior.
+7. Send telemetry JSON back to Raspberry Pi.
+8. Default to safe states on startup or serial loss.
+```
+
+Recommended default safe states:
+
+| Function | Startup State |
+|---|---|
+| Temperature | `missing` or `cold`, depending on test plan |
+| Water level | `low` |
+| Flow G1 | `no_flow` |
+| Flow G2 | `no_flow` |
+| Output telemetry | `null` until detector readings are valid |
+
+## Bring-Up Procedure
+
+Use this order. Do not connect everything at once.
+
+### Stage 1: Raspberry Pi To Arduino Only
+
+```text
+1. Power Raspberry Pi 5.
+2. Connect Arduino Mega by USB.
+3. Confirm serial port appears.
+4. Send test JSON.
+5. Confirm Arduino replies with telemetry JSON.
+```
+
+### Stage 2: Relay Module Only
+
+```text
+1. Connect relay module input side to Arduino/external 5 V.
+2. Do not connect relay contacts to board.
+3. Test D2, D3, D4.
+4. Confirm relay LEDs/clicks.
+5. Confirm active-low or active-high behavior.
+```
+
+### Stage 3: Temperature Contact Test
+
+```text
+1. Keep espresso board disconnected.
+2. Wire resistors to relay contacts.
+3. Measure contact-side resistance.
+4. Confirm cold/hot/missing values.
+5. Only then connect to board pins 18 and 15.
+```
+
+### Stage 4: Level Contact Test
+
+```text
+1. Keep espresso board disconnected.
+2. Wire CH3 contact pair.
+3. Measure continuity.
+4. Confirm low = open and full = continuity.
+5. Only then connect to board pins 13 and 14.
+```
+
+### Stage 5: PC817 Flow Test
+
+```text
+1. Keep PC817 output side disconnected from board.
+2. Generate Group 1 and Group 2 pulses.
+3. Confirm output behavior with safe test equipment.
+4. Only then connect to board flowmeter pins.
+```
+
+### Stage 6: AC Detector Test
+
+```text
+1. Confirm AC detector module is rated for 220/230 VAC.
+2. Keep Arduino on low-voltage detector output side only.
+3. Connect one detector channel at a time.
+4. Start with one output, such as EV1.
+5. Confirm detector logic and firmware normalization.
+6. Repeat for EV2, EVL, EVHW, and PM.
+```
+
+### Stage 7: Full Dashboard Loop
+
+```text
+1. Dashboard selects sensor states.
+2. Arduino applies relay/opto states.
+3. Board responds by commanding outputs.
+4. AC detectors report outputs to Arduino.
+5. Arduino sends telemetry to Raspberry Pi.
+6. Dashboard logs expected vs actual behavior.
+```
+
+## Current Channel Count
+
+For this dashboard version:
+
+| Block | Channels Used Now |
+|---|---:|
+| Relay outputs | 3 |
+| PC817 pulse outputs | 2 |
+| AC detector inputs | 5 required, 6 optional with pressure/heating telemetry |
+| Arduino digital outputs | 5 |
+| Arduino digital inputs | 5 required, 6 optional |
+
+Future button controls, if added later:
+
+```text
+Group 1 buttons: 5 relay channels
+Group 2 buttons: 5 relay channels
+Hot Water button: 1 relay channel
+Total future button channels: 11
+```
+
+These future button channels are not part of the current dashboard wiring.
+
+## Do Not Connect In This Version
+
+Do not connect:
+
+```text
+Arduino Mega GPIO directly to board pins
+Raspberry Pi GPIO directly to board pins
+Arduino/Raspberry Pi ground to board high-voltage or unknown ground
+Real pump motor load
+Real solenoid valve loads
+Real heater load
+Real boiler/water path
+Button-panel relay channels, until the separate manual-controls workflow is ready
+```
+
+## Final Pre-Wiring Checklist
+
+Before connecting to the `04900714` board:
+
+| Check | Done? |
+|---|---|
+| All board pins are labeled on physical wires. | |
+| Relay active-low/active-high behavior is known. | |
+| PC817 active-low/active-high behavior is known. | |
+| AC detector module is confirmed rated for 220/230 VAC. | |
+| AC detector output logic is known and normalized in firmware. | |
+| Temperature resistor relay output measures correctly. | |
+| Level relay contact measures correctly. | |
+| PC817 flow pulse output has been tested without the board. | |
+| Raspberry Pi and Arduino serial messages work. | |
+| Emergency disconnect is reachable. | |
+| High-voltage and low-voltage wiring are physically separated. | |
+| No loose jumper wires are used on high-voltage paths. | |
+| Photos of wiring are saved before power-up. | |
+
+## Data Still Needed From The Physical Modules
+
+The docs define the project wiring, but the exact bought module details still need confirmation:
+
+| Needed Data | Where To Get It |
+|---|---|
+| Relay module model and active-low/active-high behavior | Module label, seller page, or bench test |
+| PC817 module terminal labels and active logic | Module label, seller page, or bench test |
+| AC detector module model, input rating, output logic | Module label, seller page, or bench test |
+| Raspberry Pi power supply rating | Power supply label |
+| Whether AC detector has enough channels | Count module channels |
+| Whether relay module has enough channels for future buttons | Count module channels |
+
+After those are confirmed, update this blueprint with the exact module names and terminal labels.

@@ -1,4 +1,4 @@
-﻿# Signal Mapping And Measurement
+# Signal Mapping And Measurement
 
 This file bridges the PDF facts and the real HIL wiring. The only real espresso-machine hardware in the test rig is the `04900714` main board. Every surrounding sensor, switch, load, and machine behavior is simulated or emulated through protected interface circuits.
 
@@ -75,13 +75,13 @@ Copy this table for each connector.
 5. Measure board outputs in controlled states and record active/inactive values.
 6. Measure board input expectations before designing any emulator circuit.
 7. Build one isolated channel at a time, starting with Group 1 output sensing and flowmeter pulse emulation.
-8. Only connect Arduino/ESP32 after the isolation or emulator circuit has been designed for that measured signal.
+8. Only connect Arduino Mega after the isolation or emulator circuit has been designed for that measured signal.
 
 ## Measurement Warnings
 
 | Warning | Reason |
 |---|---|
-| Do not use Arduino/ESP32 as the first measurement tool. | It can be destroyed by unknown voltage and can endanger the laptop. |
+| Do not use Arduino Mega as the first measurement tool. | It can be destroyed by unknown voltage and can endanger the laptop. |
 | Do not share ground until isolation is understood. | Some circuits may not be SELV/logic ground. |
 | Do not connect real pump, valves, heater, boiler, water path, or sensors for the first prototype. | The HIL rig should test the board using simulated loads and emulated feedback. |
 | Do not probe heater load terminals for HIL sensing. | Heater power is high voltage and high current. Sense only a safe command/control signal. |

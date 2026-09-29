@@ -11,7 +11,7 @@ This folder separates the project data into focused Markdown files. The original
 | [03_electrical_symbols_and_parts.md](03_electrical_symbols_and_parts.md) | Electrical diagram codes and important MCD spare-part codes. |
 | [04_control_board_04900714.md](04_control_board_04900714.md) | Control board facts, selected `04900714` evidence, the 2GR versus 3-4GR risk, and board-photo checklist. |
 | [05_signal_mapping_and_measurement.md](05_signal_mapping_and_measurement.md) | Tables to fill after measuring connectors, pins, voltage, and signal behavior. |
-| [06_hil_interface_and_safety.md](06_hil_interface_and_safety.md) | Safe hardware interface approach between the board and Arduino/ESP32. |
+| [06_hil_interface_and_safety.md](06_hil_interface_and_safety.md) | Safe hardware interface approach between the board and Arduino Mega. |
 | [07_simulation_model.md](07_simulation_model.md) | Virtual espresso machine behavior to simulate. |
 | [08_ai_knowledge_base.md](08_ai_knowledge_base.md) | Suggested AI data structure, logs, and evidence rules. |
 | [09_troubleshooting_rules.md](09_troubleshooting_rules.md) | Manual-based and project-based troubleshooting rules. |
@@ -20,7 +20,10 @@ This folder separates the project data into focused Markdown files. The original
 | [12_revised_requirements_specifications.md](12_revised_requirements_specifications.md) | Revised requirements/specifications responding to professor feedback about board inputs, board outputs, and off-the-shelf signal limits. |
 | [13_missing_before_travel.md](13_missing_before_travel.md) | Focused checklist of measurements and photos to collect before leaving the real machine and sensors. |
 | [14_machine_operation_scenarios.md](14_machine_operation_scenarios.md) | Timeline-style machine behavior scenarios from power-on through refill, heating, brewing, and missing-sensor faults. |
-| [15_arduino_connection.md](15_arduino_connection.md) | Arduino/MCU interface guide, starting with the relay-based temperature sensor emulator. |
+| [15_arduino_connection.md](15_arduino_connection.md) | Arduino Mega interface guide, starting with the relay-based temperature sensor emulator. |
+| [16_hil_dashboard_review.md](16_hil_dashboard_review.md) | Review of the current HIL dashboard and recommended changes. |
+| [17_dashboard_sensor_presentation.md](17_dashboard_sensor_presentation.md) | How the dashboard should present temperature, water level, water flow, pressure-switch status, and read-only board outputs. |
+| [18_full_hil_connection_blueprint.md](18_full_hil_connection_blueprint.md) | End-to-end wiring blueprint for the board, Raspberry Pi 5, Arduino Mega, relay module, PC817 module, AC detectors, and sensor emulators. |
 
 ## Current High-Priority Truths
 
@@ -30,11 +33,11 @@ This folder separates the project data into focused Markdown files. The original
 | Machine source | MCD spare-parts book version 09-2019, older Aurelia Plus parts data, user screenshot, Aurelia manuals, and electrical diagrams. |
 | Control board | Physical board sticker photos dated 2026-08-26 confirm board code `04900714`; screenshot and older Aurelia parts data identify it as an Aurelia Plus 3/4GR main electronic unit. Key 2-group HIL pins are now measured and documented. |
 | Physical HIL hardware | Only the `04900714` main control board is real hardware in the test rig. The pump, valves, heater, flowmeters, level probe, pressure feedback, temperature feedback, buttons, and machine behavior are simulated or emulated through protected interface circuits. |
-| First prototype scope | Emulate the 2 group machine around the real board: detect `EV1`, `EV2`, pump, fill, and heater commands, then send simulated flowmeter, level, pressure, temperature, Group 1, Group 2, and Hot Water button feedback. |
+| First dashboard scope | Detect `EV1`, `EV2`, `EVL`, `EVHW`, `PM`, and heater/pressure-switch status, then control simulated flowmeter, level, and temperature/heat-sensor states. Group 1, Group 2, Hot Water, and steam/manual controls are deferred to a later or separate workflow. |
 | Out of first prototype scope | Display emulation, service/programming buttons, extra optional function buttons, and dead-battery behavior. The real display may stay connected only as a visual diagnostic output. |
 | Professor-feedback scope | Include only board inputs and outputs that can be generated, sensed, isolated, and logged using practical off-the-shelf controllers and interface components. |
-| Safety rule | Never connect 208-240 V or 230 V machine wiring directly to Arduino, ESP32, Raspberry Pi, USB, or a laptop. Use isolation and measure first. |
-| Biggest remaining data | Final connector photos, harness wire colors, and the final isolation schematic before wiring Arduino/MCU hardware. |
+| Safety rule | Never connect 208-240 V or 230 V machine wiring directly to Arduino Mega, Raspberry Pi, USB, or a laptop. Use isolation and measure first. |
+| Biggest remaining data | Final connector photos, harness wire colors, and the final isolation schematic before wiring Arduino Mega hardware. |
 
 ## Recommended Work Order
 

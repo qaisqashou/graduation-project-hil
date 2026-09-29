@@ -87,7 +87,7 @@ Harness:
 Original machine harness/display connected as-is.
 
 Power condition:
-Powered on. No Arduino, ESP32, laptop, or HIL interface connected.
+Powered on. No Arduino Mega, laptop, or HIL interface connected.
 
 Measurements completed:
 PWR1 to PWR2: 234.4 VAC.

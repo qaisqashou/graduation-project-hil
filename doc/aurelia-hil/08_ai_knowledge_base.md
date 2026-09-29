@@ -1,4 +1,4 @@
-﻿# AI Knowledge Base
+# AI Knowledge Base
 
 The AI assistant should not answer from vague memory. It should answer from structured project data, measured signals, source PDFs, and test logs.
 
@@ -91,7 +91,7 @@ The AI assistant should follow these rules:
 
 1. Separate PDF facts from measured facts.
 2. Warn when a signal has not been measured.
-3. Never tell the user to connect high voltage directly to Arduino/ESP32.
+3. Never tell the user to connect high voltage directly to Arduino Mega.
 4. For hardware diagnosis, ask for connector, voltage, and test state if missing.
 5. When logs disagree with expected behavior, show the exact mismatch first.
 6. Prefer simple next checks before component replacement.

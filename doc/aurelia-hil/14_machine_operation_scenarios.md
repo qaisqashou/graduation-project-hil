@@ -285,7 +285,7 @@ Board powered.
 Display connected.
 Heat sensor connected or not connected depending on test.
 LP not grounded / level feedback not satisfied.
-No Arduino, ESP32, or HIL interface connected.
+No Arduino Mega or HIL interface connected.
 ```
 
 ### Observed Timeline

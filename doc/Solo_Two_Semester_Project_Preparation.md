@@ -165,7 +165,7 @@ This semester focuses on:
 
 1. Real board signal measurement.
 2. Safe interface circuit design.
-3. Arduino/ESP32 firmware.
+3. Arduino Mega firmware.
 4. Connection between the real board and the simulation.
 5. Troubleshooting rules.
 6. AI helper.
@@ -178,7 +178,7 @@ This semester focuses on:
 | Final connector map | Connector names, pins, signal names, direction, and voltage |
 | Measurement report | Measured voltage levels, signal behavior, and safety notes |
 | Interface circuit design | Isolation and protection circuits between board and MCU |
-| Arduino/ESP32 firmware | Reads board outputs and sends emulated inputs |
+| Arduino Mega firmware | Reads board outputs and sends emulated inputs |
 | Hardware-in-the-loop integration | Real board connected safely to simulation |
 | AI troubleshooting helper | Assistant that explains faults using documentation and logs |
 | Fault injection system | Test missing flow, stuck level, pressure fault, output mismatch |
@@ -190,7 +190,7 @@ This semester focuses on:
 | Feature | Included in Semester 2? | Notes |
 |---|---|---|
 | Real board connection | Yes | Only after measurement and protection design |
-| Arduino/ESP32 interface | Yes | Bridge between board and dashboard |
+| Arduino Mega interface | Yes | Bridge between board and dashboard |
 | Isolated output sensing | Yes | For pump, valves, heater path, fill valve |
 | Emulated board inputs | Yes | Flowmeter, level, pressure, buttons |
 | AI assistant | Yes | Uses logs, documentation, rules, and measurements |
@@ -205,7 +205,7 @@ The final demo can be:
 
 1. Connect the real control board through the protected interface.
 2. Start Group 1 brew test from the dashboard.
-3. Arduino/ESP32 sends button signal to the board.
+3. Arduino Mega sends button signal to the board.
 4. Board activates pump and Group 1 valve outputs.
 5. Interface detects outputs and sends them to the simulation.
 6. Simulation generates flowmeter pulses.
@@ -252,7 +252,7 @@ The final demo can be:
                              Real Board in Semester 2
                                           |
                            +--------------+--------------+
-                           | Arduino / ESP32 Interface   |
+                           | Arduino Mega Interface   |
                            | Semester 2                  |
                            | - Reads outputs             |
                            | - Emulates inputs           |
@@ -298,7 +298,7 @@ To keep the project achievable, the final system should focus on these core func
 1. Web dashboard for simulation and testing.
 2. Group 1 and Group 2 brew simulation.
 3. Pump, valve, flowmeter, level, and basic pressure/heater behavior.
-4. Arduino/ESP32 interface to the real board.
+4. Arduino Mega interface to the real board.
 5. Safe isolated sensing and emulation circuits.
 6. Test logs.
 7. AI helper that explains faults based on logs and documentation.
@@ -318,9 +318,9 @@ In the first semester, I will build the simulation model and the web dashboard. 
 me a complete software prototype that can demonstrate the machine behavior, signals, test
 scenarios, and basic faults without risking hardware damage.
 
-In the second semester, I will connect the real control board through a protected Arduino or
-ESP32 interface, then add the troubleshooting system and AI helper using the logs and knowledge
-base created in the first semester.
+In the second semester, I will connect the real control board through a protected Arduino Mega
+interface, then add the troubleshooting system and AI helper using the logs and knowledge base
+created in the first semester.
 
 This keeps the project achievable for one student while still preserving the original idea of an
 AI-assisted Hardware-in-the-Loop testing platform.
@@ -371,7 +371,7 @@ Ask these questions during the meeting:
 | 2 | Collect final board photos and connector data |
 | 3 | Measure signals safely |
 | 4 | Design interface circuit |
-| 5 | Build Arduino/ESP32 firmware |
+| 5 | Build Arduino Mega firmware |
 | 6 | Connect first safe signal loop |
 | 7 | Integrate board outputs with simulation |
 | 8 | Emulate board inputs |
@@ -425,4 +425,3 @@ validation.
 ```
 
 This shows the professor that the project is still realistic, organized, and valuable as an individual two-semester graduation project.
-

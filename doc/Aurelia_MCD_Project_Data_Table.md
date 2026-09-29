@@ -1,4 +1,4 @@
-﻿# Nuova Simonelli Aurelia MCD 2 Group - Organized Project Data
+# Nuova Simonelli Aurelia MCD 2 Group - Organized Project Data
 
 ## Update Note
 
@@ -8,7 +8,7 @@ Latest board decision: the selected main board is now `04900714` (`8NS00714` in 
 
 Latest HIL scope decision: only the `04900714` main board is real hardware in the test rig. The pump, solenoid valves, heater, boiler, water path, flowmeters, level probe, pressure feedback, temperature feedback, touchpad/buttons, and machine behavior are simulated or emulated through protected interface circuits.
 
-Important: the PDFs still do **not** provide the exact PCB connector pinout, safe board test points, measured signal voltage levels, flowmeter pulse format, or safe Arduino/ESP32 interface circuit. Those items must still be verified from the real board, wiring harness, and measurements before any Arduino/ESP32 or emulator hardware connection.
+Important: the PDFs still do **not** provide the exact PCB connector pinout, safe board test points, measured signal voltage levels, flowmeter pulse format, or safe Arduino Mega interface circuit. Those items must still be verified from the real board, wiring harness, and measurements before any Arduino Mega or emulator hardware connection.
 
 ---
 
@@ -55,12 +55,12 @@ These are the details that are already known and can be used directly in the pro
 | Public Documents | Brochure | General machine information | Found / low priority | Optional | Not important for troubleshooting |
 | Project Architecture | Main concept | Real control board connected to simulated machine/emulator interface | Confirmed project idea | Confirmed | Hardware-in-the-loop testing |
 | Project Architecture | Physical HIL hardware | Only board `04900714` is physical; all surrounding sensors and loads are simulated/emulated | User-confirmed project decision | Confirmed | Keeps the prototype focused on board behavior without requiring the full machine |
-| Project Architecture | Interface device | Arduino Mega or ESP32 | Planned | To be implemented | Bridge between control board and simulation |
+| Project Architecture | Interface device | Arduino Mega | Planned | To be implemented | Bridge between control board and simulation |
 | Project Architecture | Computer | Laptop first, Raspberry Pi optional | Planned | To be implemented | Runs simulation and AI assistant |
-| Project Architecture | Communication | USB Serial | Planned | To be implemented | Sends data between Arduino/ESP32 and computer |
+| Project Architecture | Communication | USB Serial | Planned | To be implemented | Sends data between Arduino Mega and computer |
 | Project Architecture | AI assistant | Chatbot using machine data, board data, wiring data, and test logs | Planned | To be implemented | Gives troubleshooting guidance |
 | Project Architecture | Simulation type | Coffee machine digital twin / virtual machine | Planned | To be implemented | Replaces the complete physical machine during testing |
-| Safety Rule | High voltage handling | Do not connect 208-240 V, 220 V, 230 V, pump, heater, relay, or solenoid load wiring directly to Arduino, ESP32, Raspberry Pi, USB, or laptop. In the HIL rig, read board commands through isolation and emulate loads instead. | Required; supported by spec sheet and part voltage ratings | Confirmed | Prevents damage and danger |
+| Safety Rule | High voltage handling | Do not connect 208-240 V, 220 V, 230 V, pump, heater, relay, or solenoid load wiring directly to Arduino Mega, Raspberry Pi, USB, or laptop. In the HIL rig, read board commands through isolation and emulate loads instead. | Required; supported by spec sheet and part voltage ratings | Confirmed | Prevents damage and danger |
 
 ---
 
@@ -170,7 +170,7 @@ These are the things you still need to create, measure, or collect before buildi
 | Category | Missing Item | What Is Needed | How to Get It | Priority | Status Details | Standard Status | Use in Project |
 |---|---|---|---|---|---|---|---|
 | Missing Data | Exact connector pinout | Connector name, pin number, signal name, direction, voltage | Board photo + 2GR harness 04000382 + electrical diagram + multimeter continuity test | Very High | PDFs identify harness/parts, but no exact PCB connector pinout | Missing | Highest priority for wiring and interface design |
-| Missing Data | Signal voltage levels | AC/DC, 5V, 12V, 24V, 230V, polarity | Multimeter / oscilloscope | Very High | Must be measured on the real board or machine wiring | To be measured | Needed before connecting Arduino/ESP32 |
+| Missing Data | Signal voltage levels | AC/DC, 5V, 12V, 24V, 230V, polarity | Multimeter / oscilloscope | Very High | Must be measured on the real board or machine wiring | To be measured | Needed before connecting Arduino Mega |
 | Missing Data | Safe test points | 5V, 12V, GND, output driver points, sensor input points | PCB inspection + measurement | Very High | Must be measured and marked by the team | To be measured | Needed for troubleshooting and safe testing |
 | Missing Data | Flowmeter pulse format | Voltage, polarity, frequency, pulse behavior, pulses per volume | Measurement / datasheet / logic analyzer | High | Flowmeter part 04900027 is found, but PDF does not give pulse format | To be measured | Needed to simulate water flow |
 | Missing Data | Level probe behavior | Conductivity, resistance, or logic signal behavior | Measurement / manual / test | High | Level sensor 09000005 and combined level 98010030 are found, but electrical behavior must be measured | To be measured | Needed for boiler level simulation |
@@ -180,7 +180,7 @@ These are the things you still need to create, measure, or collect before buildi
 | Missing Data | Component datasheets | Datasheets for identified relays, contactors, valves, flowmeter, sensors, and board ICs | Search by part codes and physical component markings | Medium | PDF now gives many part codes, but datasheets are still not collected | Missing | AI explains components and repair steps |
 | Missing Data | Wiring table | Signal-to-component mapping table using PM, EV1, EV2, LP, EVL, HE, P, TP plus connector/pin data | Electrical diagram + 2GR harness 04000382 + wire tracing | Very High | PDF identifies 2GR harness 04000382, but final connector-to-signal table must be created by the team | To be created | Main database for simulation and AI |
 | Missing Data | AI troubleshooting rules | Symptom -> possible causes -> checks, including manual messages DOSER ERROR, LEVEL ERROR, PRESSURE ERROR, OVERCURRENT ERR. | Manual + measurements + fault injection | High | Manual fault messages are found; HIL-specific rules must be validated | To validate | Main AI assistant function |
-| Missing Data | Test logs | Timestamp, signal name, expected value, actual value | Simulation + Arduino/ESP32 logging | High | Must be generated by the system | To be created | AI compares expected vs actual behavior |
+| Missing Data | Test logs | Timestamp, signal name, expected value, actual value | Simulation + Arduino Mega logging | High | Must be generated by the system | To be created | AI compares expected vs actual behavior |
 | Missing Data | Fault injection cases | No flow, disconnected level probe, stuck valve, heater fault, pressure feedback fault, output mismatch | Simulation design + manual fault messages | High | Manual messages support the cases, but project fault injection still must be designed | To be created | Demonstrates troubleshooting ability |
 | Missing Data | Final wiring diagrams | Board-to-interface and interface-to-computer wiring | After signal mapping is complete | High | Must be created after measurements | To be created | Needed for project report and implementation |
 | Missing Data | Interface circuit schematic | Optocoupler circuits, resistors, level shifting, DAC/PWM circuits if needed | Circuit design after measurements | High | Must be designed by the team | To be created | Protects hardware and makes system work |
@@ -204,7 +204,7 @@ This is the data that the AI assistant should use.
 | Parts Data | Part names, part numbers, component function | Stronger after PDF check: pump, flowmeter, harness, heater, pressure, level, display, touchpad, relay/contactor parts found | Found | MCD parts book + 2023 price list |
 | Error Messages | Doser error, level error, pressure error, overcurrent error, fine/coarse grinding messages | Found in manual and needs rule extraction | Found | Aurelia User Manual machine function messages |
 | Signal Behavior | Expected voltage, pulse, ON/OFF behavior | Nominal load ratings found for some parts; exact board signals still missing | To be measured | Measurements |
-| Test Logs | Actual board input/output states during tests | Missing | To be created | Arduino/ESP32 + simulation |
+| Test Logs | Actual board input/output states during tests | Missing | To be created | Arduino Mega + simulation |
 | Troubleshooting Rules | Symptom, possible causes, recommended checks | Manual messages found; HIL-specific diagnosis rules must be validated | To validate | Manual + testing + fault injection |
 | Datasheets | Relays, optocouplers, regulators, ICs, valves, flowmeter | Part codes found for several machine components; public datasheets still missing | Missing | Component markings + public datasheets |
 
@@ -275,7 +275,7 @@ These are not fully verified yet. They are initial rules that must be validated 
 | Deliverable | Description | Status Details | Standard Status |
 |---|---|---|---|
 | Simulation software | Visual/logic simulation of the Aurelia 2GR prototype | Planned | To be implemented |
-| Interface hardware | Arduino/ESP32 with protection circuit | Planned | To be implemented |
+| Interface hardware | Arduino Mega with protection circuit | Planned | To be implemented |
 | AI assistant | Chatbot using machine/board knowledge base and test logs | Planned | To be implemented |
 | Knowledge base | Converted PDF Markdown, project tables, rules, measurements, and datasheets | PDF Markdown and part/error data started; final structured KB still to create | To be created |
 | Electrical code table | Table of MS, R, P, PM, HE, TE, LP, TP, EV1, EV2, EVHW, EVC, EVL | Added from electrical diagram | Found |

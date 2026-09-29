@@ -4,7 +4,7 @@ Use this checklist before leaving the machine and original sensors behind. The g
 
 ## Safety Rule
 
-Do not connect Arduino, ESP32, Raspberry Pi, USB logic analyzer, or laptop directly to the board during these tests. Use the multimeter in voltage mode for powered tests. Use resistance mode only when the machine is powered off and unplugged.
+Do not connect Arduino Mega, Raspberry Pi, USB logic analyzer, or laptop directly to the board during these tests. Use the multimeter in voltage mode for powered tests. Use resistance mode only when the machine is powered off and unplugged.
 
 ## Already Measured
 

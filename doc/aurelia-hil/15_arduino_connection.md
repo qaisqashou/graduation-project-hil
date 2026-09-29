@@ -1,6 +1,6 @@
 # Arduino Connection Guide
 
-This file describes how the Arduino/MCU should connect to the `04900714` board through safe interface circuits.
+This file describes how the Arduino Mega should connect to the `04900714` board through safe interface circuits.
 
 Do not connect Arduino pins directly to espresso-machine board sensor pins or 230 VAC outputs. The Arduino should control or read interface circuits only.
 
@@ -35,7 +35,7 @@ Missing
 
 | Component | Quantity | Purpose |
 |---|---:|---|
-| Arduino Mega / Arduino Uno / ESP32 | 1 | Controls the relay module from the website/controller |
+| Arduino Mega | 1 | Controls the relay module from the website/controller |
 | 5 V relay module | 1 module with at least 2 channels | Selects which resistor is connected between pin 18 and pin 15 |
 | Precision resistor, `200 kOhm`, 1 percent preferred | 1 | Cold sensor value |
 | Precision resistor, `120 kOhm` or `150 kOhm`, 1 percent preferred | 1 | Hot sensor value |
@@ -245,7 +245,7 @@ Level full / OK = LP connected to GND
 
 | Component | Quantity | Purpose |
 |---|---:|---|
-| Arduino Mega / Arduino Uno / ESP32 | 1 | Controls the level relay from the website/controller |
+| Arduino Mega | 1 | Controls the level relay from the website/controller |
 | 5 V relay module | 1 channel | Opens/closes the `LP` to `GND` contact |
 | Jumper wires / terminal wires | As needed | Wiring between relay contact and board pins |
 
@@ -435,7 +435,7 @@ Slow flow = slower pulses, optional
 
 | Component | Quantity | Purpose |
 |---|---:|---|
-| Arduino Mega / Arduino Uno / ESP32 | 1 | Generates flowmeter pulse timing from the website/controller |
+| Arduino Mega | 1 | Generates flowmeter pulse timing from the website/controller |
 | PC817 optocoupler module, 4 channel | 1 | Isolates Arduino from board `DOS` inputs |
 | Jumper wires / terminal wires | As needed | Wiring between optocoupler output and board pins |
 | External 5 V supply | Optional | Useful if powering multiple modules |

@@ -1,4 +1,4 @@
-﻿# AI-Assisted Hardware-in-the-Loop Testing and Troubleshooting Platform for Commercial Espresso Machine Control Boards
+# AI-Assisted Hardware-in-the-Loop Testing and Troubleshooting Platform for Commercial Espresso Machine Control Boards
 
 ## A Case Study on the Nuova Simonelli Aurelia Plus Electronic Control Unit (04900714)
 
@@ -42,7 +42,7 @@ The HIL system emulates the board inputs for:
 
 ### 2. Hardware Interface
 
-An **Arduino or ESP32** acts as the communication bridge between the controller board and the software simulation.
+An **Arduino Mega** acts as the communication bridge between the controller board and the software simulation.
 
 It:
 

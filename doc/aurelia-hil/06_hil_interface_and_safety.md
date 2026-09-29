@@ -1,4 +1,4 @@
-﻿# HIL Interface And Safety
+# HIL Interface And Safety
 
 ## Architecture
 
@@ -9,7 +9,7 @@ The HIL rig uses the `04900714` main control board as the only real espresso-mac
 | Real control board | Original Nuova Simonelli `04900714` board under test. |
 | Protection and signal-conditioning hardware | Isolates dangerous voltages and converts board signals to safe logic. |
 | Input emulator hardware | Emulates flowmeters, level probe, pressure/temperature feedback, and button/touchpad states. |
-| Arduino Mega or ESP32 | Reads isolated board outputs and generates simulated board inputs. |
+| Arduino Mega | Reads isolated board outputs and generates simulated board inputs. |
 | PC or Raspberry Pi | Runs the virtual machine simulation, logs, dashboard, and AI assistant. |
 | AI assistant | Uses documents, measured data, logs, and rules to explain faults. |
 
@@ -22,7 +22,7 @@ The HIL rig uses the `04900714` main control board as the only real espresso-mac
 | Group valves `EV1`, `EV2` | Simulated loads | Read valve commands through isolation; virtual flow starts in software. |
 | Boiler fill valve `EVL` | Simulated load | Read fill command through isolation; virtual boiler level changes in software. |
 | Heater `HE` | Simulated load | Sense only a safe command/control point; do not connect a real heater. |
-| Flowmeters | Emulated board inputs | Arduino/ESP32 generates compatible pulses after voltage and polarity are measured. |
+| Flowmeters | Emulated board inputs | Arduino Mega generates compatible pulses after voltage and polarity are measured. |
 | Level probe `LP` | Emulated board input | Use relay/resistor/conductivity emulator after board input behavior is measured. |
 | Pressure feedback | Emulated board input | Use relay contact for pressostat-style input or analog emulator for transducer-style input. |
 | Temperature feedback `TP` | Emulated board input if required | Use resistor network, digital potentiometer, PWM filter, or DAC only after identifying the expected sensor type. |
@@ -33,7 +33,7 @@ The HIL rig uses the `04900714` main control board as the only real espresso-mac
 | Rule | Meaning |
 |---|---|
 | Unknown equals unsafe. | Treat every connector as unsafe until measured and documented. |
-| Do not connect mains to MCU hardware. | No 208-240 V or 230 V path may go directly to Arduino, ESP32, USB, Raspberry Pi, or laptop. |
+| Do not connect mains to MCU hardware. | No 208-240 V or 230 V path may go directly to Arduino Mega, USB, Raspberry Pi, or laptop. |
 | The real board does not mean real loads. | Do not connect real pump, valves, heater, boiler, water path, or sensors for the first HIL prototype. |
 | Prefer isolation. | Optocouplers, isolated sensing modules, relays, isolated DC/DC, or proper industrial input modules should separate board power from MCU logic. |
 | Sense control side where possible. | For heater and relay paths, read low-voltage command/control signals instead of high-current load terminals. |
@@ -62,14 +62,15 @@ The HIL rig uses the `04900714` main control board as the only real espresso-mac
 | Temperature probe | Precision resistor network or digital potentiometer. | Sensor type, curve, fault limits. |
 | Touchpad buttons | Isolated contact emulation or dedicated button-emulator circuit. | Matrix wiring and scanning behavior. |
 
-## Arduino Mega Versus ESP32
+## Selected Controller: Arduino Mega
 
-| Option | Advantages | Cautions |
+The project will use an Arduino Mega as the HIL interface controller.
+
+| Selected Board | Reason | Cautions |
 |---|---|---|
-| Arduino Mega | Many GPIO pins, simple 5 V logic, easy serial debugging. | Needs isolation and may need level shifting; not protected by itself. |
-| ESP32 | Fast, Wi-Fi/Bluetooth optional, 3.3 V logic, good for dashboard bridge. | GPIO is not 5 V tolerant; isolation and level shifting still matter. |
+| Arduino Mega | Many GPIO pins, simple 5 V logic, enough channels for relays, PC817 pulse outputs, and isolated AC detector inputs. | Needs isolation and may need level shifting; it is not protected by itself. |
 
-For the first prototype, Arduino Mega is practical if many isolated digital channels are needed. ESP32 is practical if the project wants wireless dashboard features, but isolation and level shifting still matter.
+The Arduino Mega acts only as the protected interface between the real control board and the dashboard/simulation software. It must not be connected directly to unknown board pins or any 208-240 V / 230 V circuit.
 
 ## Suggested First Prototype Loop
 

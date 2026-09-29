@@ -21,7 +21,7 @@ Reference docs used:
 
 The `hil-dashboard` is a useful visual starting point, but it is not yet the correct final way to represent the project.
 
-It uses the right HIL vocabulary in several places: `EV1`, `EV2`, `EVL`, `PM`, heater demand, temperature, flowmeters, level, and Group 1/Group 2 buttons. It also includes an initial Web Serial hook, which is the right general direction for communicating with Arduino/ESP32 hardware.
+It uses the right HIL vocabulary in several places: `EV1`, `EV2`, `EVL`, `PM`, heater demand, temperature, flowmeters, level, and Group 1/Group 2 buttons. It also includes an initial Web Serial hook, which is the right general direction for communicating with Arduino Mega hardware.
 
 However, the current implementation mostly represents components as static cards and manual toggles. The project documents require the dashboard to represent repeatable HIL tests, expected versus actual board behavior, simulated inputs, fault injection, logs, safety status, and AI diagnosis based on evidence. Those core project workflows are missing or only shown as placeholders.
 
@@ -55,11 +55,38 @@ Checks run:
 
 Note: the first build/dev attempts hit a local sandbox permission issue when Vite tried to spawn esbuild. Running the same commands normally worked.
 
+## Hardware Interface Assumptions Considered
+
+This review assumes the dashboard will not connect directly to the espresso-machine board pins. It assumes the protected interface approach described in [`15_arduino_connection.md`](15_arduino_connection.md):
+
+- Temperature sensor emulation uses relay-selected resistors between board pin 18 and board pin 15:
+  - Cold = about `200 kOhm`.
+  - Hot = about `120 kOhm` or `150 kOhm`.
+  - Missing = both relays open.
+- Water level emulation uses a relay dry contact for `LP`:
+  - Level low/missing = pin 13 open.
+  - Level full/OK = pin 13 connected to pin 14 through relay contact.
+- Flowmeter emulation uses PC817 optocoupler pulse outputs:
+  - Group 1 flow pulses = pin 27 to pin 26.
+  - Group 2 flow pulses = pin 27 to pin 23.
+  - First dashboard controls should expose only `good flow` and `no flow` for each group.
+  - `low flow` should be treated as a later option after the team measures which pulse rate the board considers too slow.
+- Button simulation remains documented in the hardware plan, but it is out of scope for this dashboard version. Group 1, Group 2, and Hot Water button emulation should be added later in a separate manual-controls view or workflow.
+- Board outputs such as `EV1`, `EV2`, `EVL`, `PM`, `EVHW`, and heating demand are read through isolated AC detector inputs, not Arduino pins.
+- The Pressure Switch card should be an automatic status, not a manual dashboard toggle:
+  - `OK` / pressure satisfied = virtual pressure or temperature has reached target, or isolated pressure-switch telemetry reports the ready state.
+  - `Heating demand` / pressure low = virtual pressure or temperature is below target, or isolated pressure-switch telemetry reports heating demand.
+  - `Unknown` = pressure-switch telemetry is unavailable or the emulator behavior has not been validated.
+
+So this dashboard version should expose safe states and commands such as `temperature = cold`, `temperature = hot`, `temperature = missing`, `level = full`, `flow_g1 = good`, `flow_g1 = no_flow`, `flow_g2 = good`, and `flow_g2 = no_flow`. The Arduino Mega firmware should translate those commands into the real relay, resistor, optocoupler, and AC-detection hardware behavior.
+
+Pressure switch behavior is different from a manual input. The user should not normally click the Pressure Switch card to change it. The simulator should calculate it from virtual boiler pressure/temperature and heater behavior. For example: heater demand active makes virtual pressure rise; when pressure reaches the target, the Pressure Switch card becomes `OK`. If heater demand is active but virtual pressure does not rise, that becomes `heater_no_rise` fault evidence.
+
 ## Alignment With Project Requirements
 
 ### Strong Matches
 
-The dashboard correctly separates board outputs from simulated board inputs in the UI. This matches the project requirement to treat pump, valves, fill, and heater as board output commands, and to treat buttons, flowmeters, level, and temperature as generated board inputs.
+The dashboard correctly separates board outputs from simulated board inputs in the UI. This matches the project requirement to treat pump, valves, fill, and heater as board output commands, and to treat flowmeters, level, and temperature as generated board inputs. Button inputs are intentionally deferred from this dashboard version.
 
 Relevant dashboard code:
 
@@ -85,11 +112,12 @@ The app includes the right first-prototype signal names:
 | `PM` pump command | Yes | Displayed as read-only output. |
 | `EVL` fill valve | Yes | Displayed as read-only output. |
 | Heater demand | Yes | Displayed as read-only output. |
+| Pressure switch | Partial | Should be displayed as automatic `OK`, `heating demand / pressure low`, or `unknown`; it should not be a normal manual toggle. |
 | Temperature states | Yes | `COLD`, `HOT`, `MISSING`. |
-| Flowmeter states | Yes | `NO_FLOW`, `FLOW`, `SLOW_FLOW`. |
+| Flowmeter states | Yes | The current UI includes `NO_FLOW`, `FLOW`, and `SLOW_FLOW`, but the first real HIL dashboard should show only good flow and no flow. Low flow/custom pulse rate can be added after measurement. |
 | Water level state | Yes | `PRESENT`, `LOW`. |
-| Group 1 and Group 2 buttons | Partial | Only one button state per group, not the full verified 20-pin button mapping. |
-| Hot Water button | No | It is documented as useful and verified, but not represented. |
+| Group 1 and Group 2 buttons | Deferred | Remove from this dashboard version; add later in a separate manual-controls workflow if needed. |
+| Hot Water button | Deferred | Remove from this dashboard version; add later with the other button controls. |
 | Test logs | No | Sidebar item only. |
 | AI diagnostics | No | Sidebar item and button only. |
 
@@ -173,7 +201,7 @@ The AI page should start as a deterministic diagnosis panel before adding any re
 The simulation model suggests newline-delimited JSON like:
 
 ```json
-{"t_ms":12345,"pm":1,"ev1":1,"ev2":0,"evl":0,"heater":0,"lp":"normal","flow1_hz":18.5,"flow2_hz":0,"fault":"none"}
+{"t_ms":12345,"pm":1,"ev1":1,"ev2":0,"evl":0,"heater":0,"pressure_switch":"heating_demand","lp":"normal","flow1_hz":18.5,"flow2_hz":0,"fault":"none"}
 ```
 
 Current issue:
@@ -190,7 +218,7 @@ and expects:
 {"type":"ACTUATOR_UPDATE","actuator":"ev1","value":"OPEN"}
 ```
 
-This is not wrong for a first hook, but it is incomplete. It does not include timing, raw board states, pulse rate, pressure, temperature, fault mode, or test ID.
+This is not wrong for a first hook, but it is incomplete. It does not include timing, raw board states, pulse rate, pressure-switch state, pressure, temperature, fault mode, or test ID.
 
 What should change:
 
@@ -204,7 +232,7 @@ and map between:
 
 - dashboard-friendly states,
 - firmware commands,
-- raw Arduino/ESP32 telemetry,
+- raw Arduino Mega telemetry,
 - test log rows.
 
 ### 5. Simulation Tab Is Mostly Decorative
@@ -259,7 +287,7 @@ In a hardware safety project, fake healthy status is dangerous. The UI must clea
 - unsafe to test,
 - needs review.
 
-### 7. Manual Control Representation Is In The Wrong Shape
+### 7. Manual Button Controls Should Be Deferred
 
 The hardware doc verifies the 20-pin button mapping for:
 
@@ -271,11 +299,11 @@ The hardware doc verifies the 20-pin button mapping for:
 
 Current issue:
 
-The dashboard has only one generic `G1 BUTTON` and one generic `G2 BUTTON`. These two generic cards should not be the final manual-control design. The project needs to test each real user control individually, especially because the button mapping has already been measured and documented.
+The dashboard has generic `G1 BUTTON` and `G2 BUTTON` cards, but the current dashboard scope should not include button emulation. Those generic cards should be removed or hidden for now so the dashboard stays focused on board outputs and simulated sensor states.
 
 What should change:
 
-The Simulation page should include a manual control panel for:
+This dashboard version should not show manual controls for:
 
 - Group 1 buttons 1-5.
 - Group 2 buttons 1-5.
@@ -283,14 +311,14 @@ The Simulation page should include a manual control panel for:
 - Left steam lever.
 - Right steam lever.
 
-Each control should show:
+When button emulation is added later in a separate manual-controls view or workflow, each control should show:
 
 - Current state: `released`, `pressed`, or lever position.
 - Mapped board/relay pair when known, for example `20-pin pin 1 to pin 5`.
 - Command sent to firmware.
 - Last board response, such as `EV1`, `EV2`, `EVHW`, pump, or heater/pressure demand.
 
-The Dashboard overview can still show summarized group status, but the Simulation page should be where all individual buttons and steam levers are tested.
+The Dashboard overview can still show summarized board response such as `EV1`, `EV2`, `EVHW`, pump, or heater/pressure demand. It should not include manual button controls in the current version.
 
 ### 8. Encoding Problems Need Fixing
 
@@ -313,7 +341,7 @@ Replace them with normal ASCII text or lucide icons. For example:
 - The project purpose.
 - The expected serial protocol.
 - How to run the dashboard.
-- How to connect to Arduino/ESP32 safely.
+- How to connect to Arduino Mega safely.
 - Which features are real versus placeholders.
 
 This should be fixed before teammates use the dashboard.
@@ -346,7 +374,8 @@ Show:
 - Latest result.
 - Safety state.
 - Live board outputs: `PM`, `EV1`, `EV2`, `EVL`, heater demand.
-- Live simulated inputs: `LP`, temperature state, flow pulse rates, selected button relay.
+- Live automatic heating state: Pressure Switch `OK`, `heating demand / pressure low`, or `unknown`.
+- Live simulated inputs: `LP`, temperature state, and flow pulse states.
 
 Rule:
 
@@ -384,7 +413,8 @@ Purpose: engineer-level signal map.
 Show two sections:
 
 - Board outputs read by HIL: `PM`, `EV1`, `EV2`, `EVL`, `HE`, optional `EVHW`.
-- Board inputs generated by HIL: buttons, flowmeters, `LP`, temperature, pressure.
+- Board inputs generated by HIL in this dashboard version: flowmeters, `LP`, temperature, and pressure/heat feedback.
+- Derived/automatic states: Pressure Switch state computed from virtual pressure/temperature and confirmed by isolated telemetry when available.
 
 Each signal should include:
 
@@ -404,33 +434,31 @@ Show:
 - Machine phase.
 - Boiler level.
 - Temperature or pressure.
+- Pressure Switch automatic status.
 - Flowmeter pulse rate.
 - Active fault mode.
 - Which board command caused the current response.
-- Manual controls for Group 1 buttons 1-5, Group 2 buttons 1-5, Hot Water, left steam lever, and right steam lever.
+- No manual button controls in this dashboard version.
 
 Controls:
 
-- Group 1 button 1.
-- Group 1 button 2.
-- Group 1 button 3.
-- Group 1 button 4.
-- Group 1 button 5.
-- Group 2 button 1.
-- Group 2 button 2.
-- Group 2 button 3.
-- Group 2 button 4.
-- Group 2 button 5.
-- Hot Water button.
-- Left steam lever.
-- Right steam lever.
 - Fault mode selector.
-- Flow rate sliders.
+- Group 1 flow: good flow / no flow.
+- Group 2 flow: good flow / no flow.
+- Optional later: custom pulse rate or low-flow mode after the board's threshold is measured.
+- Water level: full / low.
+- Heat sensor: cold / hot / missing.
 - Fill delay.
 - Heat rise behavior.
 - Reset simulation.
 
 These controls must update actual state, not only visual labels.
+
+The Pressure Switch card should be displayed on this page, but it should not be listed with the manual controls. It should update automatically from the simulation:
+
+- Pressure/temperature below target = pressure low / heating demand.
+- Pressure/temperature at target = `OK`.
+- Heater command active but pressure/temperature does not rise = `heater_no_rise` fault evidence.
 
 ### Page 5: Logs
 
@@ -468,14 +496,14 @@ Only after this works should the team connect a real AI model.
 4. Add expected versus actual evaluation and result labels.
 5. Add event logging and export.
 6. Remove fake connected/operational/test-running labels.
-7. Replace the two generic `G1 BUTTON` / `G2 BUTTON` cards with a full Simulation-page control panel for Group 1 buttons 1-5, Group 2 buttons 1-5, Hot Water, and both steam levers.
+7. Remove or hide the generic `G1 BUTTON` / `G2 BUTTON` cards from this dashboard version. Manual button emulation can be added later in a separate view or workflow.
 8. Fix text encoding issues.
 9. Write a real dashboard README.
 
 ### P1 - Needed For Hardware Integration
 
 1. Align Web Serial messages with the documented serial JSON sketch.
-2. Add telemetry parsing for `t_ms`, `pm`, `ev1`, `ev2`, `evl`, `heater`, `lp`, `flow1_hz`, `flow2_hz`, `pressure_bar`, `temp_c`, and `fault`.
+2. Add telemetry parsing for `t_ms`, `pm`, `ev1`, `ev2`, `evl`, `heater`, `pressure_switch`, `lp`, `flow1_hz`, `flow2_hz`, `pressure_bar`, `temp_c`, and `fault`.
 3. Add command validation so unsafe or unknown signals cannot be toggled casually.
 4. Add connection error states and serial disconnect recovery.
 5. Add source/evidence labels for every signal.
@@ -504,25 +532,21 @@ const hilState = {
     ev2: 0,
     evl: 0,
     heater: 0,
-    evhw: 0
+    evhw: 0,
+    pressureSwitchTelemetry: 'unknown'
   },
   simulatedInputs: {
     lp: 'low',
     temperature: 'cold',
-    pressure: 'low',
     flow1Hz: 0,
-    flow2Hz: 0,
-    g1Buttons: ['released', 'released', 'released', 'released', 'released'],
-    g2Buttons: ['released', 'released', 'released', 'released', 'released'],
-    hotWaterButton: 'released',
-    leftSteamLever: 'closed',
-    rightSteamLever: 'closed'
+    flow2Hz: 0
   },
   simulation: {
     machineState: 'standby',
     boilerLevel: 'normal',
     boilerTempC: null,
     boilerPressureBar: null,
+    pressureSwitchState: 'unknown',
     faultMode: 'none'
   },
   activeTest: {
@@ -546,14 +570,13 @@ Build only one complete loop first:
 Required behavior:
 
 1. User selects `G1_BREW_001`.
-2. Dashboard sends a safe Group 1 button command to firmware.
-3. Firmware/Arduino closes the selected relay contact.
-4. Board output sensing reports `EV1=ON` and `PM=ON`.
-5. Dashboard simulation marks Group 1 flow active.
-6. Firmware generates `DOS1` pulses.
-7. Dashboard logs expected and actual behavior.
-8. Result becomes `pass`, `fail`, or `needs_review`.
-9. Diagnosis panel explains the result from evidence.
+2. Group 1 is started by the separate/manual button method available outside this dashboard version.
+3. Board output sensing reports `EV1=ON` and `PM=ON`.
+4. Dashboard simulation marks Group 1 flow active.
+5. Firmware generates `DOS1` pulses when Group 1 flow is set to good flow.
+6. Dashboard logs expected and actual behavior.
+7. Result becomes `pass`, `fail`, or `needs_review`.
+8. Diagnosis panel explains the result from evidence.
 
 After this works, repeat the same pattern for `G2_BREW_001`, `G1_NO_FLOW_001`, `LEVEL_STUCK_LOW_001`, and `HEATER_NO_RISE_001`.
 

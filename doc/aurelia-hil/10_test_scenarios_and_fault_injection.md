@@ -1,4 +1,4 @@
-﻿# Test Scenarios And Fault Injection
+# Test Scenarios And Fault Injection
 
 ## Normal Behavior Tests
 
@@ -54,7 +54,7 @@ Purpose:
 Initial power-on check for the physically confirmed 04900714 board.
 
 Board connections:
-Original machine harness/display connected as-is. No Arduino, ESP32, laptop, or HIL interface connected.
+Original machine harness/display connected as-is. No Arduino Mega, laptop, or HIL interface connected.
 
 Observed startup:
 Display powered on successfully.
@@ -129,7 +129,7 @@ The future level-probe emulator should transition `LP` from low to full before t
 Level-probe measurement:
 `LP` pin 13 to `GND` pin 14 measured 1.949 VAC.
 `LP` pin 13 to `GND` pin 14 measured 0.002 VDC.
-This suggests the level-probe input may use AC excitation or a non-DC sensing method. Do not connect this input directly to Arduino/ESP32 and do not short it until the expected wet/full behavior is confirmed.
+This suggests the level-probe input may use AC excitation or a non-DC sensing method. Do not connect this input directly to Arduino Mega and do not short it until the expected wet/full behavior is confirmed.
 ```
 
 ### `G1_BREW_001` - 2026-08-26 Initial Manual Output Check
@@ -139,7 +139,7 @@ Purpose:
 Check whether Group 1 command activates the expected board outputs before the refill timeout.
 
 Board connections:
-Original machine harness/display connected as-is. No Arduino, ESP32, laptop, or HIL interface connected.
+Original machine harness/display connected as-is. No Arduino Mega, laptop, or HIL interface connected.
 
 Test action:
 Before "REFILL ERROR", Group 1 was pressed briefly.
@@ -179,7 +179,7 @@ Purpose:
 Check whether Group 2 command activates the expected board outputs before the refill timeout.
 
 Board connections:
-Original machine harness/display connected as-is. No Arduino, ESP32, laptop, or HIL interface connected.
+Original machine harness/display connected as-is. No Arduino Mega, laptop, or HIL interface connected.
 
 Test action:
 Before "REFILL ERROR", one Group 2 button was pressed briefly.
@@ -231,7 +231,7 @@ Board connections:
 Original heat sensor connected.
 Water level sensor was not connected.
 LP pin 13 was manually connected to ground to simulate/force an accepted level state.
-No Arduino, ESP32, laptop, or HIL interface connected.
+No Arduino Mega, laptop, or HIL interface connected.
 
 Observed startup:
 Display message: "heating".
@@ -283,7 +283,7 @@ Pass for clearing the previous refill timeout condition. Heat-sensor connection 
 
 Next evidence needed:
 Measure heater command/output state from the safe control/output point identified on the board diagram.
-Measure/limit the `LP` input current before using a permanent emulator; do not connect Arduino/ESP32 directly to `LP`.
+Measure/limit the `LP` input current before using a permanent emulator; do not connect Arduino Mega directly to `LP`.
 Confirm the physical TP/temperature probe pin pair from the harness before designing a temperature emulator. Current best candidate is pin 15 relative to pin 14 because it produced a plausible analog DC value while the board was in heating state.
 Pin 18 appears to be a stable 5 V-level line relative to multiple real grounds; treat it as a likely supply/reference or separate sensor line until confirmed from connector/harness tracing.
 The temperature/heater sensor pair behaves as a low-voltage DC circuit during heating; do not replace it with a simple fixed resistor/emulator until sensor type and resistance/voltage behavior are confirmed with power off.
