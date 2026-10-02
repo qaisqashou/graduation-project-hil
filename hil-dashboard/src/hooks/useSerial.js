@@ -1,95 +1,123 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useCallback } from 'react';
+import { parseTelemetry } from '../domain/serialProtocol';
 
-export const useSerial = (onMessage) => {
+/**
+ * useSerial - Web Serial API hook for HIL dashboard.
+ *
+ * @param {function} onMessage           - called with { type: 'TELEMETRY'|'RAW', data }
+ * @param {function} onConnectionChange  - called with the new state string: 'CONNECTING'|'CONNECTED'|'DISCONNECTED'|'ERROR'
+ */
+export const useSerial = (onMessage, onConnectionChange) => {
   const [connectionState, setConnectionState] = useState('DISCONNECTED');
-  const portRef = useRef(null);
-  const readerRef = useRef(null);
-  const keepReadingRef = useRef(true);
+  const portRef         = useRef(null);
+  const readerRef       = useRef(null);
+  const keepReadingRef  = useRef(false);
+  const reconnectTimer  = useRef(null);
 
-  const connect = async () => {
+  const updateState = useCallback((state) => {
+    setConnectionState(state);
+    onConnectionChange?.(state);
+  }, [onConnectionChange]);
+
+  // ── Connect ──────────────────────────────────────────────────────────────────
+  const connect = useCallback(async () => {
     if (!('serial' in navigator)) {
       alert('Web Serial API is not supported in this browser. Please use Chrome or Edge.');
       return;
     }
-    
     try {
+      updateState('CONNECTING');
       const port = await navigator.serial.requestPort();
-      await port.open({ baudRate: 115200 }); // Standard baud rate for ESP32/Arduino
+      await port.open({ baudRate: 115200 });
       portRef.current = port;
-      setConnectionState('CONNECTED');
       keepReadingRef.current = true;
+      updateState('CONNECTED');
       readLoop(port);
-    } catch (error) {
-      console.error('Connection error:', error);
-      setConnectionState('ERROR');
+    } catch (err) {
+      console.error('[useSerial] Connection error:', err);
+      updateState('ERROR');
     }
-  };
+  }, [updateState]);
 
-  const disconnect = async () => {
+  // ── Disconnect ────────────────────────────────────────────────────────────────
+  const disconnect = useCallback(async () => {
     keepReadingRef.current = false;
-    setConnectionState('DISCONNECTED');
-    
-    if (readerRef.current) {
-      await readerRef.current.cancel();
-    }
+    clearTimeout(reconnectTimer.current);
+
+    try { await readerRef.current?.cancel(); } catch {}
+
     if (portRef.current) {
-      await portRef.current.close();
+      try { await portRef.current.close(); } catch {}
       portRef.current = null;
     }
-  };
+    updateState('DISCONNECTED');
+  }, [updateState]);
 
-  const sendCommand = async (commandObj) => {
+  // ── Send command string ───────────────────────────────────────────────────────
+  const sendCommand = useCallback(async (commandStr) => {
     if (!portRef.current) {
-      console.warn('Cannot send command, hardware is not connected.');
+      console.warn('[useSerial] Cannot send: not connected.');
       return;
     }
     try {
       const encoder = new TextEncoder();
-      const writer = portRef.current.writable.getWriter();
-      const payload = JSON.stringify(commandObj) + '\n';
-      await writer.write(encoder.encode(payload));
+      const writer  = portRef.current.writable.getWriter();
+      await writer.write(encoder.encode(commandStr));
       writer.releaseLock();
-    } catch (error) {
-      console.error('Write error:', error);
+    } catch (err) {
+      console.error('[useSerial] Write error:', err);
     }
-  };
+  }, []);
 
-  const readLoop = async (port) => {
+  // ── Internal read loop ────────────────────────────────────────────────────────
+  const readLoop = useCallback(async (port) => {
     while (port.readable && keepReadingRef.current) {
       const textDecoder = new TextDecoderStream();
-      port.readable.pipeTo(textDecoder.writable);
+      const pipePromise = port.readable.pipeTo(textDecoder.writable).catch(() => {});
       const reader = textDecoder.readable.getReader();
       readerRef.current = reader;
 
+      let buffer = '';
       try {
-        let buffer = '';
         while (true) {
           const { value, done } = await reader.read();
           if (done) break;
-          
+
           buffer += value;
           const lines = buffer.split('\n');
-          buffer = lines.pop(); // keep the incomplete line in the buffer
-          
+          buffer = lines.pop(); // keep incomplete last chunk
+
           for (const line of lines) {
             const trimmed = line.trim();
-            if (trimmed && onMessage) {
-              try {
-                const parsed = JSON.parse(trimmed);
-                onMessage(parsed);
-              } catch {
-                console.warn("Received non-JSON serial data:", trimmed);
-              }
+            if (!trimmed) continue;
+
+            const telemetry = parseTelemetry(trimmed);
+            if (telemetry) {
+              onMessage?.({ type: 'TELEMETRY', data: telemetry });
+            } else {
+              // Non-JSON serial output (debug prints, etc.)
+              onMessage?.({ type: 'RAW', data: trimmed });
             }
           }
         }
-      } catch (error) {
-        console.error('Serial read error:', error);
+      } catch (err) {
+        if (keepReadingRef.current) {
+          console.error('[useSerial] Read error:', err);
+          updateState('ERROR');
+          // Attempt reconnect in 3 s if port still available
+          reconnectTimer.current = setTimeout(() => {
+            if (keepReadingRef.current && port.readable) {
+              readLoop(port);
+            }
+          }, 3000);
+          return;
+        }
       } finally {
-        reader.releaseLock();
+        try { reader.releaseLock(); } catch {}
+        await pipePromise;
       }
     }
-  };
+  }, [onMessage, updateState]);
 
   return { connectionState, connect, disconnect, sendCommand };
 };

@@ -1,16 +1,174 @@
-# React + Vite
+# HIL Dashboard — Nuova Simonelli Aurelia
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Hardware-in-the-Loop (HIL) test and evidence dashboard for the graduation project.**
 
-Currently, two official plugins are available:
+A React + Vite + Tailwind web application that serves as the control room for the HIL test bench connected to a Nuova Simonelli Aurelia espresso machine control board.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## Quick Start
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+cd hil-dashboard
+npm install
+npm run dev
+```
 
-## Expanding the ESLint configuration
+Open Chrome or Edge at `http://localhost:5174` (Web Serial API requires a Chromium-based browser).
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+---
+
+## Project Purpose
+
+This dashboard allows the HIL team to:
+
+1. **Monitor board outputs** (EV1, EV2, EVL, PM, Heater) read through isolated AC detectors
+2. **Control simulated board inputs** (temperature sensor, water level probe, flowmeters) sent via the Arduino Mega HIL hardware
+3. **Run documented test cases** and record pass/fail evidence
+4. **Log all test events** and export them for AI diagnosis input
+5. **Run rule-based AI diagnosis** to explain failures from evidence
+
+---
+
+## Architecture
+
+```
+Browser (Chrome/Edge)
+    │
+    │  Web Serial API (115200 baud)
+    │
+Arduino Mega (HIL hardware)
+    │
+    ├── Temperature relay → NTC pins (pin 18 - pin 15)
+    ├── Level relay → LP dry contact (pin 13 - pin 14)
+    ├── G1 optocoupler (PC817) → flow pulses (pin 27 → pin 26)
+    ├── G2 optocoupler (PC817) → flow pulses (pin 27 → pin 23)
+    └── Isolated AC detectors → EV1, EV2, EVL, PM, Heater state
+```
+
+---
+
+## Pages
+
+| Page | Purpose |
+|------|---------|
+| **Overview** | Quick live health view. All status indicators come from real state — no fake green lights. |
+| **Test Runner** | Run the 7 documented HIL demo tests step-by-step. Record Pass/Fail/Needs Review results. |
+| **Live Signals** | Engineer signal map. Every signal with direction, pin, interface method, evidence status. |
+| **Simulation** | Virtual machine state: temperature, pressure, flow rates, pressure switch. Fault injection. |
+| **Logs** | Test evidence log table. Export JSON or CSV for analysis. |
+| **AI Diagnostics** | Rule-based diagnosis: mismatch analysis, likely causes, evidence labels, safety warnings. |
+
+---
+
+## Serial Protocol
+
+### Incoming from Arduino Mega (telemetry, newline-delimited JSON)
+
+```json
+{"t_ms":12345,"pm":1,"ev1":1,"ev2":0,"evl":0,"heater":0,"pressure_switch":"heating_demand","lp":"normal","flow1_hz":18.5,"flow2_hz":0,"pressure_bar":1.2,"temp_c":92.0,"fault":"none"}
+```
+
+### Outgoing commands to Arduino Mega
+
+```json
+{"cmd":"set_temp","value":"hot"}
+{"cmd":"set_lp","value":"full"}
+{"cmd":"set_flow1","value":"good"}
+{"cmd":"set_flow2","value":"no_flow"}
+```
+
+Valid command values:
+- `set_temp`: `"cold"` | `"hot"` | `"missing"`
+- `set_lp`: `"full"` | `"low"`
+- `set_flow1` / `set_flow2`: `"good"` | `"no_flow"` (good = 18.5 Hz pulses)
+
+---
+
+## Connecting to Arduino Mega Safely
+
+> **IMPORTANT**: This dashboard does NOT connect directly to the espresso machine board.  
+> It connects only to the Arduino Mega HIL hardware through USB Serial.
+
+1. Connect the Arduino Mega to the Raspberry Pi 5 (or development laptop) via USB.
+2. Open Chrome or Edge. Navigate to the dashboard.
+3. Click the **link icon** in the top-right to open the Web Serial port selector.
+4. Select the Arduino Mega COM port (115200 baud).
+
+The Arduino Mega firmware translates dashboard commands into:
+- Relay switching for temperature (resistor selection)
+- Relay switching for water level (dry contact)
+- Optocoupler pulse generation for flow
+
+---
+
+## HIL Test Cases (First Demo Set)
+
+| ID | Name | Fault Mode |
+|----|------|-----------|
+| `POWER_ON_001` | Power On Sequence | None |
+| `G1_BREW_001` | Group 1 Normal Brew | None |
+| `G2_BREW_001` | Group 2 Normal Brew | None |
+| `G1_NO_FLOW_001` | Group 1 No Flow Fault | `no_flow_g1` |
+| `LEVEL_LOW_001` | Water Level Low | `level_low` |
+| `LEVEL_STUCK_LOW_001` | Level Stuck Low Fault | `level_stuck` |
+| `HEATER_NO_RISE_001` | Heater No Rise Fault | `heater_no_rise` |
+
+---
+
+## What Is Real vs Placeholder
+
+| Feature | Status |
+|---------|--------|
+| Web Serial connection | **Real** — connects to Arduino Mega |
+| Board output monitoring (EV1/EV2/EVL/PM/Heater) | **Real** — via serial telemetry (requires firmware) |
+| Temperature sensor emulation | **Real** — relay command sent |
+| Water level emulation | **Real** — relay command sent |
+| Flow emulation | **Real** — optocoupler pulse command sent |
+| Pressure switch state | **Computed** — from virtual boiler temperature |
+| Virtual boiler physics | **Simulation** — temperature/pressure computed client-side |
+| Test logs and export | **Real** — stored in React state, export to JSON/CSV |
+| AI Diagnostics | **Rule-based** — no AI API yet |
+| Button emulation (G1/G2/HW) | **Deferred** — hardware pin map documented, not implemented |
+| Low-flow / SLOW_FLOW | **Deferred** — board threshold not yet measured |
+
+---
+
+## Development
+
+```bash
+npm run dev      # dev server
+npm run build    # production build
+npm run lint     # lint check
+```
+
+---
+
+## Files
+
+```
+src/
+├── context/
+│   └── HilContext.jsx       # Central HIL state (useReducer + physics tick + serial)
+├── domain/
+│   ├── serialProtocol.js    # Message format, parser, command builder
+│   ├── testCases.js         # 7 documented HIL test cases
+│   └── diagnosisRules.js    # Rule-based diagnosis engine
+├── hooks/
+│   └── useSerial.js         # Web Serial API hook
+├── components/
+│   ├── Dashboard.jsx        # Page 1: Overview
+│   ├── TestRunner.jsx       # Page 2: Test Runner
+│   ├── LiveSignals.jsx      # Page 3: Live Signals
+│   ├── Simulation.jsx       # Page 4: Simulation
+│   ├── Logs.jsx             # Page 5: Logs
+│   ├── AIDiagnostics.jsx    # Page 6: AI Diagnostics
+│   └── Sidebar.jsx          # Navigation sidebar
+└── App.jsx                  # Router + HilProvider root
+```
+
+---
+
+## Safety
+
+All AC mains voltage signals (EV1, EV2, EVL, PM, Heater) are read through isolated optocoupler detectors only. **Never probe these terminals directly under live voltage.** Refer to `15_arduino_connection.md` for the full hardware isolation plan.
