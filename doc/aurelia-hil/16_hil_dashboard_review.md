@@ -2,6 +2,8 @@
 
 Date: 2026-09-28
 
+Follow-up: The dashboard has since been expanded. See [19_hil_dashboard_followup_review.md](19_hil_dashboard_followup_review.md) for the 2026-10-02 implementation review, reproduced bugs, and remaining work. The findings below describe the earlier version and should not be treated as the current implementation status.
+
 Reviewed app: [`hil-dashboard/`](../../hil-dashboard/)
 
 Reference docs used:
