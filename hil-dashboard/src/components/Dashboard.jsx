@@ -100,7 +100,7 @@ const Dashboard = () => {
   ];
 
   return (
-    <div className="w-full p-8 flex flex-col gap-6 h-full overflow-y-auto pb-32 custom-scrollbar">
+    <div className="w-full p-8 flex flex-col gap-6 flex-1 min-h-0 overflow-y-auto pb-32 custom-scrollbar">
 
       {/* ── 1. TOP NAV BAR ─────────────────────────────────────────────────── */}
       <div className="flex justify-between items-center w-full">

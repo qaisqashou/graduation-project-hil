@@ -105,17 +105,6 @@ function applyPhysicsTick(state) {
   }
   // heater_no_rise: temperature stays at whatever it currently is
 
-  // ── Update temperature sensor emulation state from virtual temp ──
-  let newTemperature = simulatedInputs.temperature;
-  if (faultMode !== 'heater_no_rise') {
-    if (boilerTempC >= 88) {
-      newTemperature = 'hot';
-    } else if (boilerTempC <= 35) {
-      newTemperature = 'cold';
-    }
-    // Between 35-88: keep current state (hysteresis band)
-  }
-
   // ── Pressure computed from temperature ──
   boilerPressureBar = boilerTempC > 60 ? ((boilerTempC - 60) / 40) * 1.2 : 0;
 
@@ -156,10 +145,6 @@ function applyPhysicsTick(state) {
 
   return {
     ...state,
-    simulatedInputs: {
-      ...simulatedInputs,
-      temperature: newTemperature,
-    },
     simulation: {
       ...simulation,
       boilerTempC: Math.round(boilerTempC * 10) / 10,
