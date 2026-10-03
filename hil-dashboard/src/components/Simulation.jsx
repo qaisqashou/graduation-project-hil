@@ -1,7 +1,6 @@
 import { Settings2, Thermometer, Gauge, Waves, Beaker, Zap, RotateCcw, AlertTriangle } from 'lucide-react';
 import { useHil } from '../context/HilContext';
 import { CMD, buildSensorCommand, flowStateToHz } from '../domain/serialProtocol';
-import machineImg from '../assets/espresso-machine.png';
 
 // ─── Gauge bar ────────────────────────────────────────────────────────────────
 const GaugeBar = ({ label, value, max, unit, color = 'bg-hilOrange', warnThreshold }) => {
@@ -332,20 +331,7 @@ const Simulation = () => {
             </div>
           </div>
 
-          {/* Machine image */}
-          <div className="bg-[#131316] border border-gray-800/80 rounded-2xl p-5 flex flex-col flex-1">
-            <div className="flex items-center justify-between mb-3 border-b border-gray-800/80 pb-3">
-              <h3 className="text-sm font-bold text-white">Machine Reference</h3>
-              <span className="text-xs text-gray-500 tracking-widest">Nuova Simonelli Aurelia</span>
-            </div>
-            <div className="flex-1 bg-[#1a1a1f] rounded-xl border border-gray-800/50 flex items-center justify-center p-6 min-h-[200px]">
-              <img
-                src={machineImg}
-                alt="Nuova Simonelli Aurelia espresso machine"
-                className="max-h-full object-contain filter drop-shadow-2xl opacity-80"
-              />
-            </div>
-          </div>
+
 
         </div>
       </div>

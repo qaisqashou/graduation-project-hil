@@ -5,6 +5,7 @@ import Dashboard from './components/Dashboard';
 import Simulation from './components/Simulation';
 import TestRunner from './components/TestRunner';
 import LiveSignals from './components/LiveSignals';
+import InteractiveMachine from './components/InteractiveMachine';
 import Logs from './components/Logs';
 import AIDiagnostics from './components/AIDiagnostics';
 
@@ -17,6 +18,7 @@ function AppContent() {
       case 'Overview':       return <Dashboard />;
       case 'Test Runner':    return <TestRunner />;
       case 'Live Signals':   return <LiveSignals />;
+      case 'Interactive':    return <InteractiveMachine />;
       case 'Simulation':     return <Simulation />;
       case 'Logs':           return <Logs />;
       case 'AI Diagnostics': return <AIDiagnostics />;
