@@ -27,6 +27,7 @@ const Sidebar = ({ isCollapsed, setIsCollapsed, currentView, setCurrentView }) =
     { icon: LayoutDashboard, label: 'Overview' },
     { icon: FlaskConical,    label: 'Test Runner' },
     { icon: Radio,           label: 'Live Signals' },
+    { icon: Cpu,             label: 'Interactive' },
     { icon: Activity,        label: 'Simulation' },
     { icon: FileText,        label: 'Logs' },
     { icon: SquareTerminal,  label: 'AI Diagnostics' },
