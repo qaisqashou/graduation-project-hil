@@ -34,14 +34,17 @@ const int PIN_BTN_G2_5 = 39; // IN13
 const int PIN_BTN_HW   = 40; // IN14
 
 // --- Input Pins (Arduino reading outputs from the Control Board) ---
-const int PIN_SENSE_PM     = 7;  // Pump Motor
-const int PIN_SENSE_EV1    = 8;  // Group 1 Valve
-const int PIN_SENSE_EV2    = 9;  // Group 2 Valve
-const int PIN_SENSE_EVL    = 10; // Fill Valve
-const int PIN_SENSE_HEATER = 11; // Heater Demand
+// 220 VAC detector module, as built: board pin 7/6/5/2/1 -> L1/L2/L3/L4/L5,
+// N1-N5 -> main Neutral. SO outputs are active LOW (LOW = 230 V present).
+const int PIN_SENSE_EV1    = 22; // SO5 <- L5 <- board pin 1 (Group 1 Valve)
+const int PIN_SENSE_EV2    = 23; // SO4 <- L4 <- board pin 2 (Group 2 Valve)
+const int PIN_SENSE_EVL    = 24; // SO2 <- L2 <- board pin 6 (Fill Valve)
+const int PIN_SENSE_EVHW   = 25; // SO1 <- L1 <- board pin 7 (Hot Water Valve)
+const int PIN_SENSE_PM     = 26; // SO3 <- L3 <- board pin 5 (Pump Motor)
+const int PIN_SENSE_HEATER = 27; // SO6 <- L6/N6 (Heater Demand, optional - not wired yet)
 
 // --- Internal State ---
-int pm = 0, ev1 = 0, ev2 = 0, evl = 0, heater = 0;
+int pm = 0, ev1 = 0, ev2 = 0, evl = 0, evhw = 0, heater = 0;
 String current_temp_state = "cold";
 String current_lp_state = "low";
 String current_flow1_state = "no_flow";
@@ -99,6 +102,7 @@ void setup() {
   pinMode(PIN_SENSE_EV1, INPUT_PULLUP);
   pinMode(PIN_SENSE_EV2, INPUT_PULLUP);
   pinMode(PIN_SENSE_EVL, INPUT_PULLUP);
+  pinMode(PIN_SENSE_EVHW, INPUT_PULLUP);
   pinMode(PIN_SENSE_HEATER, INPUT_PULLUP);
 }
 
@@ -216,6 +220,7 @@ void loop() {
   ev1    = (digitalRead(PIN_SENSE_EV1) == LOW) ? 1 : 0;
   ev2    = (digitalRead(PIN_SENSE_EV2) == LOW) ? 1 : 0;
   evl    = (digitalRead(PIN_SENSE_EVL) == LOW) ? 1 : 0;
+  evhw   = (digitalRead(PIN_SENSE_EVHW) == LOW) ? 1 : 0;
   heater = (digitalRead(PIN_SENSE_HEATER) == LOW) ? 1 : 0;
 
   // =========================================================
@@ -230,6 +235,7 @@ void loop() {
     txDoc["ev1"] = ev1;
     txDoc["ev2"] = ev2;
     txDoc["evl"] = evl;
+    txDoc["evhw"] = evhw;
     txDoc["heater"] = heater;
     txDoc["lp"] = current_lp_state; 
     txDoc["flow1_hz"] = flow1_hz;
