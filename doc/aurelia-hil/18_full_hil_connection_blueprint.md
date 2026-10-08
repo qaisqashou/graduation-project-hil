@@ -465,25 +465,35 @@ Read board output commands without connecting real loads to Arduino Mega.
 
 Use a rated 220/230 VAC detector / optocoupler input module.
 
-Board output mapping:
+Module terminals: high-voltage inputs `L1/N1` to `L8/N8`; low-voltage header `VCC, GND, SO1-SO8, GND, VCC`.
+
+Board output mapping (as built):
 
 | Board Output | Board Point | AC Detector High-Voltage Side |
 |---|---|---|
-| `EV1` Group 1 solenoid | Pin 1 to Neutral | AC detector CH1 input |
-| `EV2` Group 2 solenoid | Pin 2 to Neutral | AC detector CH2 input |
-| `PM` pump | Pin 5 to Neutral | AC detector CH3 input |
-| `EVL` refill solenoid | Pin 6 to Neutral | AC detector CH4 input |
-| `EVHW` hot-water solenoid | Pin 7 to Neutral | AC detector CH5 input |
+| `EVHW` hot-water solenoid | Pin 7 | `L1` |
+| `EVL` refill solenoid | Pin 6 | `L2` |
+| `PM` pump | Pin 5 | `L3` |
+| `EV2` Group 2 solenoid | Pin 2 | `L4` |
+| `EV1` Group 1 solenoid | Pin 1 | `L5` |
+
+`N1` to `N5` are joined together and connected to the machine's main Neutral (`N`).
 
 Arduino low-voltage side:
 
-| AC Detector Channel | Arduino Mega Pin | Telemetry Field |
+| Detector Output | Arduino Mega Pin | Telemetry Field |
 |---|---|---|
-| CH1 | D22 | `ev1` |
-| CH2 | D23 | `ev2` |
-| CH3 | D26 | `pm` |
-| CH4 | D24 | `evl` |
-| CH5 | D25 | `evhw` |
+| `SO1` | D25 | `evhw` |
+| `SO2` | D24 | `evl` |
+| `SO3` | D26 | `pm` |
+| `SO4` | D23 | `ev2` |
+| `SO5` | D22 | `ev1` |
+| `VCC` / `GND` | 5V / GND | Module logic power |
+
+The detector channels are wired in reverse order to the original plan, so the
+`SO` header is wired to match: each signal keeps its Arduino pin
+(`D22=ev1`, `D23=ev2`, `D24=evl`, `D25=evhw`, `D26=pm`) and firmware is unchanged.
+The header is symmetric (`VCC/GND` at both ends); confirm which end is `SO1`.
 
 Measured output behavior:
 
@@ -547,7 +557,7 @@ Optional read-only telemetry later:
 
 | Signal | Board Point | Detector | Arduino Pin |
 |---|---|---|---|
-| Heating demand / pressure-switch telemetry | Pressure-switch two terminals | Rated AC detector CH6 | D27 |
+| Heating demand / pressure-switch telemetry | Pressure-switch two terminals | Rated AC detector `L6/N6` -> `SO6` | D27 |
 
 Measured behavior from previous docs:
 
