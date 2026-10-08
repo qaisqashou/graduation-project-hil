@@ -55,6 +55,7 @@ Arduino Mega (HIL hardware)
 | **Overview** | Quick live health view. All status indicators come from real state — no fake green lights. |
 | **Test Runner** | Run the 7 documented HIL demo tests step-by-step. Record Pass/Fail/Needs Review results. |
 | **Live Signals** | Engineer signal map. Every signal with direction, pin, interface method, evidence status. |
+| **Interactive** | Visual interface of the coffee machine to trigger physical button presses and controls. |
 | **Simulation** | Virtual machine state: temperature, pressure, flow rates, pressure switch. Fault injection. |
 | **Logs** | Test evidence log table. Export JSON or CSV for analysis. |
 | **AI Diagnostics** | Rule-based diagnosis: mismatch analysis, likely causes, evidence labels, safety warnings. |
@@ -76,12 +77,14 @@ Arduino Mega (HIL hardware)
 {"cmd":"set_lp","value":"full"}
 {"cmd":"set_flow1","value":"good"}
 {"cmd":"set_flow2","value":"no_flow"}
+{"cmd":"btn_press","group":"g1","btn_index":0}
 ```
 
 Valid command values:
 - `set_temp`: `"cold"` | `"hot"` | `"missing"`
 - `set_lp`: `"full"` | `"low"`
 - `set_flow1` / `set_flow2`: `"good"` | `"no_flow"` (good = 18.5 Hz pulses)
+- `btn_press`: `"group": "g1" | "g2" | "hw"`, `"btn_index": 0-4`
 
 ---
 
@@ -129,7 +132,7 @@ The Arduino Mega firmware translates dashboard commands into:
 | Virtual boiler physics | **Simulation** — temperature/pressure computed client-side |
 | Test logs and export | **Real** — stored in React state, export to JSON/CSV |
 | AI Diagnostics | **Rule-based** — no AI API yet |
-| Button emulation (G1/G2/HW) | **Deferred** — hardware pin map documented, not implemented |
+| Button emulation (G1/G2/HW) | **Real** — via `btn_press` command to Arduino relays on Interactive page |
 | Low-flow / SLOW_FLOW | **Deferred** — board threshold not yet measured |
 
 ---
@@ -160,9 +163,10 @@ src/
 │   ├── Dashboard.jsx        # Page 1: Overview
 │   ├── TestRunner.jsx       # Page 2: Test Runner
 │   ├── LiveSignals.jsx      # Page 3: Live Signals
-│   ├── Simulation.jsx       # Page 4: Simulation
-│   ├── Logs.jsx             # Page 5: Logs
-│   ├── AIDiagnostics.jsx    # Page 6: AI Diagnostics
+│   ├── Interactive.jsx      # Page 4: Interactive
+│   ├── Simulation.jsx       # Page 5: Simulation
+│   ├── Logs.jsx             # Page 6: Logs
+│   ├── AIDiagnostics.jsx    # Page 7: AI Diagnostics
 │   └── Sidebar.jsx          # Navigation sidebar
 └── App.jsx                  # Router + HilProvider root
 ```

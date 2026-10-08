@@ -1,0 +1,245 @@
+#include <ArduinoJson.h> 
+
+// ==============================================================================
+// Arduino Mega HIL Firmware (Ready for Real Board G1_BREW_001 Test)
+// ==============================================================================
+
+// --- Output Pins (Arduino generating inputs for the Control Board) ---
+// Relays (Active LOW for most 5V relay modules)
+const int PIN_RELAY_TEMP_COLD = 2; // Relay 2: Cold NTC resistor
+const int PIN_RELAY_TEMP_HOT  = 3; // Relay 1: Hot NTC resistor
+const int PIN_RELAY_LP_FULL   = 4; // Relay 3: LP Water Level Contact
+
+const bool RELAY_ON = LOW;
+const bool RELAY_OFF = HIGH;
+
+// Optocouplers for Flowmeters (Active HIGH pushes the LED on PC817)
+const int PIN_OPTO_FLOW_G1    = 5; // PC817 Channel 1
+const int PIN_OPTO_FLOW_G2    = 6; // PC817 Channel 2
+
+const bool OPTO_ON = HIGH;
+const bool OPTO_OFF = LOW;
+
+// --- Button Relay Pins ---
+const int PIN_BTN_G1_1 = 30; // IN4
+const int PIN_BTN_G1_2 = 31; // IN5
+const int PIN_BTN_G1_3 = 32; // IN6
+const int PIN_BTN_G1_4 = 33; // IN7
+const int PIN_BTN_G1_5 = 34; // IN8
+const int PIN_BTN_G2_1 = 35; // IN9
+const int PIN_BTN_G2_2 = 36; // IN10
+const int PIN_BTN_G2_3 = 37; // IN11
+const int PIN_BTN_G2_4 = 38; // IN12
+const int PIN_BTN_G2_5 = 39; // IN13
+const int PIN_BTN_HW   = 40; // IN14
+
+// --- Input Pins (Arduino reading outputs from the Control Board) ---
+const int PIN_SENSE_PM     = 7;  // Pump Motor
+const int PIN_SENSE_EV1    = 8;  // Group 1 Valve
+const int PIN_SENSE_EV2    = 9;  // Group 2 Valve
+const int PIN_SENSE_EVL    = 10; // Fill Valve
+const int PIN_SENSE_HEATER = 11; // Heater Demand
+
+// --- Internal State ---
+int pm = 0, ev1 = 0, ev2 = 0, evl = 0, heater = 0;
+String current_temp_state = "cold";
+String current_lp_state = "low";
+String current_flow1_state = "no_flow";
+String current_flow2_state = "no_flow";
+float flow1_hz = 0.0, flow2_hz = 0.0;
+
+// Default physics assumptions for unmonitored sensors
+String pressure_switch = "unknown";
+float pressure_bar = 0.0;
+float temp_c = 20.0;
+String fault = "none";
+
+// --- Flowmeter Pulse Timers (Non-blocking) ---
+unsigned long lastFlow1Toggle = 0;
+unsigned long lastFlow2Toggle = 0;
+bool flow1State = false;
+bool flow2State = false;
+const unsigned long FLOW_TOGGLE_MS = 27; // 18.5 Hz = 54ms total period -> toggle every 27ms
+
+// --- Button Press Timer (Non-blocking) ---
+int activeBtnPin = -1;
+unsigned long btnReleaseTime = 0;
+
+// --- Telemetry Timer ---
+unsigned long lastTelemetryTime = 0;
+const unsigned long TELEMETRY_INTERVAL = 500; 
+
+void setup() {
+  Serial.begin(115200);
+  while (!Serial) { ; }
+
+  // 1. Initialize Board Input Emulators (Outputs)
+  pinMode(PIN_RELAY_TEMP_COLD, OUTPUT);
+  pinMode(PIN_RELAY_TEMP_HOT, OUTPUT);
+  pinMode(PIN_RELAY_LP_FULL, OUTPUT);
+  pinMode(PIN_OPTO_FLOW_G1, OUTPUT);
+  pinMode(PIN_OPTO_FLOW_G2, OUTPUT);
+
+  // Set safe startup defaults: Cold, Low Level, No Flow
+  digitalWrite(PIN_RELAY_TEMP_COLD, RELAY_ON);
+  digitalWrite(PIN_RELAY_TEMP_HOT, RELAY_OFF);
+  digitalWrite(PIN_RELAY_LP_FULL, RELAY_OFF);
+  digitalWrite(PIN_OPTO_FLOW_G1, OPTO_OFF);
+  digitalWrite(PIN_OPTO_FLOW_G2, OPTO_OFF);
+
+  // Initialize Button Relays
+  const int btnPins[] = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40};
+  for (int i = 0; i < 11; i++) {
+    pinMode(btnPins[i], OUTPUT);
+    digitalWrite(btnPins[i], RELAY_OFF);
+  }
+
+  // 2. Initialize Board Output Sensors (Inputs)
+  pinMode(PIN_SENSE_PM, INPUT_PULLUP);
+  pinMode(PIN_SENSE_EV1, INPUT_PULLUP);
+  pinMode(PIN_SENSE_EV2, INPUT_PULLUP);
+  pinMode(PIN_SENSE_EVL, INPUT_PULLUP);
+  pinMode(PIN_SENSE_HEATER, INPUT_PULLUP);
+}
+
+void loop() {
+  unsigned long currentMillis = millis();
+
+  // =========================================================
+  // 1. Process Commands from Dashboard
+  // =========================================================
+  if (Serial.available()) {
+    String inputLine = Serial.readStringUntil('\n');
+    inputLine.trim();
+    if (inputLine.length() > 0) {
+      DynamicJsonDocument doc(512);
+      if (!deserializeJson(doc, inputLine)) {
+        String cmd = doc["cmd"].as<String>();
+        String value = doc["value"].as<String>();
+        
+        // Temperature Control (Relays 1 & 2)
+        if (cmd == "set_temp") {
+          current_temp_state = value;
+          if (value == "cold") {
+            digitalWrite(PIN_RELAY_TEMP_HOT, RELAY_OFF);
+            digitalWrite(PIN_RELAY_TEMP_COLD, RELAY_ON);
+          } else if (value == "hot") {
+            digitalWrite(PIN_RELAY_TEMP_COLD, RELAY_OFF);
+            digitalWrite(PIN_RELAY_TEMP_HOT, RELAY_ON);
+          } else { // missing
+            digitalWrite(PIN_RELAY_TEMP_COLD, RELAY_OFF);
+            digitalWrite(PIN_RELAY_TEMP_HOT, RELAY_OFF);
+          }
+        } 
+        // Level Control (Relay 3)
+        else if (cmd == "set_lp") {
+          current_lp_state = value;
+          if (value == "full") {
+            digitalWrite(PIN_RELAY_LP_FULL, RELAY_ON);
+          } else {
+            digitalWrite(PIN_RELAY_LP_FULL, RELAY_OFF);
+          }
+        } 
+        // Flowmeter 1 Control (Optocoupler 1)
+        else if (cmd == "set_flow1") {
+          current_flow1_state = value;
+          flow1_hz = (value == "good") ? 18.5 : 0.0;
+          if (value != "good") digitalWrite(PIN_OPTO_FLOW_G1, OPTO_OFF);
+        } 
+        // Flowmeter 2 Control (Optocoupler 2)
+        else if (cmd == "set_flow2") {
+          current_flow2_state = value;
+          flow2_hz = (value == "good") ? 18.5 : 0.0;
+          if (value != "good") digitalWrite(PIN_OPTO_FLOW_G2, OPTO_OFF);
+        }
+        // Button Press Control (Non-Blocking)
+        else if (cmd == "btn_press") {
+          String group = doc["group"].as<String>();
+          int btn_index = doc["btn_index"].as<int>();
+          int targetPin = -1;
+
+          if (group == "g1") {
+            if (btn_index == 0) targetPin = PIN_BTN_G1_1;
+            else if (btn_index == 1) targetPin = PIN_BTN_G1_2;
+            else if (btn_index == 2) targetPin = PIN_BTN_G1_3;
+            else if (btn_index == 3) targetPin = PIN_BTN_G1_4;
+            else if (btn_index == 4) targetPin = PIN_BTN_G1_5;
+          } 
+          else if (group == "g2") {
+            if (btn_index == 0) targetPin = PIN_BTN_G2_1;
+            else if (btn_index == 1) targetPin = PIN_BTN_G2_2;
+            else if (btn_index == 2) targetPin = PIN_BTN_G2_3;
+            else if (btn_index == 3) targetPin = PIN_BTN_G2_4;
+            else if (btn_index == 4) targetPin = PIN_BTN_G2_5;
+          }
+          else if (group == "hw") {
+            targetPin = PIN_BTN_HW;
+          }
+
+          if (targetPin != -1) {
+            digitalWrite(targetPin, RELAY_ON);
+            activeBtnPin = targetPin;
+            btnReleaseTime = currentMillis + 250; // Press for 250ms
+          }
+        }
+      }
+    }
+  }
+
+  // =========================================================
+  // 1b. Auto-Release Buttons
+  // =========================================================
+  if (activeBtnPin != -1 && currentMillis > btnReleaseTime) {
+    digitalWrite(activeBtnPin, RELAY_OFF);
+    activeBtnPin = -1;
+  }
+
+  // =========================================================
+  // 2. Generate Non-Blocking Flowmeter Pulses
+  // =========================================================
+  if (current_flow1_state == "good" && (currentMillis - lastFlow1Toggle >= FLOW_TOGGLE_MS)) {
+    lastFlow1Toggle = currentMillis;
+    flow1State = !flow1State;
+    digitalWrite(PIN_OPTO_FLOW_G1, flow1State ? OPTO_ON : OPTO_OFF);
+  }
+  
+  if (current_flow2_state == "good" && (currentMillis - lastFlow2Toggle >= FLOW_TOGGLE_MS)) {
+    lastFlow2Toggle = currentMillis;
+    flow2State = !flow2State;
+    digitalWrite(PIN_OPTO_FLOW_G2, flow2State ? OPTO_ON : OPTO_OFF);
+  }
+
+  // =========================================================
+  // 3. Read Real Hardware Outputs
+  // =========================================================
+  pm     = (digitalRead(PIN_SENSE_PM) == LOW) ? 1 : 0;
+  ev1    = (digitalRead(PIN_SENSE_EV1) == LOW) ? 1 : 0;
+  ev2    = (digitalRead(PIN_SENSE_EV2) == LOW) ? 1 : 0;
+  evl    = (digitalRead(PIN_SENSE_EVL) == LOW) ? 1 : 0;
+  heater = (digitalRead(PIN_SENSE_HEATER) == LOW) ? 1 : 0;
+
+  // =========================================================
+  // 4. Send Telemetry
+  // =========================================================
+  if (currentMillis - lastTelemetryTime >= TELEMETRY_INTERVAL) {
+    lastTelemetryTime = currentMillis;
+
+    DynamicJsonDocument txDoc(512);
+    txDoc["t_ms"] = currentMillis;
+    txDoc["pm"] = pm;
+    txDoc["ev1"] = ev1;
+    txDoc["ev2"] = ev2;
+    txDoc["evl"] = evl;
+    txDoc["heater"] = heater;
+    txDoc["lp"] = current_lp_state; 
+    txDoc["flow1_hz"] = flow1_hz;
+    txDoc["flow2_hz"] = flow2_hz;
+    txDoc["temp_c"] = current_temp_state == "hot" ? 92.0 : 20.0;
+    txDoc["pressure_switch"] = pressure_switch;
+    txDoc["pressure_bar"] = pressure_bar;
+    txDoc["fault"] = fault;
+    
+    serializeJson(txDoc, Serial);
+    Serial.println();
+  }
+}
