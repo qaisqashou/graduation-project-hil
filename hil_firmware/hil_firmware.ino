@@ -21,6 +21,9 @@ const bool OPTO_ON = HIGH;
 const bool OPTO_OFF = LOW;
 
 // --- Button Relay Pins ---
+// Current bench test: accept only Group 1 button 1 (g1, btn_index 0).
+// Set false when the remaining button relay wiring is ready to test.
+const bool G1_BUTTON1_ONLY = true;
 const int PIN_BTN_G1_1 = 30; // IN4
 const int PIN_BTN_G1_2 = 31; // IN5
 const int PIN_BTN_G1_3 = 32; // IN6
@@ -66,7 +69,35 @@ const unsigned long FLOW_TOGGLE_MS = 27; // 18.5 Hz = 54ms total period -> toggl
 
 // --- Button Press Timer (Non-blocking) ---
 int activeBtnPin = -1;
-unsigned long btnReleaseTime = 0;
+unsigned long btnPressStarted = 0;
+const unsigned long BUTTON_PRESS_MS = 250;
+
+// Collect complete JSON lines without blocking button release or flow pulses.
+char commandBuffer[512];
+size_t commandLength = 0;
+bool discardCommand = false;
+
+bool readCommandLine() {
+  // Bound work per loop even if commands arrive continuously.
+  for (int bytesRead = 0; bytesRead < 64 && Serial.available(); bytesRead++) {
+    char ch = Serial.read();
+    if (ch == '\n') {
+      bool ready = !discardCommand && commandLength > 0;
+      commandBuffer[commandLength] = '\0';
+      commandLength = 0;
+      discardCommand = false;
+      if (ready) return true;
+    } else if (!discardCommand) {
+      if (commandLength < sizeof(commandBuffer) - 1) {
+        commandBuffer[commandLength++] = ch;
+      } else {
+        // Ignore an oversized line completely, then recover at its newline.
+        discardCommand = true;
+      }
+    }
+  }
+  return false;
+}
 
 // --- Telemetry Timer ---
 unsigned long lastTelemetryTime = 0;
@@ -77,6 +108,12 @@ void setup() {
   while (!Serial) { ; }
 
   // 1. Initialize Board Input Emulators (Outputs)
+  // Preload inactive levels before enabling outputs on active-LOW relays.
+  digitalWrite(PIN_RELAY_TEMP_COLD, RELAY_OFF);
+  digitalWrite(PIN_RELAY_TEMP_HOT, RELAY_OFF);
+  digitalWrite(PIN_RELAY_LP_FULL, RELAY_OFF);
+  digitalWrite(PIN_OPTO_FLOW_G1, OPTO_OFF);
+  digitalWrite(PIN_OPTO_FLOW_G2, OPTO_OFF);
   pinMode(PIN_RELAY_TEMP_COLD, OUTPUT);
   pinMode(PIN_RELAY_TEMP_HOT, OUTPUT);
   pinMode(PIN_RELAY_LP_FULL, OUTPUT);
@@ -93,8 +130,8 @@ void setup() {
   // Initialize Button Relays
   const int btnPins[] = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40};
   for (int i = 0; i < 11; i++) {
-    pinMode(btnPins[i], OUTPUT);
     digitalWrite(btnPins[i], RELAY_OFF);
+    pinMode(btnPins[i], OUTPUT);
   }
 
   // 2. Initialize Board Output Sensors (Inputs)
@@ -112,79 +149,81 @@ void loop() {
   // =========================================================
   // 1. Process Commands from Dashboard
   // =========================================================
-  if (Serial.available()) {
-    String inputLine = Serial.readStringUntil('\n');
-    inputLine.trim();
-    if (inputLine.length() > 0) {
-      DynamicJsonDocument doc(512);
-      if (!deserializeJson(doc, inputLine)) {
-        String cmd = doc["cmd"].as<String>();
-        String value = doc["value"].as<String>();
-        
-        // Temperature Control (Relays 1 & 2)
-        if (cmd == "set_temp") {
-          current_temp_state = value;
-          if (value == "cold") {
-            digitalWrite(PIN_RELAY_TEMP_HOT, RELAY_OFF);
-            digitalWrite(PIN_RELAY_TEMP_COLD, RELAY_ON);
-          } else if (value == "hot") {
-            digitalWrite(PIN_RELAY_TEMP_COLD, RELAY_OFF);
-            digitalWrite(PIN_RELAY_TEMP_HOT, RELAY_ON);
-          } else { // missing
-            digitalWrite(PIN_RELAY_TEMP_COLD, RELAY_OFF);
-            digitalWrite(PIN_RELAY_TEMP_HOT, RELAY_OFF);
-          }
-        } 
-        // Level Control (Relay 3)
-        else if (cmd == "set_lp") {
-          current_lp_state = value;
-          if (value == "full") {
-            digitalWrite(PIN_RELAY_LP_FULL, RELAY_ON);
-          } else {
-            digitalWrite(PIN_RELAY_LP_FULL, RELAY_OFF);
-          }
-        } 
-        // Flowmeter 1 Control (Optocoupler 1)
-        else if (cmd == "set_flow1") {
-          current_flow1_state = value;
-          flow1_hz = (value == "good") ? 18.5 : 0.0;
-          if (value != "good") digitalWrite(PIN_OPTO_FLOW_G1, OPTO_OFF);
-        } 
-        // Flowmeter 2 Control (Optocoupler 2)
-        else if (cmd == "set_flow2") {
-          current_flow2_state = value;
-          flow2_hz = (value == "good") ? 18.5 : 0.0;
-          if (value != "good") digitalWrite(PIN_OPTO_FLOW_G2, OPTO_OFF);
+  if (readCommandLine()) {
+    DynamicJsonDocument doc(512);
+    if (!deserializeJson(doc, commandBuffer)) {
+      String cmd = doc["cmd"].as<String>();
+      String value = doc["value"].as<String>();
+
+      // Temperature Control (Relays 1 & 2)
+      if (cmd == "set_temp") {
+        current_temp_state = value;
+        if (value == "cold") {
+          digitalWrite(PIN_RELAY_TEMP_HOT, RELAY_OFF);
+          digitalWrite(PIN_RELAY_TEMP_COLD, RELAY_ON);
+        } else if (value == "hot") {
+          digitalWrite(PIN_RELAY_TEMP_COLD, RELAY_OFF);
+          digitalWrite(PIN_RELAY_TEMP_HOT, RELAY_ON);
+        } else { // missing
+          digitalWrite(PIN_RELAY_TEMP_COLD, RELAY_OFF);
+          digitalWrite(PIN_RELAY_TEMP_HOT, RELAY_OFF);
         }
-        // Button Press Control (Non-Blocking)
-        else if (cmd == "btn_press") {
-          String group = doc["group"].as<String>();
-          int btn_index = doc["btn_index"].as<int>();
-          int targetPin = -1;
+      }
+      // Level Control (Relay 3)
+      else if (cmd == "set_lp") {
+        current_lp_state = value;
+        if (value == "full") {
+          digitalWrite(PIN_RELAY_LP_FULL, RELAY_ON);
+        } else {
+          digitalWrite(PIN_RELAY_LP_FULL, RELAY_OFF);
+        }
+      }
+      // Flowmeter 1 Control (Optocoupler 1)
+      else if (cmd == "set_flow1") {
+        current_flow1_state = value;
+        flow1_hz = (value == "good") ? 18.5 : 0.0;
+        if (value != "good") digitalWrite(PIN_OPTO_FLOW_G1, OPTO_OFF);
+      }
+      // Flowmeter 2 Control (Optocoupler 2)
+      else if (cmd == "set_flow2") {
+        current_flow2_state = value;
+        flow2_hz = (value == "good") ? 18.5 : 0.0;
+        if (value != "good") digitalWrite(PIN_OPTO_FLOW_G2, OPTO_OFF);
+      }
+      // Button Press Control (Non-Blocking)
+      else if (cmd == "btn_press") {
+        String group = doc["group"].as<String>();
+        // Missing/non-integer indexes must never default to button 1.
+        int btn_index = doc["btn_index"].is<int>() ? doc["btn_index"].as<int>() : -1;
+        int targetPin = -1;
 
-          if (group == "g1") {
-            if (btn_index == 0) targetPin = PIN_BTN_G1_1;
-            else if (btn_index == 1) targetPin = PIN_BTN_G1_2;
-            else if (btn_index == 2) targetPin = PIN_BTN_G1_3;
-            else if (btn_index == 3) targetPin = PIN_BTN_G1_4;
-            else if (btn_index == 4) targetPin = PIN_BTN_G1_5;
-          } 
-          else if (group == "g2") {
-            if (btn_index == 0) targetPin = PIN_BTN_G2_1;
-            else if (btn_index == 1) targetPin = PIN_BTN_G2_2;
-            else if (btn_index == 2) targetPin = PIN_BTN_G2_3;
-            else if (btn_index == 3) targetPin = PIN_BTN_G2_4;
-            else if (btn_index == 4) targetPin = PIN_BTN_G2_5;
-          }
-          else if (group == "hw") {
-            targetPin = PIN_BTN_HW;
-          }
+        if (group == "g1") {
+          if (btn_index == 0) targetPin = PIN_BTN_G1_1;
+          else if (btn_index == 1) targetPin = PIN_BTN_G1_2;
+          else if (btn_index == 2) targetPin = PIN_BTN_G1_3;
+          else if (btn_index == 3) targetPin = PIN_BTN_G1_4;
+          else if (btn_index == 4) targetPin = PIN_BTN_G1_5;
+        }
+        else if (group == "g2") {
+          if (btn_index == 0) targetPin = PIN_BTN_G2_1;
+          else if (btn_index == 1) targetPin = PIN_BTN_G2_2;
+          else if (btn_index == 2) targetPin = PIN_BTN_G2_3;
+          else if (btn_index == 3) targetPin = PIN_BTN_G2_4;
+          else if (btn_index == 4) targetPin = PIN_BTN_G2_5;
+        }
+        else if (group == "hw") {
+          targetPin = PIN_BTN_HW;
+        }
 
-          if (targetPin != -1) {
-            digitalWrite(targetPin, RELAY_ON);
-            activeBtnPin = targetPin;
-            btnReleaseTime = currentMillis + 250; // Press for 250ms
-          }
+        if (G1_BUTTON1_ONLY && targetPin != PIN_BTN_G1_1) {
+          targetPin = -1;
+        }
+
+        // Ignore additional presses until the current 250ms press finishes.
+        if (targetPin != -1 && activeBtnPin == -1) {
+          digitalWrite(targetPin, RELAY_ON);
+          activeBtnPin = targetPin;
+          btnPressStarted = millis();
         }
       }
     }
@@ -193,7 +232,8 @@ void loop() {
   // =========================================================
   // 1b. Auto-Release Buttons
   // =========================================================
-  if (activeBtnPin != -1 && currentMillis > btnReleaseTime) {
+  currentMillis = millis();
+  if (activeBtnPin != -1 && currentMillis - btnPressStarted >= BUTTON_PRESS_MS) {
     digitalWrite(activeBtnPin, RELAY_OFF);
     activeBtnPin = -1;
   }
