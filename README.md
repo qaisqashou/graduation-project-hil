@@ -13,6 +13,7 @@ The project combines:
 
 - `PROJECT_OVERVIEW.md` explains the full project scope for new teammates.
 - `doc/aurelia-hil/README.md` links the detailed HIL documentation.
+- [Canonical wiring map](doc/aurelia-hil/20_current_wiring_map.md) defines the current/original relay, detector, PC817 and power connections.
 - `nuova-simonelli-react-simulator/README.md` explains how to run the simulator prototype.
 
 ## Run The Simulator

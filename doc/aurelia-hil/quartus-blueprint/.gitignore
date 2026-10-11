@@ -1,0 +1,15 @@
+db/
+incremental_db/
+output_files/
+*.qws
+*.bak
+*.rpt
+*.summary
+*.smsg
+*.qdf
+*.qmsg
+*.v
+*.vhd
+*.png
+symbols/
+previews/layout.json

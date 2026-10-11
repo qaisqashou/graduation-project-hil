@@ -1,4 +1,4 @@
-import { Settings2, Thermometer, Gauge, Waves, Beaker, Zap, RotateCcw, AlertTriangle } from 'lucide-react';
+import { Settings2, Gauge, Zap, RotateCcw, AlertTriangle } from 'lucide-react';
 import { useHil } from '../context/HilContext';
 import { CMD, buildSensorCommand, flowStateToHz } from '../domain/serialProtocol';
 
@@ -190,7 +190,7 @@ const Simulation = () => {
                 label="TEMPERATURE SENSOR (NTC)"
                 options={[
                   { value: 'cold',    label: 'Cold (200k)',  activeClass: 'bg-blue-400/20 text-blue-400 border-blue-400/40' },
-                  { value: 'hot',     label: 'Hot (120k)',   activeClass: 'bg-red-400/20 text-red-400 border-red-400/40' },
+                  { value: 'hot',     label: 'Hot (150k)',   activeClass: 'bg-red-400/20 text-red-400 border-red-400/40' },
                   { value: 'missing', label: 'Missing',      activeClass: 'bg-yellow-400/20 text-yellow-400 border-yellow-400/40' },
                 ]}
                 current={simulatedInputs.temperature}

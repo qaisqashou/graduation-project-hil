@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1170" viewBox="0 0 1600 1170">
+<rect width="1600" height="100%" fill="#f3f6fb"/>
+<rect x="32" y="24" width="1536" height="116" rx="8" fill="#102d57"/>
+<text x="58" y="74" font-family="Arial" font-size="34" font-weight="bold" fill="#ffffff">220/230 VAC Detector - Current Wiring</text>
+<text x="58" y="113" font-family="Arial" font-size="20" font-weight="normal" fill="#dbe7fa">AC input side isolated from Arduino logic | Source: 20_current_wiring_map.md</text>
+<text x="48" y="185" font-family="Arial" font-size="26" font-weight="bold" fill="#172b4d">Machine AC side: all N1-N5 connect to confirmed AC Neutral (N).</text>
+<rect x="48" y="216" width="1504" height="52" rx="8" fill="#102d57"/>
+<text x="64" y="250" font-family="Arial" font-size="20" font-weight="bold" fill="#ffffff">Main-board output</text>
+<text x="314" y="250" font-family="Arial" font-size="20" font-weight="bold" fill="#ffffff">Function</text>
+<text x="694" y="250" font-family="Arial" font-size="20" font-weight="bold" fill="#ffffff">Detector L</text>
+<text x="874" y="250" font-family="Arial" font-size="20" font-weight="bold" fill="#ffffff">Detector N</text>
+<text x="1184" y="250" font-family="Arial" font-size="20" font-weight="bold" fill="#ffffff">Signal</text>
+<text x="1364" y="250" font-family="Arial" font-size="20" font-weight="bold" fill="#ffffff">Arduino</text>
+<rect x="48" y="268" width="1504" height="50" rx="8" fill="#ffffff"/>
+<text x="64" y="302" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Pin 7</text>
+<text x="314" y="302" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Hot-water valve EVHW</text>
+<text x="694" y="302" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">L1</text>
+<text x="874" y="302" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">N1 -&gt; AC Neutral</text>
+<text x="1184" y="302" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">SO1</text>
+<text x="1364" y="302" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">D25</text>
+<rect x="48" y="320" width="1504" height="50" rx="8" fill="#edf3fa"/>
+<text x="64" y="354" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Pin 6</text>
+<text x="314" y="354" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Refill valve EVL</text>
+<text x="694" y="354" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">L2</text>
+<text x="874" y="354" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">N2 -&gt; AC Neutral</text>
+<text x="1184" y="354" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">SO2</text>
+<text x="1364" y="354" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">D24</text>
+<rect x="48" y="372" width="1504" height="50" rx="8" fill="#ffffff"/>
+<text x="64" y="406" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Pin 5</text>
+<text x="314" y="406" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Pump PM</text>
+<text x="694" y="406" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">L3</text>
+<text x="874" y="406" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">N3 -&gt; AC Neutral</text>
+<text x="1184" y="406" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">SO3</text>
+<text x="1364" y="406" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">D26</text>
+<rect x="48" y="424" width="1504" height="50" rx="8" fill="#edf3fa"/>
+<text x="64" y="458" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Pin 2</text>
+<text x="314" y="458" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Group 2 valve EV2</text>
+<text x="694" y="458" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">L4</text>
+<text x="874" y="458" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">N4 -&gt; AC Neutral</text>
+<text x="1184" y="458" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">SO4</text>
+<text x="1364" y="458" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">D23</text>
+<rect x="48" y="476" width="1504" height="50" rx="8" fill="#ffffff"/>
+<text x="64" y="510" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Pin 1</text>
+<text x="314" y="510" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Group 1 valve EV1</text>
+<text x="694" y="510" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">L5</text>
+<text x="874" y="510" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">N5 -&gt; AC Neutral</text>
+<text x="1184" y="510" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">SO5</text>
+<text x="1364" y="510" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">D22</text>
+<text x="48" y="570" font-family="Arial" font-size="21" font-weight="bold" fill="#a32727">AC Neutral is separate from sensor GND, Arduino GND, external supply 0 V and protective earth.</text>
+<text x="48" y="640" font-family="Arial" font-size="26" font-weight="bold" fill="#172b4d">Low-voltage header: logic power and Arduino reference</text>
+<rect x="48" y="670" width="1504" height="52" rx="8" fill="#102d57"/>
+<text x="64" y="704" font-family="Arial" font-size="20" font-weight="bold" fill="#ffffff">Detector header terminal</text>
+<text x="584" y="704" font-family="Arial" font-size="20" font-weight="bold" fill="#ffffff">Connection</text>
+<rect x="48" y="722" width="1504" height="50" rx="8" fill="#ffffff"/>
+<text x="64" y="756" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Right VCC</text>
+<text x="584" y="756" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">External supply +5 V</text>
+<rect x="48" y="774" width="1504" height="50" rx="8" fill="#edf3fa"/>
+<text x="64" y="808" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Right GND</text>
+<text x="584" y="808" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">External supply negative / 0 V</text>
+<rect x="48" y="826" width="1504" height="50" rx="8" fill="#ffffff"/>
+<text x="64" y="860" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Left GND</text>
+<text x="584" y="860" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Arduino GND</text>
+<rect x="48" y="878" width="1504" height="50" rx="8" fill="#edf3fa"/>
+<text x="64" y="912" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Left VCC</text>
+<text x="584" y="912" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Disconnected</text>
+<text x="48" y="1000" font-family="Arial" font-size="21" font-weight="bold" fill="#172b4d">SO6-SO8 and AC inputs L6-L8/N6-N8 are unused in the selected wiring.</text>
+<text x="48" y="1042" font-family="Arial" font-size="21" font-weight="normal" fill="#172b4d">Verify 5 V logic compatibility, both header GND terminals sharing a rail, and the actual AC input rating.</text>
+<text x="48" y="1082" font-family="Arial" font-size="21" font-weight="normal" fill="#172b4d">Firmware expects LOW = AC present. Confirm this on the purchased detector.</text>
+<text x="48" y="1122" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Selected design; connect mains wiring only with power disconnected. Never connect AC inputs to Arduino.</text>
+</svg>

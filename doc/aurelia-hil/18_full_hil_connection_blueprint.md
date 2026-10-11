@@ -1,5 +1,7 @@
 # Full HIL Connection Blueprint
 
+> Current wiring authority: [20_current_wiring_map.md](20_current_wiring_map.md), adopted 2026-10-11. Its single 16-channel relay numbering, external supply and PC817 signal-to-ground wiring supersede earlier proposals. Historical machine measurements remain evidence, not emulator connection instructions.
+
 This file is the full connection blueprint for the first practical HIL build.
 
 It combines the hardware details from:
@@ -42,7 +44,7 @@ The current dashboard version includes:
 | Water level `LP` emulator | HIL -> Board | Yes |
 | Group 1 flowmeter emulator | HIL -> Board | Yes |
 | Group 2 flowmeter emulator | HIL -> Board | Yes |
-| Group 1 / Group 2 / Hot Water buttons | HIL -> Board | No, deferred |
+| Group 1 / Group 2 / Hot Water buttons | HIL -> Board | Wiring included on IN4-IN14; firmware currently limits bench commands to Group 1 button 1 |
 | Steam levers / service buttons | HIL -> Board | No, deferred |
 
 ## High-Level Block Diagram
@@ -111,12 +113,12 @@ Based on the current docs, the first build needs these blocks.
 | Raspberry Pi 5, 4 GB RAM | 1 | Runs dashboard, simulation, logs, and AI helper. |
 | Arduino Mega | 1 | Real-time interface controller. |
 | USB cable, Raspberry Pi to Arduino Mega | 1 | Serial communication and possibly Arduino logic power. |
-| 5 V relay module | At least 3 channels now | Temperature cold, temperature hot, water level full. |
+| 16-channel 5 V relay module | 1; 14 channels used | IN1-IN2 temperature, IN3 level, IN4-IN14 buttons; IN15-IN16 spare. |
 | PC817 optocoupler module | 2 channels used | Group 1 and Group 2 flowmeter pulses. |
 | Rated 220/230 VAC detector / optocoupler input module | 5 channels required, 6 if pressure telemetry is added | Reads `EV1`, `EV2`, `EVL`, `EVHW`, `PM`, optional pressure/heating telemetry. |
 | Precision resistor `200 kOhm`, 1 percent preferred | 1 | Cold temperature sensor emulation. |
-| Precision resistor `120 kOhm` or `150 kOhm`, 1 percent preferred | 1 | Hot temperature sensor emulation. |
-| External 5 V supply | 1, minimum 2 A, better 3 A | Powers relay module and PC817/module side if needed. |
+| Precision resistor `150 kOhm`, 1 percent preferred | 1 | Hot temperature sensor emulation. |
+| External 5 V supply | 1, selected 5 V / 2 A; capacity to verify | Powers relay board and detector logic; PC817 input pairs are driven by Arduino D5/D6. |
 | Terminal blocks / screw terminals | As needed | Safer connection than loose jumpers near the board. |
 | Labels / wire markers | As needed | Prevents pin mistakes. |
 | Enclosure / insulated mounting plate | 1 | Keeps high-voltage and low-voltage sections separated. |
@@ -127,7 +129,7 @@ Items to confirm from the exact modules you bought:
 | Item To Confirm | Why It Matters |
 |---|---|
 | Relay module active-low or active-high | Firmware must know whether `LOW` or `HIGH` turns a relay ON. |
-| Relay module VCC/JD-VCC wiring | Some relay boards need separate coil power and logic power. |
+| Relay power and ground continuity | Selected board uses separate VCC/GND screw terminals; header 5V is unused and header GND joins Arduino GND. |
 | PC817 module active-low or active-high | Firmware must know whether `LOW` or `HIGH` turns the optocoupler ON. |
 | PC817 output terminal labels | Must identify the isolated transistor output before connecting to board pins. |
 | AC detector input rating | Must be rated for 220/230 VAC. |
@@ -169,21 +171,21 @@ Do not power relay coils or high-current modules from the Raspberry Pi USB port.
 
 ### External 5 V Supply For Interface Modules
 
-Use one external 5 V supply for Arduino-side modules:
+Selected supply: **5 V, 2 A**, shared by the relay board and detector logic. Confirm the total load before declaring the supply sufficient.
 
-```text
-External 5 V + -> relay module VCC/JD-VCC as required
-External 5 V - -> relay module GND
+| Connection | Destination |
+|---|---|
+| External +5 V | Relay board's separate VCC screw terminal |
+| External negative / 0 V | Relay board's separate GND screw terminal |
+| Relay header GND | Arduino GND |
+| Relay header 5V | Disconnected |
+| External +5 V | Detector right VCC |
+| External negative / 0 V | Detector right GND |
+| Detector left GND | Arduino GND |
+| Arduino GND | Both PC817 input G terminals |
+| Arduino USB | USB host / Raspberry Pi for power and serial |
 
-External 5 V + -> PC817 VCC
-External 5 V - -> PC817 GND
-
-Arduino Mega GND -> external 5 V supply GND
-```
-
-Only the low-voltage module input side shares Arduino ground.
-
-The relay contact side, PC817 isolated output side, and AC detector high-voltage side must remain isolated from Arduino/Raspberry Pi ground.
+Only the relay/detector logic side and PC817 input side share Arduino ground. Keep relay contacts, PC817 outputs and detector high-voltage inputs separate. Do not connect external +5 V to the USB-powered Mega 5V pin.
 
 ## Raspberry Pi To Arduino Mega Communication
 
@@ -219,16 +221,34 @@ Use this meaning:
 null = unknown / not wired / not validated
 ```
 
-## Proposed Arduino Mega Pin Plan
+## Canonical Arduino Mega Pin Plan
 
-This is the first wiring proposal. It can be changed later, but keep one table as the source of truth.
+The current authority is document 20. The complete single-board relay mapping is:
+
+| Relay input | Arduino Mega | Function | Isolated COM/NO connection |
+|---|---|---|---|
+| IN1 | D3 | Temperature hot | Aurelia sensor pin 18 -> COM1; NO1 -> 150 kOhm -> sensor pin 15 |
+| IN2 | D2 | Temperature cold | Aurelia sensor pin 18 -> COM2; NO2 -> 200 kOhm -> sensor pin 15 |
+| IN3 | D4 | Water level full | Aurelia sensor pin 13 LP -> COM3; NO3 -> sensor pin 14 GND |
+| IN4 | D30 | Group 1 button 1 | BTN20 pin 1 -> COM4; NO4 -> BTN20 pin 5 |
+| IN5 | D31 | Group 1 button 2 | BTN20 pin 12 -> COM5; NO5 -> BTN20 pin 5 |
+| IN6 | D32 | Group 1 button 3 | BTN20 pin 3 -> COM6; NO6 -> BTN20 pin 5 |
+| IN7 | D33 | Group 1 button 4 | BTN20 pin 2 -> COM7; NO7 -> BTN20 pin 5 |
+| IN8 | D34 | Group 1 button 5 | BTN20 pin 1 -> COM8; NO8 -> BTN20 pin 7 |
+| IN9 | D35 | Group 2 button 1 | BTN20 pin 1 -> COM9; NO9 -> BTN20 pin 16 |
+| IN10 | D36 | Group 2 button 2 | BTN20 pin 12 -> COM10; NO10 -> BTN20 pin 16 |
+| IN11 | D37 | Group 2 button 3 | BTN20 pin 16 -> COM11; NO11 -> BTN20 pin 3 |
+| IN12 | D38 | Group 2 button 4 | BTN20 pin 16 -> COM12; NO12 -> BTN20 pin 2 |
+| IN13 | D39 | Group 2 button 5 | BTN20 pin 1 -> COM13; NO13 -> BTN20 pin 18 |
+| IN14 | D40 | Hot-water button | BTN20 pin 13 -> COM14; NO14 -> BTN20 pin 17 |
+| IN15-IN16 | Disconnected | Spare | Unused |
 
 ### Arduino Digital Outputs
 
 | Arduino Pin | Signal Name | Module Input | Purpose |
 |---|---|---|---|
-| D2 | `TEMP_COLD_RELAY` | Relay CH1 IN | Connects `200 kOhm` cold resistor. |
-| D3 | `TEMP_HOT_RELAY` | Relay CH2 IN | Connects `120/150 kOhm` hot resistor. |
+| D2 | `TEMP_COLD_RELAY` | Relay CH2 IN | Connects `200 kOhm` cold resistor. |
+| D3 | `TEMP_HOT_RELAY` | Relay CH1 IN | Connects `150 kOhm` hot resistor. |
 | D4 | `LEVEL_FULL_RELAY` | Relay CH3 IN | Bridges `LP` to `GND` for level full. |
 | D5 | `FLOW_G1_OPTO` | PC817 CH1 IN | Generates Group 1 flowmeter pulses. |
 | D6 | `FLOW_G2_OPTO` | PC817 CH2 IN | Generates Group 2 flowmeter pulses. |
@@ -239,11 +259,11 @@ Use pullups or module-defined logic as required by the detector board.
 
 | Arduino Pin | Signal Name | Module Output | Meaning After Firmware Normalization |
 |---|---|---|---|
-| D22 | `SENSE_EV1` | AC detector logic output | `EV1` Group 1 solenoid ON/OFF |
-| D23 | `SENSE_EV2` | AC detector logic output | `EV2` Group 2 solenoid ON/OFF |
-| D24 | `SENSE_EVL` | AC detector logic output | Refill solenoid ON/OFF |
-| D25 | `SENSE_EVHW` | AC detector logic output | Hot-water solenoid ON/OFF |
-| D26 | `SENSE_PM` | AC detector logic output | Pump ON/OFF |
+| D22 | `SENSE_EV1` | AC detector SO5 | `EV1` Group 1 solenoid ON/OFF |
+| D23 | `SENSE_EV2` | AC detector SO4 | `EV2` Group 2 solenoid ON/OFF |
+| D24 | `SENSE_EVL` | AC detector SO2 | Refill solenoid ON/OFF |
+| D25 | `SENSE_EVHW` | AC detector SO1 | Hot-water solenoid ON/OFF |
+| D26 | `SENSE_PM` | AC detector SO3 | Pump ON/OFF |
 | D27 | `SENSE_HEATING_DEMAND` | Optional AC detector output | Pressure-switch / heating demand telemetry, if wired |
 
 If the Pressure Switch is software-only in the current version, leave D27 unwired and report `pressure_switch` from simulation logic.
@@ -266,41 +286,42 @@ Pin 15 = brown temperature sensor wire / temperature signal path
 Relay channels:
 
 ```text
-Relay CH1 = cold resistor
-Relay CH2 = hot resistor
+Relay CH2 = cold resistor
+Relay CH1 = hot resistor
 ```
 
 Contact-side wiring:
 
 ```text
-Board pin 18 -> Relay CH1 COM
-Relay CH1 NO -> 200 kOhm resistor -> Board pin 15
-
 Board pin 18 -> Relay CH2 COM
-Relay CH2 NO -> 120 kOhm or 150 kOhm resistor -> Board pin 15
+Relay CH2 NO -> 200 kOhm resistor -> Board pin 15
+
+Board pin 18 -> Relay CH1 COM
+Relay CH1 NO -> 150 kOhm resistor -> Board pin 15
 ```
 
 Arduino-side wiring:
 
 ```text
-Relay CH1 IN -> Arduino Mega D2
-Relay CH2 IN -> Arduino Mega D3
-Relay module VCC/JD-VCC -> external 5 V as required
+Relay CH2 IN -> Arduino Mega D2
+Relay CH1 IN -> Arduino Mega D3
+Relay screw VCC -> external +5 V; screw GND -> external 0 V
+Relay header GND -> Arduino GND; header 5V -> unused
 Relay module GND -> external 5 V GND and Arduino GND
 ```
 
 State table:
 
-| Dashboard State | D2 / CH1 | D3 / CH2 | Board Sees |
+| Dashboard State | D2 / CH2 | D3 / CH1 | Board Sees |
 |---|---|---|---|
 | `cold` | ON | OFF | About `200 kOhm` |
-| `hot` | OFF | ON | About `120-150 kOhm` |
+| `hot` | OFF | ON | About `150 kOhm` |
 | `missing` | OFF | OFF | Open circuit |
 
 Firmware rule:
 
 ```text
-Never turn CH1 and CH2 ON together.
+Never turn CH2 and CH1 ON together.
 ```
 
 Test before board connection:
@@ -311,7 +332,7 @@ Test before board connection:
 3. Confirm relay LEDs/clicks.
 4. On the contact-side wires, measure:
    cold = about 200 kOhm
-   hot = about 120-150 kOhm
+   hot = about 150 kOhm
    missing = open circuit / OL
 5. Only then connect to board pins 18 and 15.
 ```
@@ -348,7 +369,8 @@ Arduino-side wiring:
 
 ```text
 Relay CH3 IN -> Arduino Mega D4
-Relay module VCC/JD-VCC -> external 5 V as required
+Relay screw VCC -> external +5 V; screw GND -> external 0 V
+Relay header GND -> Arduino GND; header 5V -> unused
 Relay module GND -> external 5 V GND and Arduino GND
 ```
 
@@ -398,24 +420,28 @@ Pin 25 = GND1
 Pin 22 = GND2
 ```
 
-PC817 isolated output side:
+PC817 isolated output side (selected pulse-to-ground design):
 
 ```text
-PC817 CH1 output terminal 1 -> board pin 27
-PC817 CH1 output terminal 2 -> board pin 26
-
-PC817 CH2 output terminal 1 -> board pin 27
-PC817 CH2 output terminal 2 -> board pin 23
+PC817 OUT1 -> board pin 26 DOS1
+PC817 output G beside OUT1 -> board pin 25 GND1
+PC817 OUT2 -> board pin 23 DOS2
+PC817 output G beside OUT2 -> board pin 22 GND2
+Board pin 27 (+12 V) -> unused by this emulator
 ```
+
+Verify isolated OUT/G collector/emitter topology, jumper settings and board pulse-to-ground acceptance before powered connection. This selected circuit replaces the earlier pin 27-to-signal proposal; it is not a record of completed bench verification.
 
 Arduino-side wiring:
 
 ```text
-PC817 IN1 -> Arduino Mega D5
-PC817 IN2 -> Arduino Mega D6
-PC817 VCC -> external 5 V or Arduino 5 V, depending on module current
-PC817 GND -> Arduino GND / external 5 V GND
+PC817 IN1 -> Arduino digital D5
+PC817 IN2 -> Arduino digital D6
+Both PC817 input G terminals -> Arduino GND
+No separate PC817 VCC feed; channels 3 and 4 unused
 ```
+
+PC817 output G terminals remain isolated from Arduino/external-supply ground.
 
 Dashboard states:
 
@@ -488,12 +514,13 @@ Arduino low-voltage side:
 | `SO3` | D26 | `pm` |
 | `SO4` | D23 | `ev2` |
 | `SO5` | D22 | `ev1` |
-| `VCC` / `GND` | 5V / GND | Module logic power |
+| Right `VCC` / right `GND` | External +5 V / external 0 V | Detector logic power |
+| Left `GND` | Arduino GND | Shared logic reference |
+| Left `VCC`; `SO6-SO8` | Disconnected | Duplicate supply / spare outputs |
 
-The detector channels are wired in reverse order to the original plan, so the
-`SO` header is wired to match: each signal keeps its Arduino pin
-(`D22=ev1`, `D23=ev2`, `D24=evl`, `D25=evhw`, `D26=pm`) and firmware is unchanged.
-The header is symmetric (`VCC/GND` at both ends); confirm which end is `SO1`.
+This detector order is the canonical/original project connection order:
+L1-L5 = EVHW, EVL, PM, EV2, EV1; SO1-SO5 = D25, D24, D26, D23, D22.
+Confirm the printed SO labels, 5 V rating and continuity between the two header GND terminals.
 
 Measured output behavior:
 
@@ -705,26 +732,26 @@ Use this order. Do not connect everything at once.
 
 ## Current Channel Count
 
-For this dashboard version:
+For the canonical connection map (document 20):
 
 | Block | Channels Used Now |
 |---|---:|
-| Relay outputs | 3 |
+| Relay outputs | 14 on one 16-channel board; IN15-IN16 spare |
 | PC817 pulse outputs | 2 |
-| AC detector inputs | 5 required, 6 optional with pressure/heating telemetry |
-| Arduino digital outputs | 5 |
-| Arduino digital inputs | 5 required, 6 optional |
+| AC detector inputs | 5 connected; CH6-CH8 unused |
+| Arduino digital outputs | 16: D2-D6 and D30-D40 |
+| Arduino digital inputs | 5: D22-D26; D27 unwired |
 
-Future button controls, if added later:
+The 11 button channels are included in the selected wiring:
 
 ```text
 Group 1 buttons: 5 relay channels
 Group 2 buttons: 5 relay channels
 Hot Water button: 1 relay channel
-Total future button channels: 11
+Total button channels: 11 (IN4-IN14)
 ```
 
-These future button channels are not part of the current dashboard wiring.
+All 14 relay assignments are documented, but the firmware still restricts bench button commands with `G1_BUTTON1_ONLY = true`. Wiring documentation does not enable the other commands or establish completed bench tests.
 
 ## Do Not Connect In This Version
 
@@ -738,7 +765,6 @@ Real pump motor load
 Real solenoid valve loads
 Real heater load
 Real boiler/water path
-Button-panel relay channels, until the separate manual-controls workflow is ready
 ```
 
 ## Final Pre-Wiring Checklist

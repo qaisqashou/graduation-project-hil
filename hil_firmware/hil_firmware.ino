@@ -2,13 +2,16 @@
 
 // ==============================================================================
 // Arduino Mega HIL Firmware (Ready for Real Board G1_BREW_001 Test)
+// Canonical connections: doc/aurelia-hil/20_current_wiring_map.md
+// PC817 CH1 OUT/G -> board P26/P25; CH2 OUT/G -> P23/P22.
+// Output topology/jumpers and pulse acceptance still require bench verification.
 // ==============================================================================
 
 // --- Output Pins (Arduino generating inputs for the Control Board) ---
 // Relays (Active LOW for most 5V relay modules)
-const int PIN_RELAY_TEMP_COLD = 2; // Relay 2: Cold NTC resistor
-const int PIN_RELAY_TEMP_HOT  = 3; // Relay 1: Hot NTC resistor
-const int PIN_RELAY_LP_FULL   = 4; // Relay 3: LP Water Level Contact
+const int PIN_RELAY_TEMP_COLD = 2; // IN2 / Relay 2: Cold NTC resistor (200 kOhm)
+const int PIN_RELAY_TEMP_HOT  = 3; // IN1 / Relay 1: Hot NTC resistor (150 kOhm)
+const int PIN_RELAY_LP_FULL   = 4; // IN3 / Relay 3: LP Water Level Contact
 
 const bool RELAY_ON = LOW;
 const bool RELAY_OFF = HIGH;

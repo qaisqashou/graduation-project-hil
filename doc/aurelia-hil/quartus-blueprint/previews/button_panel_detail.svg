@@ -1,0 +1,321 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2528" height="2944" viewBox="0 0 2528 2944">
+<rect width="100%" height="100%" fill="white"/>
+<line x1="464" y1="320" x2="800" y2="320" stroke="#454b50" stroke-width="1.5" />
+<line x1="464" y1="528" x2="800" y2="528" stroke="#454b50" stroke-width="1.5" />
+<line x1="464" y1="736" x2="800" y2="736" stroke="#454b50" stroke-width="1.5" />
+<line x1="464" y1="944" x2="800" y2="944" stroke="#454b50" stroke-width="1.5" />
+<line x1="464" y1="1152" x2="800" y2="1152" stroke="#454b50" stroke-width="1.5" />
+<line x1="464" y1="1360" x2="800" y2="1360" stroke="#454b50" stroke-width="1.5" />
+<line x1="464" y1="1568" x2="800" y2="1568" stroke="#454b50" stroke-width="1.5" />
+<line x1="464" y1="1776" x2="800" y2="1776" stroke="#454b50" stroke-width="1.5" />
+<line x1="464" y1="1984" x2="800" y2="1984" stroke="#454b50" stroke-width="1.5" />
+<line x1="464" y1="2192" x2="800" y2="2192" stroke="#454b50" stroke-width="1.5" />
+<line x1="464" y1="2400" x2="800" y2="2400" stroke="#454b50" stroke-width="1.5" />
+<line x1="1200" y1="304" x2="1264" y2="304" stroke="#454b50" stroke-width="1.5" />
+<line x1="1264" y1="304" x2="1880" y2="304" stroke="#454b50" stroke-width="1.5" />
+<line x1="1200" y1="1136" x2="1264" y2="1136" stroke="#454b50" stroke-width="1.5" />
+<line x1="1264" y1="1136" x2="1264" y2="304" stroke="#454b50" stroke-width="1.5" />
+<line x1="1264" y1="304" x2="1880" y2="304" stroke="#454b50" stroke-width="1.5" />
+<line x1="1200" y1="1344" x2="1264" y2="1344" stroke="#454b50" stroke-width="1.5" />
+<line x1="1264" y1="1344" x2="1264" y2="304" stroke="#454b50" stroke-width="1.5" />
+<line x1="1264" y1="304" x2="1880" y2="304" stroke="#454b50" stroke-width="1.5" />
+<line x1="1200" y1="2176" x2="1264" y2="2176" stroke="#454b50" stroke-width="1.5" />
+<line x1="1264" y1="2176" x2="1264" y2="304" stroke="#454b50" stroke-width="1.5" />
+<line x1="1264" y1="304" x2="1880" y2="304" stroke="#454b50" stroke-width="1.5" />
+<line x1="1200" y1="512" x2="1304" y2="512" stroke="#454b50" stroke-width="1.5" />
+<line x1="1304" y1="512" x2="1880" y2="512" stroke="#454b50" stroke-width="1.5" />
+<line x1="1200" y1="1552" x2="1304" y2="1552" stroke="#454b50" stroke-width="1.5" />
+<line x1="1304" y1="1552" x2="1304" y2="512" stroke="#454b50" stroke-width="1.5" />
+<line x1="1304" y1="512" x2="1880" y2="512" stroke="#454b50" stroke-width="1.5" />
+<line x1="1200" y1="720" x2="1344" y2="720" stroke="#454b50" stroke-width="1.5" />
+<line x1="1344" y1="720" x2="1880" y2="720" stroke="#454b50" stroke-width="1.5" />
+<line x1="1200" y1="1840" x2="1344" y2="1840" stroke="#454b50" stroke-width="1.5" />
+<line x1="1344" y1="1840" x2="1344" y2="720" stroke="#454b50" stroke-width="1.5" />
+<line x1="1344" y1="720" x2="1880" y2="720" stroke="#454b50" stroke-width="1.5" />
+<line x1="1200" y1="928" x2="1384" y2="928" stroke="#454b50" stroke-width="1.5" />
+<line x1="1384" y1="928" x2="1880" y2="928" stroke="#454b50" stroke-width="1.5" />
+<line x1="1200" y1="2048" x2="1384" y2="2048" stroke="#454b50" stroke-width="1.5" />
+<line x1="1384" y1="2048" x2="1384" y2="928" stroke="#454b50" stroke-width="1.5" />
+<line x1="1384" y1="928" x2="1880" y2="928" stroke="#454b50" stroke-width="1.5" />
+<line x1="1200" y1="2384" x2="1424" y2="2384" stroke="#454b50" stroke-width="1.5" />
+<line x1="1424" y1="2384" x2="1880" y2="2384" stroke="#454b50" stroke-width="1.5" />
+<line x1="1200" y1="384" x2="1464" y2="384" stroke="#454b50" stroke-width="1.5" />
+<line x1="1464" y1="384" x2="1880" y2="384" stroke="#454b50" stroke-width="1.5" />
+<line x1="1200" y1="592" x2="1464" y2="592" stroke="#454b50" stroke-width="1.5" />
+<line x1="1464" y1="592" x2="1464" y2="384" stroke="#454b50" stroke-width="1.5" />
+<line x1="1464" y1="384" x2="1880" y2="384" stroke="#454b50" stroke-width="1.5" />
+<line x1="1200" y1="800" x2="1464" y2="800" stroke="#454b50" stroke-width="1.5" />
+<line x1="1464" y1="800" x2="1464" y2="384" stroke="#454b50" stroke-width="1.5" />
+<line x1="1464" y1="384" x2="1880" y2="384" stroke="#454b50" stroke-width="1.5" />
+<line x1="1200" y1="1008" x2="1464" y2="1008" stroke="#454b50" stroke-width="1.5" />
+<line x1="1464" y1="1008" x2="1464" y2="384" stroke="#454b50" stroke-width="1.5" />
+<line x1="1464" y1="384" x2="1880" y2="384" stroke="#454b50" stroke-width="1.5" />
+<line x1="1200" y1="1216" x2="1504" y2="1216" stroke="#454b50" stroke-width="1.5" />
+<line x1="1504" y1="1216" x2="1880" y2="1216" stroke="#454b50" stroke-width="1.5" />
+<line x1="1200" y1="1424" x2="1544" y2="1424" stroke="#454b50" stroke-width="1.5" />
+<line x1="1544" y1="1424" x2="1880" y2="1424" stroke="#454b50" stroke-width="1.5" />
+<line x1="1200" y1="1632" x2="1544" y2="1632" stroke="#454b50" stroke-width="1.5" />
+<line x1="1544" y1="1632" x2="1544" y2="1424" stroke="#454b50" stroke-width="1.5" />
+<line x1="1544" y1="1424" x2="1880" y2="1424" stroke="#454b50" stroke-width="1.5" />
+<line x1="1200" y1="1760" x2="1544" y2="1760" stroke="#454b50" stroke-width="1.5" />
+<line x1="1544" y1="1760" x2="1544" y2="1424" stroke="#454b50" stroke-width="1.5" />
+<line x1="1544" y1="1424" x2="1880" y2="1424" stroke="#454b50" stroke-width="1.5" />
+<line x1="1200" y1="1968" x2="1544" y2="1968" stroke="#454b50" stroke-width="1.5" />
+<line x1="1544" y1="1968" x2="1544" y2="1424" stroke="#454b50" stroke-width="1.5" />
+<line x1="1544" y1="1424" x2="1880" y2="1424" stroke="#454b50" stroke-width="1.5" />
+<line x1="1200" y1="2256" x2="1584" y2="2256" stroke="#454b50" stroke-width="1.5" />
+<line x1="1584" y1="2256" x2="1880" y2="2256" stroke="#454b50" stroke-width="1.5" />
+<line x1="1200" y1="2464" x2="1624" y2="2464" stroke="#454b50" stroke-width="1.5" />
+<line x1="1624" y1="2464" x2="1880" y2="2464" stroke="#454b50" stroke-width="1.5" />
+<rect x="80" y="224" width="368" height="2416" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="81" y="225" width="366" height="46" fill="#edf3f3"/>
+<line x1="80" y1="272" x2="448" y2="272" stroke="#454b50" stroke-width="1.5" />
+<text x="96" y="251" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Arduino_Button_Control</text>
+<text x="96" y="2626.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">mega_button_pins</text>
+<line x1="464" y1="320" x2="448" y2="320" stroke="#454b50" stroke-width="1.5" />
+<text x="367" y="322.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D30_G1_B1</text>
+<line x1="464" y1="528" x2="448" y2="528" stroke="#454b50" stroke-width="1.5" />
+<text x="367" y="530.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D31_G1_B2</text>
+<line x1="464" y1="736" x2="448" y2="736" stroke="#454b50" stroke-width="1.5" />
+<text x="367" y="738.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D32_G1_B3</text>
+<line x1="464" y1="944" x2="448" y2="944" stroke="#454b50" stroke-width="1.5" />
+<text x="367" y="946.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D33_G1_B4</text>
+<line x1="464" y1="1152" x2="448" y2="1152" stroke="#454b50" stroke-width="1.5" />
+<text x="367" y="1154.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D34_G1_B5</text>
+<line x1="464" y1="1360" x2="448" y2="1360" stroke="#454b50" stroke-width="1.5" />
+<text x="367" y="1362.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D35_G2_B1</text>
+<line x1="464" y1="1568" x2="448" y2="1568" stroke="#454b50" stroke-width="1.5" />
+<text x="367" y="1570.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D36_G2_B2</text>
+<line x1="464" y1="1776" x2="448" y2="1776" stroke="#454b50" stroke-width="1.5" />
+<text x="367" y="1778.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D37_G2_B3</text>
+<line x1="464" y1="1984" x2="448" y2="1984" stroke="#454b50" stroke-width="1.5" />
+<text x="367" y="1986.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D38_G2_B4</text>
+<line x1="464" y1="2192" x2="448" y2="2192" stroke="#454b50" stroke-width="1.5" />
+<text x="367" y="2194.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D39_G2_B5</text>
+<line x1="464" y1="2400" x2="448" y2="2400" stroke="#454b50" stroke-width="1.5" />
+<text x="338" y="2402.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D40_HOT_WATER</text>
+<text x="96" y="458.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Group 1 buttons: D30-D34.</text>
+<text x="96" y="1498.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Group 2 buttons: D35-D39.</text>
+<text x="96" y="2538.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Hot water: D40.</text>
+<text x="96" y="2578.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Momentary closure, then release.</text>
+<text x="96" y="2610.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Startup / serial loss: all released.</text>
+<rect x="816" y="256" width="368" height="176" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="817" y="257" width="366" height="30" fill="#edf3f3"/>
+<line x1="816" y1="288" x2="1184" y2="288" stroke="#454b50" stroke-width="1.5" />
+<text x="832" y="277" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Button_Relay_CH4_G1_B1</text>
+<text x="832" y="418.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">button_g1_b1</text>
+<line x1="1000" y1="320" x2="1000" y2="392" stroke="#a04136" stroke-width="1.5" stroke-dasharray="10 14"/>
+<line x1="800" y1="320" x2="816" y2="320" stroke="#454b50" stroke-width="1.5" />
+<text x="832" y="322.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN</text>
+<line x1="1200" y1="304" x2="1184" y2="304" stroke="#454b50" stroke-width="1.5" />
+<text x="1146" y="306.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">COM</text>
+<line x1="1200" y1="384" x2="1184" y2="384" stroke="#454b50" stroke-width="1.5" />
+<text x="1153" y="386.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">NO</text>
+<text x="832" y="362.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN4: D30</text>
+<text x="1024" y="354.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20: P1-P5</text>
+<rect x="816" y="464" width="368" height="176" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="817" y="465" width="366" height="30" fill="#edf3f3"/>
+<line x1="816" y1="496" x2="1184" y2="496" stroke="#454b50" stroke-width="1.5" />
+<text x="832" y="485" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Button_Relay_CH5_G1_B2</text>
+<text x="832" y="626.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">button_g1_b2</text>
+<line x1="1000" y1="528" x2="1000" y2="600" stroke="#a04136" stroke-width="1.5" stroke-dasharray="10 14"/>
+<line x1="800" y1="528" x2="816" y2="528" stroke="#454b50" stroke-width="1.5" />
+<text x="832" y="530.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN</text>
+<line x1="1200" y1="512" x2="1184" y2="512" stroke="#454b50" stroke-width="1.5" />
+<text x="1146" y="514.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">COM</text>
+<line x1="1200" y1="592" x2="1184" y2="592" stroke="#454b50" stroke-width="1.5" />
+<text x="1153" y="594.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">NO</text>
+<text x="832" y="570.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN5: D31</text>
+<text x="1024" y="562.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20: P12-P5</text>
+<rect x="816" y="672" width="368" height="176" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="817" y="673" width="366" height="30" fill="#edf3f3"/>
+<line x1="816" y1="704" x2="1184" y2="704" stroke="#454b50" stroke-width="1.5" />
+<text x="832" y="693" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Button_Relay_CH6_G1_B3</text>
+<text x="832" y="834.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">button_g1_b3</text>
+<line x1="1000" y1="736" x2="1000" y2="808" stroke="#a04136" stroke-width="1.5" stroke-dasharray="10 14"/>
+<line x1="800" y1="736" x2="816" y2="736" stroke="#454b50" stroke-width="1.5" />
+<text x="832" y="738.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN</text>
+<line x1="1200" y1="720" x2="1184" y2="720" stroke="#454b50" stroke-width="1.5" />
+<text x="1146" y="722.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">COM</text>
+<line x1="1200" y1="800" x2="1184" y2="800" stroke="#454b50" stroke-width="1.5" />
+<text x="1153" y="802.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">NO</text>
+<text x="832" y="778.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN6: D32</text>
+<text x="1024" y="770.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20: P3-P5</text>
+<rect x="816" y="880" width="368" height="176" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="817" y="881" width="366" height="30" fill="#edf3f3"/>
+<line x1="816" y1="912" x2="1184" y2="912" stroke="#454b50" stroke-width="1.5" />
+<text x="832" y="901" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Button_Relay_CH7_G1_B4</text>
+<text x="832" y="1042.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">button_g1_b4</text>
+<line x1="1000" y1="944" x2="1000" y2="1016" stroke="#a04136" stroke-width="1.5" stroke-dasharray="10 14"/>
+<line x1="800" y1="944" x2="816" y2="944" stroke="#454b50" stroke-width="1.5" />
+<text x="832" y="946.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN</text>
+<line x1="1200" y1="928" x2="1184" y2="928" stroke="#454b50" stroke-width="1.5" />
+<text x="1146" y="930.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">COM</text>
+<line x1="1200" y1="1008" x2="1184" y2="1008" stroke="#454b50" stroke-width="1.5" />
+<text x="1153" y="1010.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">NO</text>
+<text x="832" y="986.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN7: D33</text>
+<text x="1024" y="978.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20: P2-P5</text>
+<rect x="816" y="1088" width="368" height="176" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="817" y="1089" width="366" height="30" fill="#edf3f3"/>
+<line x1="816" y1="1120" x2="1184" y2="1120" stroke="#454b50" stroke-width="1.5" />
+<text x="832" y="1109" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Button_Relay_CH8_G1_B5</text>
+<text x="832" y="1250.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">button_g1_b5</text>
+<line x1="1000" y1="1152" x2="1000" y2="1224" stroke="#a04136" stroke-width="1.5" stroke-dasharray="10 14"/>
+<line x1="800" y1="1152" x2="816" y2="1152" stroke="#454b50" stroke-width="1.5" />
+<text x="832" y="1154.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN</text>
+<line x1="1200" y1="1136" x2="1184" y2="1136" stroke="#454b50" stroke-width="1.5" />
+<text x="1146" y="1138.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">COM</text>
+<line x1="1200" y1="1216" x2="1184" y2="1216" stroke="#454b50" stroke-width="1.5" />
+<text x="1153" y="1218.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">NO</text>
+<text x="832" y="1194.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN8: D34</text>
+<text x="1024" y="1186.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20: P1-P7</text>
+<rect x="816" y="1296" width="368" height="176" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="817" y="1297" width="366" height="30" fill="#edf3f3"/>
+<line x1="816" y1="1328" x2="1184" y2="1328" stroke="#454b50" stroke-width="1.5" />
+<text x="832" y="1317" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Button_Relay_CH9_G2_B1</text>
+<text x="832" y="1458.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">button_g2_b1</text>
+<line x1="1000" y1="1360" x2="1000" y2="1432" stroke="#a04136" stroke-width="1.5" stroke-dasharray="10 14"/>
+<line x1="800" y1="1360" x2="816" y2="1360" stroke="#454b50" stroke-width="1.5" />
+<text x="832" y="1362.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN</text>
+<line x1="1200" y1="1344" x2="1184" y2="1344" stroke="#454b50" stroke-width="1.5" />
+<text x="1146" y="1346.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">COM</text>
+<line x1="1200" y1="1424" x2="1184" y2="1424" stroke="#454b50" stroke-width="1.5" />
+<text x="1153" y="1426.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">NO</text>
+<text x="832" y="1402.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN9: D35</text>
+<text x="1024" y="1394.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20: P1-P16</text>
+<rect x="816" y="1504" width="368" height="176" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="817" y="1505" width="366" height="30" fill="#edf3f3"/>
+<line x1="816" y1="1536" x2="1184" y2="1536" stroke="#454b50" stroke-width="1.5" />
+<text x="832" y="1525" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Button_Relay_CH10_G2_B2</text>
+<text x="832" y="1666.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">button_g2_b2</text>
+<line x1="1000" y1="1568" x2="1000" y2="1640" stroke="#a04136" stroke-width="1.5" stroke-dasharray="10 14"/>
+<line x1="800" y1="1568" x2="816" y2="1568" stroke="#454b50" stroke-width="1.5" />
+<text x="832" y="1570.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN</text>
+<line x1="1200" y1="1552" x2="1184" y2="1552" stroke="#454b50" stroke-width="1.5" />
+<text x="1146" y="1554.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">COM</text>
+<line x1="1200" y1="1632" x2="1184" y2="1632" stroke="#454b50" stroke-width="1.5" />
+<text x="1153" y="1634.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">NO</text>
+<text x="832" y="1610.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN10: D36</text>
+<text x="1024" y="1602.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20: P12-P16</text>
+<rect x="816" y="1712" width="368" height="176" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="817" y="1713" width="366" height="30" fill="#edf3f3"/>
+<line x1="816" y1="1744" x2="1184" y2="1744" stroke="#454b50" stroke-width="1.5" />
+<text x="832" y="1733" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Button_Relay_CH11_G2_B3</text>
+<text x="832" y="1874.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">button_g2_b3</text>
+<line x1="1000" y1="1776" x2="1000" y2="1848" stroke="#a04136" stroke-width="1.5" stroke-dasharray="10 14"/>
+<line x1="800" y1="1776" x2="816" y2="1776" stroke="#454b50" stroke-width="1.5" />
+<text x="832" y="1778.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN</text>
+<line x1="1200" y1="1760" x2="1184" y2="1760" stroke="#454b50" stroke-width="1.5" />
+<text x="1146" y="1762.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">COM</text>
+<line x1="1200" y1="1840" x2="1184" y2="1840" stroke="#454b50" stroke-width="1.5" />
+<text x="1153" y="1842.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">NO</text>
+<text x="832" y="1818.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN11: D37</text>
+<text x="1024" y="1810.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20: P16-P3</text>
+<rect x="816" y="1920" width="368" height="176" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="817" y="1921" width="366" height="30" fill="#edf3f3"/>
+<line x1="816" y1="1952" x2="1184" y2="1952" stroke="#454b50" stroke-width="1.5" />
+<text x="832" y="1941" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Button_Relay_CH12_G2_B4</text>
+<text x="832" y="2082.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">button_g2_b4</text>
+<line x1="1000" y1="1984" x2="1000" y2="2056" stroke="#a04136" stroke-width="1.5" stroke-dasharray="10 14"/>
+<line x1="800" y1="1984" x2="816" y2="1984" stroke="#454b50" stroke-width="1.5" />
+<text x="832" y="1986.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN</text>
+<line x1="1200" y1="1968" x2="1184" y2="1968" stroke="#454b50" stroke-width="1.5" />
+<text x="1146" y="1970.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">COM</text>
+<line x1="1200" y1="2048" x2="1184" y2="2048" stroke="#454b50" stroke-width="1.5" />
+<text x="1153" y="2050.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">NO</text>
+<text x="832" y="2026.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN12: D38</text>
+<text x="1024" y="2018.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20: P16-P2</text>
+<rect x="816" y="2128" width="368" height="176" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="817" y="2129" width="366" height="30" fill="#edf3f3"/>
+<line x1="816" y1="2160" x2="1184" y2="2160" stroke="#454b50" stroke-width="1.5" />
+<text x="832" y="2149" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Button_Relay_CH13_G2_B5</text>
+<text x="832" y="2290.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">button_g2_b5</text>
+<line x1="1000" y1="2192" x2="1000" y2="2264" stroke="#a04136" stroke-width="1.5" stroke-dasharray="10 14"/>
+<line x1="800" y1="2192" x2="816" y2="2192" stroke="#454b50" stroke-width="1.5" />
+<text x="832" y="2194.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN</text>
+<line x1="1200" y1="2176" x2="1184" y2="2176" stroke="#454b50" stroke-width="1.5" />
+<text x="1146" y="2178.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">COM</text>
+<line x1="1200" y1="2256" x2="1184" y2="2256" stroke="#454b50" stroke-width="1.5" />
+<text x="1153" y="2258.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">NO</text>
+<text x="832" y="2234.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN13: D39</text>
+<text x="1024" y="2226.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20: P1-P18</text>
+<rect x="816" y="2336" width="368" height="176" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="817" y="2337" width="366" height="30" fill="#edf3f3"/>
+<line x1="816" y1="2368" x2="1184" y2="2368" stroke="#454b50" stroke-width="1.5" />
+<text x="832" y="2357" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Button_Relay_CH14_HOT_WATER</text>
+<text x="832" y="2498.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">button_hot_water</text>
+<line x1="1000" y1="2400" x2="1000" y2="2472" stroke="#a04136" stroke-width="1.5" stroke-dasharray="10 14"/>
+<line x1="800" y1="2400" x2="816" y2="2400" stroke="#454b50" stroke-width="1.5" />
+<text x="832" y="2402.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN</text>
+<line x1="1200" y1="2384" x2="1184" y2="2384" stroke="#454b50" stroke-width="1.5" />
+<text x="1146" y="2386.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">COM</text>
+<line x1="1200" y1="2464" x2="1184" y2="2464" stroke="#454b50" stroke-width="1.5" />
+<text x="1153" y="2466.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">NO</text>
+<text x="832" y="2442.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN14: D40</text>
+<text x="1024" y="2434.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20: P13-P17</text>
+<rect x="1896" y="224" width="528" height="2416" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="1897" y="225" width="526" height="46" fill="#edf3f3"/>
+<line x1="1896" y1="272" x2="2424" y2="272" stroke="#454b50" stroke-width="1.5" />
+<text x="1912" y="251" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Aurelia_Button_20Pin</text>
+<text x="1912" y="2626.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">board_button_connector</text>
+<line x1="1880" y1="304" x2="1896" y2="304" stroke="#454b50" stroke-width="1.5" />
+<text x="1912" y="306.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P1_STAR_COMMON</text>
+<line x1="1880" y1="512" x2="1896" y2="512" stroke="#454b50" stroke-width="1.5" />
+<text x="1912" y="514.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P12_TRIANGLE_COMMON</text>
+<line x1="1880" y1="720" x2="1896" y2="720" stroke="#454b50" stroke-width="1.5" />
+<text x="1912" y="722.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P3_SQUARE_COMMON</text>
+<line x1="1880" y1="928" x2="1896" y2="928" stroke="#454b50" stroke-width="1.5" />
+<text x="1912" y="930.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P2_HASH_COMMON</text>
+<line x1="1880" y1="2384" x2="1896" y2="2384" stroke="#454b50" stroke-width="1.5" />
+<text x="1912" y="2386.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P13_HW_COMMON</text>
+<line x1="1880" y1="384" x2="1896" y2="384" stroke="#454b50" stroke-width="1.5" />
+<text x="1912" y="386.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P5_G1_B1_4</text>
+<line x1="1880" y1="1216" x2="1896" y2="1216" stroke="#454b50" stroke-width="1.5" />
+<text x="1912" y="1218.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P7_G1_B5</text>
+<line x1="1880" y1="1424" x2="1896" y2="1424" stroke="#454b50" stroke-width="1.5" />
+<text x="1912" y="1426.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P16_G2_B1_4</text>
+<line x1="1880" y1="2256" x2="1896" y2="2256" stroke="#454b50" stroke-width="1.5" />
+<text x="1912" y="2258.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P18_G2_B5</text>
+<line x1="1880" y1="2464" x2="1896" y2="2464" stroke="#454b50" stroke-width="1.5" />
+<text x="1912" y="2466.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P17_HW_LINE</text>
+<text x="2144" y="394.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Separate 20-pin button connector.</text>
+<text x="2144" y="442.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P1 is the red-stripe side.</text>
+<text x="2144" y="554.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Shared common/row lines are</text>
+<text x="2144" y="586.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">joined only at junction dots.</text>
+<text x="2144" y="714.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Use COM/NO dry contacts.</text>
+<text x="2144" y="746.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">NC terminals unused.</text>
+<text x="2144" y="954.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">No GPIO or 5V injection here.</text>
+<text x="2144" y="1114.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Common pins are matrix lines;</text>
+<text x="2144" y="1146.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">do not assume they are GND.</text>
+<text x="2144" y="1434.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Default: every contact open.</text>
+<text x="2144" y="1482.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Avoid overlapping button presses.</text>
+<circle cx="1264" cy="304" r="4" fill="#24292d"/>
+<circle cx="1264" cy="1136" r="4" fill="#24292d"/>
+<circle cx="1264" cy="1344" r="4" fill="#24292d"/>
+<circle cx="1264" cy="2176" r="4" fill="#24292d"/>
+<circle cx="1304" cy="512" r="4" fill="#24292d"/>
+<circle cx="1304" cy="1552" r="4" fill="#24292d"/>
+<circle cx="1344" cy="720" r="4" fill="#24292d"/>
+<circle cx="1344" cy="1840" r="4" fill="#24292d"/>
+<circle cx="1384" cy="928" r="4" fill="#24292d"/>
+<circle cx="1384" cy="2048" r="4" fill="#24292d"/>
+<circle cx="1464" cy="384" r="4" fill="#24292d"/>
+<circle cx="1464" cy="592" r="4" fill="#24292d"/>
+<circle cx="1464" cy="800" r="4" fill="#24292d"/>
+<circle cx="1464" cy="1008" r="4" fill="#24292d"/>
+<circle cx="1544" cy="1424" r="4" fill="#24292d"/>
+<circle cx="1544" cy="1632" r="4" fill="#24292d"/>
+<circle cx="1544" cy="1760" r="4" fill="#24292d"/>
+<circle cx="1544" cy="1968" r="4" fill="#24292d"/>
+<text x="64" y="55.400000000000006" font-family="Arial, sans-serif" font-size="23.994" font-weight="700" fill="#24292d">Aurelia HIL - Group 1, Group 2 and Hot-Water Button Contacts</text>
+<text x="64" y="90.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Sheet 4 of 4 | Canonical document 20 | Arduino D30-D40 -&gt; IN4-IN14 of the same 16-channel relay board</text>
+<text x="64" y="121" font-family="Arial, sans-serif" font-size="13.33" font-weight="400" fill="#24292d">CONNECTION BLUEPRINT / EXTERNAL HARDWARE / NOT AN FPGA IMPLEMENTATION</text>
+<text x="80" y="191.6" font-family="Arial, sans-serif" font-size="15.995999999999999" font-weight="700" fill="#24292d">ARDUINO MEGA OUTPUTS</text>
+<text x="816" y="191.6" font-family="Arial, sans-serif" font-size="15.995999999999999" font-weight="700" fill="#24292d">11 ISOLATED RELAY CHANNELS</text>
+<text x="1896" y="191.6" font-family="Arial, sans-serif" font-size="15.995999999999999" font-weight="700" fill="#24292d">20-PIN BUTTON RIBBON CONNECTOR</text>
+<text x="64" y="2718.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="700" fill="#24292d">11 button relay contacts are additional to the 3 temperature/level contacts: 14 used relay channels total.</text>
+<text x="64" y="2758.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Group 1: P1-P5, P12-P5, P3-P5, P2-P5, P1-P7. Group 2: P1-P16, P12-P16, P3-P16, P2-P16, P1-P18.</text>
+<text x="64" y="2798.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Hot water: P13-P17. All pin numbers on this sheet belong to the 20-pin button ribbon, not the mains connector.</text>
+<text x="64" y="2838.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">A dot marks a join. Crossings without dots remain separate. Relay input power/logic ground is shown on sheet 3.</text>
+<text x="64" y="2878.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Momentary press timing and active-high/low module behavior must be confirmed in firmware. This drawing supplies no firmware.</text>
+</svg>

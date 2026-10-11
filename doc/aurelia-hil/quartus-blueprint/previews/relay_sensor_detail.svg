@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2192" height="1264" viewBox="0 0 2192 1264">
+<rect width="100%" height="100%" fill="white"/>
+<line x1="416" y1="320" x2="680" y2="320" stroke="#454b50" stroke-width="1.5" />
+<line x1="416" y1="576" x2="680" y2="576" stroke="#454b50" stroke-width="1.5" />
+<line x1="416" y1="816" x2="680" y2="816" stroke="#454b50" stroke-width="1.5" />
+<line x1="1000" y1="304" x2="1520" y2="304" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="304" x2="1736" y2="304" stroke="#454b50" stroke-width="1.5" />
+<line x1="1000" y1="560" x2="1520" y2="560" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="560" x2="1520" y2="304" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="304" x2="1736" y2="304" stroke="#454b50" stroke-width="1.5" />
+<line x1="1000" y1="384" x2="1160" y2="384" stroke="#454b50" stroke-width="1.5" />
+<line x1="1000" y1="640" x2="1160" y2="640" stroke="#454b50" stroke-width="1.5" />
+<line x1="1400" y1="384" x2="1568" y2="384" stroke="#454b50" stroke-width="1.5" />
+<line x1="1568" y1="384" x2="1736" y2="384" stroke="#454b50" stroke-width="1.5" />
+<line x1="1400" y1="640" x2="1568" y2="640" stroke="#454b50" stroke-width="1.5" />
+<line x1="1568" y1="640" x2="1568" y2="384" stroke="#454b50" stroke-width="1.5" />
+<line x1="1568" y1="384" x2="1736" y2="384" stroke="#454b50" stroke-width="1.5" />
+<line x1="1000" y1="800" x2="1736" y2="800" stroke="#454b50" stroke-width="1.5" />
+<line x1="1000" y1="880" x2="1736" y2="880" stroke="#454b50" stroke-width="1.5" />
+<rect x="80" y="256" width="320" height="672" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="81" y="257" width="318" height="46" fill="#edf3f3"/>
+<line x1="80" y1="304" x2="400" y2="304" stroke="#454b50" stroke-width="1.5" />
+<text x="96" y="283" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Arduino_Relay_Control</text>
+<text x="96" y="914.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">mega_relay_pins</text>
+<line x1="416" y1="320" x2="400" y2="320" stroke="#454b50" stroke-width="1.5" />
+<text x="297" y="322.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D2_TEMP_COLD</text>
+<line x1="416" y1="576" x2="400" y2="576" stroke="#454b50" stroke-width="1.5" />
+<text x="304" y="578.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D3_TEMP_HOT</text>
+<line x1="416" y1="816" x2="400" y2="816" stroke="#454b50" stroke-width="1.5" />
+<text x="290" y="818.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D4_LEVEL_FULL</text>
+<text x="96" y="394.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D2 controls relay CH2.</text>
+<text x="96" y="650.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D3 controls relay CH1.</text>
+<text x="96" y="866.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D4 controls relay CH3.</text>
+<rect x="696" y="256" width="288" height="176" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="697" y="257" width="286" height="30" fill="#edf3f3"/>
+<line x1="696" y1="288" x2="984" y2="288" stroke="#454b50" stroke-width="1.5" />
+<text x="712" y="277" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Relay_CH2_Cold</text>
+<text x="712" y="418.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">cold_contact</text>
+<line x1="840" y1="320" x2="840" y2="392" stroke="#a04136" stroke-width="1.5" stroke-dasharray="10 14"/>
+<line x1="680" y1="320" x2="696" y2="320" stroke="#454b50" stroke-width="1.5" />
+<text x="712" y="322.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN</text>
+<line x1="1000" y1="304" x2="984" y2="304" stroke="#454b50" stroke-width="1.5" />
+<text x="946" y="306.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">COM</text>
+<line x1="1000" y1="384" x2="984" y2="384" stroke="#454b50" stroke-width="1.5" />
+<text x="953" y="386.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">NO</text>
+<text x="712" y="362.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">CONTROL</text>
+<text x="880" y="346.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">CONTACT</text>
+<rect x="696" y="512" width="288" height="176" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="697" y="513" width="286" height="30" fill="#edf3f3"/>
+<line x1="696" y1="544" x2="984" y2="544" stroke="#454b50" stroke-width="1.5" />
+<text x="712" y="533" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Relay_CH1_Hot</text>
+<text x="712" y="674.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">hot_contact</text>
+<line x1="840" y1="576" x2="840" y2="648" stroke="#a04136" stroke-width="1.5" stroke-dasharray="10 14"/>
+<line x1="680" y1="576" x2="696" y2="576" stroke="#454b50" stroke-width="1.5" />
+<text x="712" y="578.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN</text>
+<line x1="1000" y1="560" x2="984" y2="560" stroke="#454b50" stroke-width="1.5" />
+<text x="946" y="562.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">COM</text>
+<line x1="1000" y1="640" x2="984" y2="640" stroke="#454b50" stroke-width="1.5" />
+<text x="953" y="642.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">NO</text>
+<text x="712" y="618.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">CONTROL</text>
+<text x="880" y="602.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">CONTACT</text>
+<rect x="696" y="752" width="288" height="176" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="697" y="753" width="286" height="30" fill="#edf3f3"/>
+<line x1="696" y1="784" x2="984" y2="784" stroke="#454b50" stroke-width="1.5" />
+<text x="712" y="773" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Relay_CH3_Level</text>
+<text x="712" y="914.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">level_contact</text>
+<line x1="840" y1="816" x2="840" y2="888" stroke="#a04136" stroke-width="1.5" stroke-dasharray="10 14"/>
+<line x1="680" y1="816" x2="696" y2="816" stroke="#454b50" stroke-width="1.5" />
+<text x="712" y="818.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN</text>
+<line x1="1000" y1="800" x2="984" y2="800" stroke="#454b50" stroke-width="1.5" />
+<text x="946" y="802.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">COM</text>
+<line x1="1000" y1="880" x2="984" y2="880" stroke="#454b50" stroke-width="1.5" />
+<text x="953" y="882.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">NO</text>
+<text x="712" y="858.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">CONTROL</text>
+<text x="880" y="842.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">CONTACT</text>
+<rect x="1176" y="336" width="208" height="96" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="1177" y="337" width="206" height="30" fill="#edf3f3"/>
+<line x1="1176" y1="368" x2="1384" y2="368" stroke="#454b50" stroke-width="1.5" />
+<text x="1192" y="357" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">R_Cold_200k</text>
+<text x="1192" y="418.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">r_cold</text>
+<line x1="1160" y1="384" x2="1176" y2="384" stroke="#454b50" stroke-width="1.5" />
+<text x="1192" y="386.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">A</text>
+<line x1="1400" y1="384" x2="1384" y2="384" stroke="#454b50" stroke-width="1.5" />
+<text x="1360" y="386.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">B</text>
+<text x="1232" y="404.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">200k, 1%</text>
+<rect x="1176" y="592" width="208" height="96" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="1177" y="593" width="206" height="30" fill="#edf3f3"/>
+<line x1="1176" y1="624" x2="1384" y2="624" stroke="#454b50" stroke-width="1.5" />
+<text x="1192" y="613" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">R_Hot_150k</text>
+<text x="1192" y="674.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">r_hot</text>
+<line x1="1160" y1="640" x2="1176" y2="640" stroke="#454b50" stroke-width="1.5" />
+<text x="1192" y="642.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">A</text>
+<line x1="1400" y1="640" x2="1384" y2="640" stroke="#454b50" stroke-width="1.5" />
+<text x="1360" y="642.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">B</text>
+<text x="1232" y="660.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">150k, 1%</text>
+<rect x="1752" y="256" width="368" height="672" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="1753" y="257" width="366" height="30" fill="#edf3f3"/>
+<line x1="1752" y1="288" x2="2120" y2="288" stroke="#454b50" stroke-width="1.5" />
+<text x="1768" y="277" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Aurelia_Sensor_Pins</text>
+<text x="1768" y="914.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">board_sensor_connector</text>
+<line x1="1736" y1="304" x2="1752" y2="304" stroke="#454b50" stroke-width="1.5" />
+<text x="1768" y="306.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P18_TEMP_LINE</text>
+<line x1="1736" y1="384" x2="1752" y2="384" stroke="#454b50" stroke-width="1.5" />
+<text x="1768" y="386.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P15_TEMP_SIGNAL</text>
+<line x1="1736" y1="800" x2="1752" y2="800" stroke="#454b50" stroke-width="1.5" />
+<text x="1768" y="802.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P13_LP</text>
+<line x1="1736" y1="880" x2="1752" y2="880" stroke="#454b50" stroke-width="1.5" />
+<text x="1768" y="882.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P14_LP_GND</text>
+<text x="1768" y="458.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">CH2 ON: cold resistance.</text>
+<text x="1768" y="490.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">CH1 ON: hot resistance.</text>
+<text x="1768" y="522.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Both OFF: sensor missing.</text>
+<text x="1768" y="557" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Never turn both ON.</text>
+<text x="1768" y="714.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">CH3 ON: LP full.</text>
+<text x="1768" y="746.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">CH3 OFF: LP low/open.</text>
+<circle cx="1520" cy="304" r="4" fill="#24292d"/>
+<circle cx="1568" cy="384" r="4" fill="#24292d"/>
+<text x="64" y="55.400000000000006" font-family="Arial, sans-serif" font-size="23.994" font-weight="700" fill="#24292d">Aurelia HIL - Temperature and Water-Level Contacts</text>
+<text x="64" y="90.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Sheet 2 of 4 | Two temperature resistor branches and one LP contact | Contacts shown as isolated module terminals</text>
+<text x="64" y="121" font-family="Arial, sans-serif" font-size="13.33" font-weight="400" fill="#24292d">CONNECTION BLUEPRINT / EXTERNAL HARDWARE / NOT AN FPGA IMPLEMENTATION</text>
+<text x="80" y="191.6" font-family="Arial, sans-serif" font-size="15.995999999999999" font-weight="700" fill="#24292d">ARDUINO LOGIC SIDE</text>
+<text x="696" y="191.6" font-family="Arial, sans-serif" font-size="15.995999999999999" font-weight="700" fill="#24292d">RELAY CHANNELS</text>
+<text x="1176" y="191.6" font-family="Arial, sans-serif" font-size="15.995999999999999" font-weight="700" fill="#24292d">RESISTORS</text>
+<text x="1752" y="191.6" font-family="Arial, sans-serif" font-size="15.995999999999999" font-weight="700" fill="#24292d">BOARD SENSOR PINS</text>
+<text x="64" y="1006.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="700" fill="#24292d">A dot marks a joined wire. Crossings without dots are separate wires. COM/NO do not share Arduino logic ground.</text>
+<text x="64" y="1046.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Cold: P18 -&gt; CH2 COM/NO -&gt; 200k -&gt; P15. Hot: P18 -&gt; CH1 COM/NO -&gt; 150k -&gt; P15.</text>
+<text x="64" y="1086.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Full: P13 LP -&gt; CH3 COM/NO -&gt; P14 board GND. Low: CH3 open. NC terminals are not used.</text>
+<text x="64" y="1126.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Switch cold/hot with break-before-make. Confirm active-low/high behavior and actual resistance before board connection.</text>
+<text x="64" y="1166.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Separate relay VCC/GND screw power is shown on sheet 3. Header 5V is unused; board sensor ground stays isolated.</text>
+<text x="64" y="1206.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">These are external relay/resistor symbols for documentation; no HDL relay model is supplied.</text>
+</svg>

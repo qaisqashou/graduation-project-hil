@@ -2,6 +2,8 @@
 
 **Hardware-in-the-Loop (HIL) test and evidence dashboard for the graduation project.**
 
+Current/original wiring authority: [Canonical HIL wiring map](../doc/aurelia-hil/20_current_wiring_map.md). Historical measurement pairs in older notes do not replace this map.
+
 A React + Vite + Tailwind web application that serves as the control room for the HIL test bench connected to a Nuova Simonelli Aurelia espresso machine control board.
 
 ---
@@ -41,10 +43,14 @@ Arduino Mega (HIL hardware)
     │
     ├── Temperature relay → NTC pins (pin 18 - pin 15)
     ├── Level relay → LP dry contact (pin 13 - pin 14)
-    ├── G1 optocoupler (PC817) → flow pulses (pin 27 → pin 26)
-    ├── G2 optocoupler (PC817) → flow pulses (pin 27 → pin 23)
+    ├── G1 optocoupler (PC817) → OUT1/G to pin 26 DOS1 / pin 25 GND1
+    ├── G2 optocoupler (PC817) → OUT2/G to pin 23 DOS2 / pin 22 GND2
     └── Isolated AC detectors → EV1, EV2, EVL, PM, Heater state
 ```
+
+The selected temperature contacts are IN1/D3/hot/150 kOhm and IN2/D2/cold/200 kOhm. Dashboard labels and resistor reference constants follow these values. IN3/D4 handles level; IN4-IN14/D30-D40 handle the buttons.
+
+The PC817 input pairs use Arduino D5/D6 and input GND, without a separate VCC feed. Pin 27 is unused by the emulator. Verify output topology, jumpers and board pulse-to-ground acceptance before powered connection. The selected external 5 V / 2 A supply powers the single 16-channel relay board and detector logic; Arduino remains USB-powered with a shared logic ground. Detector N1-N5 connect to AC Neutral, separately from this logic ground.
 
 ---
 

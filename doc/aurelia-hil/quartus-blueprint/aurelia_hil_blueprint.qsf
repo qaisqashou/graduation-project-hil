@@ -1,0 +1,14 @@
+# Documentation project: external hardware boxes, not a synthesizable FPGA design.
+set_global_assignment -name FAMILY "Cyclone V"
+set_global_assignment -name DEVICE 5CGXFC7C7F23C8
+set_global_assignment -name TOP_LEVEL_ENTITY aurelia_hil_blueprint
+set_global_assignment -name ORIGINAL_QUARTUS_VERSION 25.1
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+set_global_assignment -name NUM_PARALLEL_PROCESSORS 2
+set_global_assignment -name BDF_FILE aurelia_hil_blueprint.bdf
+set_global_assignment -name BDF_FILE relay_sensor_detail.bdf
+set_global_assignment -name BDF_FILE power_and_isolation.bdf
+set_global_assignment -name BDF_FILE button_panel_detail.bdf
+set_global_assignment -name SEARCH_PATH symbols
+
+set_global_assignment -name LAST_QUARTUS_VERSION "25.1std.0 Lite Edition"

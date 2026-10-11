@@ -48,9 +48,9 @@ export const TEST_CASES = [
     id: 'G1_BREW_001',
     name: 'Group 1 Normal Brew',
     description:
-      'Verify Group 1 valve (EV1) and pump (PM) activate during a G1 brew command with good flow pulses present. Confirms optocoupler G1 flow emulation (pin 27 to pin 26) and isolated EV1 + PM AC detection.',
+      'Verify Group 1 valve (EV1) and pump (PM) activate during a G1 brew command with good flow pulses present. Confirms optocoupler G1 flow emulation (OUT1/G to pin 26 DOS1 / pin 25 GND1) and isolated EV1 + PM AC detection.',
     preconditions: [
-      'Boiler temperature: HOT (120 kOhm resistor emulated by HIL)',
+      'Boiler temperature: HOT (150 kOhm resistor emulated by HIL)',
       'Water level: FULL',
       'G1 flowmeter: GOOD FLOW (18.5 Hz optocoupler pulses)',
       'G2 flowmeter: NO FLOW',
@@ -78,7 +78,7 @@ export const TEST_CASES = [
     id: 'G2_BREW_001',
     name: 'Group 2 Normal Brew',
     description:
-      'Verify Group 2 valve (EV2) and pump (PM) activate during a G2 brew command with good flow pulses present. Confirms optocoupler G2 flow emulation (pin 27 to pin 23).',
+      'Verify Group 2 valve (EV2) and pump (PM) activate during a G2 brew command with good flow pulses present. Confirms optocoupler G2 flow emulation (OUT2/G to pin 23 DOS2 / pin 22 GND2).',
     preconditions: [
       'Boiler temperature: HOT',
       'Water level: FULL',

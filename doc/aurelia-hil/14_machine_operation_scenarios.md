@@ -1,5 +1,7 @@
 # Machine Operation Scenarios
 
+> Current wiring authority: [20_current_wiring_map.md](20_current_wiring_map.md), adopted 2026-10-11. Its single 16-channel relay numbering, external supply and PC817 signal-to-ground wiring supersede earlier proposals. Historical machine measurements remain evidence, not emulator connection instructions.
+
 This file describes what should happen from the moment the Aurelia board starts until each main function runs. It combines measured board behavior, expected machine behavior, and HIL emulator behavior.
 
 Use this as the scenario source for the simulation, logs, and AI troubleshooting demo.
@@ -379,7 +381,7 @@ Target behavior for the first HIL demo after the pulse emulator is built.
 | Time / Step | Board Command | HIL Response | Expected Result |
 |---|---|---|---|
 | Group 1 button pressed | `EV1=ON`, `PM=ON` | Detect both through isolated AC inputs | Virtual Group 1 flow starts |
-| Flow active | Board waits for flowmeter pulses | HIL pulses the measured Group 1 pair: pin 27 to pin 26 | Board accepts delivery feedback |
+| Flow active | Board waits for flowmeter pulses | HIL pulses DOS1 pin 26 to GND1 pin 25 through PC817 CH1, after interface verification | Board accepts delivery feedback |
 | Dose complete / stop | Board stops `EV1` and/or `PM` | HIL stops pulses | No `DOSER ERR. GR.1` |
 
 ### HIL Meaning
@@ -431,7 +433,7 @@ Target behavior for the second HIL brew loop.
 | Time / Step | Board Command | HIL Response | Expected Result |
 |---|---|---|---|
 | Group 2 button pressed | `EV2=ON`, `PM=ON` | Detect both through isolated AC inputs | Virtual Group 2 flow starts |
-| Flow active | Board waits for flowmeter pulses | HIL pulses the measured Group 2 pair: pin 27 to pin 23 | Board accepts delivery feedback |
+| Flow active | Board waits for flowmeter pulses | HIL pulses DOS2 pin 23 to GND2 pin 22 through PC817 CH2, after interface verification | Board accepts delivery feedback |
 | Dose complete / stop | Board stops `EV2` and/or `PM` | HIL stops pulses | No `DOSER ERR. GR.2` |
 
 ## Scenario 7: Boiler Refill Normal HIL Behavior
@@ -593,8 +595,10 @@ General scenario for either group when flowmeter pulses are missing.
 
 ```text
 Pin 27 is the shared flowmeter supply/power line.
-Group 1 pulses were found on pin 27 to pin 26.
-Group 2 pulses were found on pin 27 to pin 23.
+Historical Group 1 readings used pin 27 to pin 26.
+Historical Group 2 readings used pin 27 to pin 23.
+Current PC817 connections use OUT1/G -> pin 26/pin 25 and OUT2/G -> pin 23/pin 22.
+Pin 27 is not connected to the emulator. Verify pulse-to-ground behavior and module jumpers first.
 Earlier idle checks in the doser area were around 10.5-11.43 VDC.
 Group 1 missing pulses produced `DOSER ERR. GR.1 HEATING`.
 Group 2 missing pulses produced `DOSER ERR. GR.2 HEATING`.

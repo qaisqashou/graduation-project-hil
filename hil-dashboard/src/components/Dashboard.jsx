@@ -268,7 +268,7 @@ const Dashboard = () => {
             onClick={() => { setSelectedSensor('g1Flow'); cycleG1Flow(); }}
             className={`bg-[#131316] border ${selectedSensor === 'g1Flow' ? 'border-blue-500 ring-1 ring-blue-500' : 'border-gray-800/80 hover:border-gray-600'} transition-colors rounded-2xl p-4 flex flex-col items-center justify-between h-[175px] cursor-pointer`}
           >
-            <span className="text-[10px] font-bold tracking-widest text-gray-400 text-center">G1 FLOWMETER<br/>(DOS1 / pin 27-26)</span>
+            <span className="text-[10px] font-bold tracking-widest text-gray-400 text-center">G1 FLOWMETER<br/>(DOS1 / pins 26-25)</span>
             <Waves className={`w-12 h-12 stroke-[1] ${simulatedInputs.flow1Hz > 0 ? 'text-blue-400' : 'text-gray-600'}`} />
             <div className={`px-3 py-1 rounded-full text-[10px] font-bold flex items-center gap-2 border ${
               simulatedInputs.flow1Hz > 0 ? 'bg-blue-400/10 text-blue-400 border-blue-400/20' : 'bg-gray-800/50 text-gray-400 border-gray-700/50'
@@ -283,7 +283,7 @@ const Dashboard = () => {
             onClick={() => { setSelectedSensor('g2Flow'); cycleG2Flow(); }}
             className={`bg-[#131316] border ${selectedSensor === 'g2Flow' ? 'border-blue-500 ring-1 ring-blue-500' : 'border-gray-800/80 hover:border-gray-600'} transition-colors rounded-2xl p-4 flex flex-col items-center justify-between h-[175px] cursor-pointer`}
           >
-            <span className="text-[10px] font-bold tracking-widest text-gray-400 text-center">G2 FLOWMETER<br/>(DOS2 / pin 27-23)</span>
+            <span className="text-[10px] font-bold tracking-widest text-gray-400 text-center">G2 FLOWMETER<br/>(DOS2 / pins 23-22)</span>
             <Waves className={`w-12 h-12 stroke-[1] ${simulatedInputs.flow2Hz > 0 ? 'text-blue-400' : 'text-gray-600'}`} />
             <div className={`px-3 py-1 rounded-full text-[10px] font-bold flex items-center gap-2 border ${
               simulatedInputs.flow2Hz > 0 ? 'bg-blue-400/10 text-blue-400 border-blue-400/20' : 'bg-gray-800/50 text-gray-400 border-gray-700/50'

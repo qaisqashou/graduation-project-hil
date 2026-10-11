@@ -1,5 +1,7 @@
 # Arduino Connection Guide
 
+> Current wiring authority: [20_current_wiring_map.md](20_current_wiring_map.md), adopted 2026-10-11. Its single 16-channel relay numbering, external supply and PC817 signal-to-ground wiring supersede earlier proposals. Historical machine measurements remain evidence, not emulator connection instructions.
+
 This file describes how the Arduino Mega should connect to the `04900714` board through safe interface circuits.
 
 Do not connect Arduino pins directly to espresso-machine board sensor pins or 230 VAC outputs. The Arduino should control or read interface circuits only.
@@ -36,20 +38,20 @@ Missing
 | Component | Quantity | Purpose |
 |---|---:|---|
 | Arduino Mega | 1 | Controls the relay module from the website/controller |
-| 5 V relay module | 1 module with at least 2 channels | Selects which resistor is connected between pin 18 and pin 15 |
+| 16-channel 5 V relay module | 1; CH1-CH2 used for temperature | Selects which resistor is connected between pin 18 and pin 15 |
 | Precision resistor, `200 kOhm`, 1 percent preferred | 1 | Cold sensor value |
-| Precision resistor, `120 kOhm` or `150 kOhm`, 1 percent preferred | 1 | Hot sensor value |
+| Precision resistor, `150 kOhm`, 1 percent preferred | 1 | Hot sensor value |
 | Jumper wires / terminal wires | As needed | Wiring between relay contacts and board sensor pins |
-| External 5 V supply, if relay board current is high | Optional but recommended | Powers relay coils without overloading Arduino |
+| External 5 V supply | 1, selected 5 V / 2 A; capacity to verify | Powers relay coils without overloading Arduino |
 
-An 8-channel relay module is acceptable even though only two channels are needed for temperature. The extra channels can later be used for `LP` level emulation or other simulated contacts.
+The selected hardware is one 16-channel 5 V relay board: IN1-IN2 are temperature, IN3 is level and IN4-IN14 are buttons. IN15-IN16 are spare.
 
 ### Temperature States
 
-| Website State | Relay 1 | Relay 2 | Board Sees |
+| Website State | Relay 1 (hot) | Relay 2 (cold) | Board Sees |
 |---|---|---|---|
-| Cold | ON | OFF | Cold resistor connected, about `200 kOhm` |
-| Hot | OFF | ON | Hot resistor connected, about `120-150 kOhm` |
+| Cold | OFF | ON | Cold resistor connected, about `200 kOhm` |
+| Hot | ON | OFF | Hot resistor connected, about `150 kOhm` |
 | Missing | OFF | OFF | Open circuit, no temperature sensor |
 
 Only one temperature relay should be ON at a time.
@@ -71,11 +73,11 @@ Use only `COM` and `NO`.
 Wire it like this:
 
 ```text
-Board pin 18 ---- COM Relay 1
-NO Relay 1 ------ 200 kOhm resistor ------ Board pin 15
-
 Board pin 18 ---- COM Relay 2
-NO Relay 2 ------ 120 kOhm or 150 kOhm resistor ------ Board pin 15
+NO Relay 2 ------ 200 kOhm resistor ------ Board pin 15
+
+Board pin 18 ---- COM Relay 1
+NO Relay 1 ------ 150 kOhm resistor ------ Board pin 15
 ```
 
 Equivalent layout:
@@ -83,12 +85,14 @@ Equivalent layout:
 ```text
 Pin 18 connects to COM1 and COM2.
 
-NO1 -> 200 kOhm resistor -> Pin 15
-NO2 -> 120/150 kOhm resistor -> Pin 15
+NO2 -> 200 kOhm resistor -> Pin 15
+NO1 -> 150 kOhm resistor -> Pin 15
 ```
 
-When Relay 1 closes, the board sees the cold resistor.  
-When Relay 2 closes, the board sees the hot resistor.  
+When Relay 2 closes, the board sees the cold resistor.
+
+When Relay 1 closes, the board sees the hot resistor.
+
 When both relays are open, the board sees a missing/disconnected sensor.
 
 ### Arduino Control Wiring
@@ -107,10 +111,12 @@ IN3
 Example Arduino wiring:
 
 ```text
-Relay module VCC -> Arduino 5V
-Relay module GND -> Arduino GND
-Relay module IN1 -> Arduino D2
-Relay module IN2 -> Arduino D3
+Relay screw terminal VCC -> external supply +5 V
+Relay screw terminal GND -> external supply negative / 0 V
+Relay header GND -> Arduino GND
+Relay header 5V -> disconnected
+Relay module IN1 -> Arduino D3 (hot)
+Relay module IN2 -> Arduino D2 (cold)
 ```
 
 Many relay modules are active-low:
@@ -136,16 +142,16 @@ Arduino behavior:
 
 ```text
 Cold:
-Relay 1 ON
-Relay 2 OFF
+Relay 2 ON
+Relay 1 OFF
 
 Hot:
-Relay 1 OFF
-Relay 2 ON
+Relay 2 OFF
+Relay 1 ON
 
 Missing:
-Relay 1 OFF
 Relay 2 OFF
+Relay 1 OFF
 ```
 
 ### Arduino Pseudocode
@@ -190,7 +196,7 @@ Do this before connecting to the espresso board:
 3. Confirm relay clicks and LEDs match the selected state.
 4. With power OFF, measure resistance between the future pin 18 and pin 15 wires:
    Cold = about 200 kOhm
-   Hot = about 120-150 kOhm
+   Hot = about 150 kOhm
    Missing = open circuit / OL
 5. Only after this works, connect the relay contact side to board pins 18 and 15.
 ```
@@ -246,16 +252,16 @@ Level full / OK = LP connected to GND
 | Component | Quantity | Purpose |
 |---|---:|---|
 | Arduino Mega | 1 | Controls the level relay from the website/controller |
-| 5 V relay module | 1 channel | Opens/closes the `LP` to `GND` contact |
+| Same 16-channel 5 V relay module | CH3 | Opens/closes the `LP` to `GND` contact |
 | Jumper wires / terminal wires | As needed | Wiring between relay contact and board pins |
 
-If using the same 8-channel relay module as the temperature emulator, use one extra relay channel for `LP`.
+Use CH3 of the same 16-channel relay board for `LP`; CH1-CH2 remain the temperature channels.
 
 Example channel assignment:
 
 ```text
-Relay 1 = temperature cold resistor
-Relay 2 = temperature hot resistor
+Relay 2 = temperature cold resistor
+Relay 1 = temperature hot resistor
 Relay 3 = LP level full contact
 ```
 
@@ -300,8 +306,10 @@ If Relay 3 is used for level:
 
 ```text
 Relay module IN3 -> Arduino D4
-Relay module VCC -> Arduino 5V
-Relay module GND -> Arduino GND
+Relay screw terminal VCC -> external supply +5 V
+Relay screw terminal GND -> external supply negative / 0 V
+Relay header GND -> Arduino GND
+Relay header 5V -> disconnected
 ```
 
 The relay module may be active-low:
@@ -459,7 +467,7 @@ GND2 = pin 22
 Measured pulse pair = pin 27 to pin 23
 ```
 
-The exact numbering follows the right-side 13-27 connector drawing, but the final HIL wiring should follow the measured real-machine pulse pairs above.
+Numbering follows the right-side 13-27 sensor connector drawing. The readings above describe the original machine measurements. Current emulator wiring uses DOS1/GND1 (26/25) and DOS2/GND2 (23/22), as specified in document 20; it does not connect to pin 27.
 
 ### How The Optocoupler Works
 
@@ -474,45 +482,30 @@ So the Arduino does not send voltage into the board. It only makes an isolated s
 
 ### Optocoupler Output Wiring
 
-Use one PC817 channel for `DOS1` and one channel for `DOS2`.
+Use the selected pulse-to-ground wiring:
 
 ```text
-PC817 Channel 1 output:
-Output terminal 1 -> Board pin 27 shared flowmeter supply
-Output terminal 2 -> Board DOS1 pin 26
-
-PC817 Channel 2 output:
-Output terminal 1 -> Board pin 27 shared flowmeter supply
-Output terminal 2 -> Board DOS2 pin 23
+PC817 OUT1 -> board pin 26 DOS1
+PC817 output G beside OUT1 -> board pin 25 GND1
+PC817 OUT2 -> board pin 23 DOS2
+PC817 output G beside OUT2 -> board pin 22 GND2
+Board pin 27 (+12 V) -> not connected to PC817
 ```
 
-If the module labels are different, confirm which two terminals are the isolated transistor output before connecting it to the espresso board.
-
-Do not connect Arduino ground directly to `GND1`, `GND2`, pin 27, or any board pin.
+This replaces the earlier supply-to-signal proposal. Verify that OUT/G expose isolated collector/emitter outputs with the selected jumpers and that the board accepts pulses to its own ground before powering this connection. Do not connect Arduino GND to either output G or to any machine-board pin.
 
 ### Arduino Control Wiring
 
-The PC817 module input side usually has pins like:
+The pictured PC817 module has individual IN/G input pairs, with no separate input VCC connection:
 
 ```text
-VCC
-GND
-IN1
-IN2
-IN3
-IN4
+Arduino digital D5 -> PC817 IN1 (Group 1)
+Arduino digital D6 -> PC817 IN2 (Group 2)
+Arduino GND -> input G beside IN1 and input G beside IN2
+PC817 channels 3 and 4 -> unused
 ```
 
-Example Arduino wiring:
-
-```text
-PC817 VCC -> Arduino 5V
-PC817 GND -> Arduino GND
-PC817 IN1 -> Arduino D5 for Group 1 pulses
-PC817 IN2 -> Arduino D6 for Group 2 pulses
-```
-
-Some PC817 modules are active-low and some are active-high. Test the module alone first with a multimeter continuity/diode-style check or an LED test before connecting to the espresso board.
+The module's existing circuitry limits its LED input current. Do not add an external +5 V connection to an output terminal. Firmware currently uses HIGH = ON; verify actual LED drive and pulse operation on the purchased module before connecting the machine side.
 
 ### Website Control Logic
 
@@ -588,9 +581,11 @@ Test before connecting to the espresso board:
 4. Send flow_g2 normal from the website.
 5. Confirm Channel 2 LED blinks/pulses.
 6. Confirm missing/no-flow mode keeps the channel OFF.
-7. Only after this works, connect the isolated output side to the measured pulse pairs:
-   Group 1 = pin 27 to pin 26.
-   Group 2 = pin 27 to pin 23.
+7. Verify output isolation, collector/emitter topology, jumper settings and board pulse-to-ground acceptance.
+8. Then connect the selected isolated outputs:
+   Group 1 = OUT1 to pin 26; output G to pin 25.
+   Group 2 = OUT2 to pin 23; output G to pin 22.
+   Pin 27 remains unused by the emulator.
 ```
 
 After connecting to the espresso board:
@@ -726,9 +721,9 @@ Relay COM/NO contact -> closes the same two 20-pin pins as the selected button
 Example:
 
 ```text
-Relay CH1 COM -> 20-pin pin 1
-Relay CH1 NO  -> 20-pin pin 5
-Arduino turns CH1 ON = Group 1 button 1 pressed
+Relay CH4 COM -> 20-pin pin 1
+Relay CH4 NO  -> 20-pin pin 5
+Arduino D30 -> IN4; CH4 ON = Group 1 button 1 pressed
 ```
 
 For the current scope, the HIL needs 11 button relay channels:
@@ -766,6 +761,26 @@ Photograph DIP switch settings before changing anything.
 
 This is the first-prototype wiring map. Use it as the main checklist before connecting the Arduino/HIL interface.
 
+### Canonical Single-Board Relay Assignments
+
+| Relay input | Arduino Mega | Function | Isolated COM/NO connection |
+|---|---|---|---|
+| IN1 | D3 | Temperature hot | Aurelia sensor pin 18 -> COM1; NO1 -> 150 kOhm -> sensor pin 15 |
+| IN2 | D2 | Temperature cold | Aurelia sensor pin 18 -> COM2; NO2 -> 200 kOhm -> sensor pin 15 |
+| IN3 | D4 | Water level full | Aurelia sensor pin 13 LP -> COM3; NO3 -> sensor pin 14 GND |
+| IN4 | D30 | Group 1 button 1 | BTN20 pin 1 -> COM4; NO4 -> BTN20 pin 5 |
+| IN5 | D31 | Group 1 button 2 | BTN20 pin 12 -> COM5; NO5 -> BTN20 pin 5 |
+| IN6 | D32 | Group 1 button 3 | BTN20 pin 3 -> COM6; NO6 -> BTN20 pin 5 |
+| IN7 | D33 | Group 1 button 4 | BTN20 pin 2 -> COM7; NO7 -> BTN20 pin 5 |
+| IN8 | D34 | Group 1 button 5 | BTN20 pin 1 -> COM8; NO8 -> BTN20 pin 7 |
+| IN9 | D35 | Group 2 button 1 | BTN20 pin 1 -> COM9; NO9 -> BTN20 pin 16 |
+| IN10 | D36 | Group 2 button 2 | BTN20 pin 12 -> COM10; NO10 -> BTN20 pin 16 |
+| IN11 | D37 | Group 2 button 3 | BTN20 pin 16 -> COM11; NO11 -> BTN20 pin 3 |
+| IN12 | D38 | Group 2 button 4 | BTN20 pin 16 -> COM12; NO12 -> BTN20 pin 2 |
+| IN13 | D39 | Group 2 button 5 | BTN20 pin 1 -> COM13; NO13 -> BTN20 pin 18 |
+| IN14 | D40 | Hot-water button | BTN20 pin 13 -> COM14; NO14 -> BTN20 pin 17 |
+| IN15-IN16 | Disconnected | Spare | Unused |
+
 ### Relay Dry-Contact Outputs
 
 These relay contacts simulate board inputs. The Arduino controls the relay coil side only. The relay contact side connects to the espresso board pins.
@@ -773,7 +788,7 @@ These relay contacts simulate board inputs. The Arduino controls the relay coil 
 | HIL Function | Interface | Board Connection |
 |---|---|---|
 | Temperature cold | Relay dry contact + `200 kOhm` resistor | Pin 18 to pin 15 through `200 kOhm` |
-| Temperature hot | Relay dry contact + `120 kOhm` or `150 kOhm` resistor | Pin 18 to pin 15 through hot resistor |
+| Temperature hot | Relay dry contact + `150 kOhm` resistor | Pin 18 to pin 15 through hot resistor |
 | Temperature missing | Both temperature relays OFF | Pin 18 to pin 15 open |
 | Water level full | Relay dry contact | `LP` pin 13 to `GND` pin 14 |
 | Water level low/missing | Level relay OFF | `LP` pin 13 open |
@@ -804,8 +819,8 @@ These channels simulate the two flowmeters. Use PC817 optocoupler channels, not 
 
 | HIL Function | Interface | Board Connection |
 |---|---|---|
-| Group 1 flowmeter pulses | PC817 channel 1 output | Pin 27 to pin 26 |
-| Group 2 flowmeter pulses | PC817 channel 2 output | Pin 27 to pin 23 |
+| Group 1 flowmeter pulses | PC817 OUT1 / output G | Pin 26 DOS1 / pin 25 GND1 |
+| Group 2 flowmeter pulses | PC817 OUT2 / output G | Pin 23 DOS2 / pin 22 GND2 |
 
 Known flowmeter references:
 
@@ -853,20 +868,20 @@ Confirm the module behavior before final code.
 
 ### Arduino-Side Power
 
-Use one external 5 V supply for the Arduino-side modules.
+Use the selected external supply for the relay and detector. The PC817 uses IN/G pairs driven by D5/D6, with no separate VCC feed.
 
-```text
-External 5 V + -> relay module VCC/JD-VCC and PC817 VCC
-External 5 V - -> relay module GND and PC817 GND
-Arduino GND    -> external 5 V supply GND
-Arduino pins   -> relay IN pins and PC817 IN pins
-```
+| Connection | Destination |
+|---|---|
+| External +5 V | Relay board's separate VCC screw terminal |
+| External negative / 0 V | Relay board's separate GND screw terminal |
+| Relay header GND | Arduino GND |
+| Relay header 5V | Disconnected |
+| External +5 V | Detector right VCC |
+| External negative / 0 V | Detector right GND |
+| Detector left GND | Arduino GND |
+| Arduino GND | Both PC817 input G terminals |
+| Arduino USB | USB host / Raspberry Pi for power and serial |
 
-The relay contact side, PC817 output side, and AC detector high-voltage side remain separate from Arduino power.
+Keep relay contacts, PC817 outputs and detector high-voltage terminals isolated from Arduino power. The external +5 V rail is not connected to the USB-powered Arduino 5V pin.
 
-Recommended supply:
-
-```text
-5 V, minimum 2 A
-Better: 5 V, 3 A
-```
+Selected supply: **5 V, 2 A**. Confirm the maximum simultaneous relay-board and detector current stays within its rating; this documentation change does not establish the load budget.

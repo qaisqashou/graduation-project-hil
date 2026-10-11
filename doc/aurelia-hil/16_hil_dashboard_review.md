@@ -1,5 +1,7 @@
 # HIL Dashboard Review Report
 
+> Current wiring authority: [20_current_wiring_map.md](20_current_wiring_map.md), adopted 2026-10-11. Its single 16-channel relay numbering, external supply and PC817 signal-to-ground wiring supersede earlier proposals. Historical machine measurements remain evidence, not emulator connection instructions.
+
 Date: 2026-09-28
 
 Follow-up: The dashboard has since been expanded. See [19_hil_dashboard_followup_review.md](19_hil_dashboard_followup_review.md) for the 2026-10-02 implementation review, reproduced bugs, and remaining work. The findings below describe the earlier version and should not be treated as the current implementation status.
@@ -63,14 +65,15 @@ This review assumes the dashboard will not connect directly to the espresso-mach
 
 - Temperature sensor emulation uses relay-selected resistors between board pin 18 and board pin 15:
   - Cold = about `200 kOhm`.
-  - Hot = about `120 kOhm` or `150 kOhm`.
+  - Hot = about `150 kOhm`.
   - Missing = both relays open.
 - Water level emulation uses a relay dry contact for `LP`:
   - Level low/missing = pin 13 open.
   - Level full/OK = pin 13 connected to pin 14 through relay contact.
 - Flowmeter emulation uses PC817 optocoupler pulse outputs:
-  - Group 1 flow pulses = pin 27 to pin 26.
-  - Group 2 flow pulses = pin 27 to pin 23.
+  - Current Group 1 emulator = OUT1 to pin 26 DOS1, output G to pin 25 GND1.
+  - Current Group 2 emulator = OUT2 to pin 23 DOS2, output G to pin 22 GND2.
+  - Pin 27 is unused by the emulator; verify module topology and pulse acceptance before powering.
   - First dashboard controls should expose only `good flow` and `no flow` for each group.
   - `low flow` should be treated as a later option after the team measures which pulse rate the board considers too slow.
 - Button simulation remains documented in the hardware plan, but it is out of scope for this dashboard version. Group 1, Group 2, and Hot Water button emulation should be added later in a separate manual-controls view or workflow.

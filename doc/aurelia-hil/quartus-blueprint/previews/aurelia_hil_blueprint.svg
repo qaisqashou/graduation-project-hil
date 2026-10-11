@@ -1,0 +1,336 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2320" height="2656" viewBox="0 0 2320 2656">
+<rect width="100%" height="100%" fill="white"/>
+<line x1="352" y1="320" x2="480" y2="320" stroke="#454b50" stroke-width="1.5" />
+<line x1="840" y1="320" x2="1080" y2="320" stroke="#454b50" stroke-width="1.5" />
+<line x1="840" y1="368" x2="1080" y2="368" stroke="#454b50" stroke-width="1.5" />
+<line x1="840" y1="416" x2="1080" y2="416" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="320" x2="1800" y2="320" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="368" x2="1800" y2="368" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="416" x2="1800" y2="416" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="464" x2="1800" y2="464" stroke="#454b50" stroke-width="1.5" />
+<line x1="840" y1="768" x2="1080" y2="768" stroke="#454b50" stroke-width="1.5" />
+<line x1="840" y1="816" x2="1080" y2="816" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="768" x2="1800" y2="768" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="816" x2="1800" y2="816" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="864" x2="1800" y2="864" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="912" x2="1800" y2="912" stroke="#454b50" stroke-width="1.5" />
+<line x1="840" y1="1200" x2="1080" y2="1200" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="1200" x2="1800" y2="1200" stroke="#454b50" stroke-width="1.5" />
+<line x1="840" y1="1248" x2="1080" y2="1248" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="1248" x2="1800" y2="1248" stroke="#454b50" stroke-width="1.5" />
+<line x1="840" y1="1296" x2="1080" y2="1296" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="1296" x2="1800" y2="1296" stroke="#454b50" stroke-width="1.5" />
+<line x1="840" y1="1344" x2="1080" y2="1344" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="1344" x2="1800" y2="1344" stroke="#454b50" stroke-width="1.5" />
+<line x1="840" y1="1392" x2="1080" y2="1392" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="1392" x2="1800" y2="1392" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="1440" x2="1800" y2="1440" stroke="#454b50" stroke-width="1.5" />
+<line x1="840" y1="1760" x2="1080" y2="1760" stroke="#454b50" stroke-width="1.5" />
+<line x1="840" y1="1808" x2="1080" y2="1808" stroke="#454b50" stroke-width="1.5" />
+<line x1="840" y1="1856" x2="1080" y2="1856" stroke="#454b50" stroke-width="1.5" />
+<line x1="840" y1="1904" x2="1080" y2="1904" stroke="#454b50" stroke-width="1.5" />
+<line x1="840" y1="1952" x2="1080" y2="1952" stroke="#454b50" stroke-width="1.5" />
+<line x1="840" y1="2000" x2="1080" y2="2000" stroke="#454b50" stroke-width="1.5" />
+<line x1="840" y1="2048" x2="1080" y2="2048" stroke="#454b50" stroke-width="1.5" />
+<line x1="840" y1="2096" x2="1080" y2="2096" stroke="#454b50" stroke-width="1.5" />
+<line x1="840" y1="2144" x2="1080" y2="2144" stroke="#454b50" stroke-width="1.5" />
+<line x1="840" y1="2192" x2="1080" y2="2192" stroke="#454b50" stroke-width="1.5" />
+<line x1="840" y1="2240" x2="1080" y2="2240" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="1760" x2="1800" y2="1760" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="1808" x2="1800" y2="1808" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="1856" x2="1800" y2="1856" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="1904" x2="1800" y2="1904" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="1952" x2="1800" y2="1952" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="2000" x2="1800" y2="2000" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="2048" x2="1800" y2="2048" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="2096" x2="1800" y2="2096" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="2144" x2="1800" y2="2144" stroke="#454b50" stroke-width="1.5" />
+<line x1="1520" y1="2192" x2="1800" y2="2192" stroke="#454b50" stroke-width="1.5" />
+<rect x="80" y="224" width="256" height="336" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="81" y="225" width="254" height="46" fill="#edf3f3"/>
+<line x1="80" y1="272" x2="336" y2="272" stroke="#454b50" stroke-width="1.5" />
+<text x="96" y="251" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Raspberry_Pi_5</text>
+<text x="96" y="546.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">pi_dashboard</text>
+<line x1="352" y1="320" x2="336" y2="320" stroke="#454b50" stroke-width="1.5" />
+<text x="248" y="322.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">USB_SERIAL</text>
+<text x="96" y="298.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">4 GB RAM</text>
+<text x="96" y="378.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Dashboard / simulation / logs</text>
+<text x="96" y="410.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Commands + telemetry: JSON</text>
+<text x="96" y="458.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Dedicated USB-C power</text>
+<text x="96" y="490.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">USB is a cable interface;</text>
+<text x="96" y="514.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">not a GPIO TX/RX wire.</text>
+<rect x="496" y="224" width="328" height="2176" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="497" y="225" width="326" height="46" fill="#edf3f3"/>
+<line x1="496" y1="272" x2="824" y2="272" stroke="#454b50" stroke-width="1.5" />
+<text x="512" y="251" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Arduino_Mega</text>
+<text x="512" y="2386.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">mega_controller</text>
+<line x1="480" y1="320" x2="496" y2="320" stroke="#454b50" stroke-width="1.5" />
+<text x="512" y="322.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">USB_SERIAL</text>
+<line x1="840" y1="320" x2="824" y2="320" stroke="#454b50" stroke-width="1.5" />
+<text x="721" y="322.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D2_TEMP_COLD</text>
+<line x1="840" y1="368" x2="824" y2="368" stroke="#454b50" stroke-width="1.5" />
+<text x="728" y="370.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D3_TEMP_HOT</text>
+<line x1="840" y1="416" x2="824" y2="416" stroke="#454b50" stroke-width="1.5" />
+<text x="714" y="418.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D4_LEVEL_FULL</text>
+<line x1="840" y1="768" x2="824" y2="768" stroke="#454b50" stroke-width="1.5" />
+<text x="736" y="770.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D5_FLOW_G1</text>
+<line x1="840" y1="816" x2="824" y2="816" stroke="#454b50" stroke-width="1.5" />
+<text x="736" y="818.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D6_FLOW_G2</text>
+<line x1="840" y1="1200" x2="824" y2="1200" stroke="#454b50" stroke-width="1.5" />
+<text x="714" y="1202.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D22_SENSE_EV1</text>
+<line x1="840" y1="1248" x2="824" y2="1248" stroke="#454b50" stroke-width="1.5" />
+<text x="714" y="1250.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D23_SENSE_EV2</text>
+<line x1="840" y1="1296" x2="824" y2="1296" stroke="#454b50" stroke-width="1.5" />
+<text x="721" y="1298.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D26_SENSE_PM</text>
+<line x1="840" y1="1344" x2="824" y2="1344" stroke="#454b50" stroke-width="1.5" />
+<text x="714" y="1346.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D24_SENSE_EVL</text>
+<line x1="840" y1="1392" x2="824" y2="1392" stroke="#454b50" stroke-width="1.5" />
+<text x="707" y="1394.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D25_SENSE_EVHW</text>
+<line x1="840" y1="1488" x2="824" y2="1488" stroke="#454b50" stroke-width="1.5" />
+<text x="721" y="1490.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D27_OPTIONAL</text>
+<line x1="840" y1="1760" x2="824" y2="1760" stroke="#454b50" stroke-width="1.5" />
+<text x="743" y="1762.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D30_G1_B1</text>
+<line x1="840" y1="1808" x2="824" y2="1808" stroke="#454b50" stroke-width="1.5" />
+<text x="743" y="1810.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D31_G1_B2</text>
+<line x1="840" y1="1856" x2="824" y2="1856" stroke="#454b50" stroke-width="1.5" />
+<text x="743" y="1858.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D32_G1_B3</text>
+<line x1="840" y1="1904" x2="824" y2="1904" stroke="#454b50" stroke-width="1.5" />
+<text x="743" y="1906.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D33_G1_B4</text>
+<line x1="840" y1="1952" x2="824" y2="1952" stroke="#454b50" stroke-width="1.5" />
+<text x="743" y="1954.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D34_G1_B5</text>
+<line x1="840" y1="2000" x2="824" y2="2000" stroke="#454b50" stroke-width="1.5" />
+<text x="743" y="2002.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D35_G2_B1</text>
+<line x1="840" y1="2048" x2="824" y2="2048" stroke="#454b50" stroke-width="1.5" />
+<text x="743" y="2050.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D36_G2_B2</text>
+<line x1="840" y1="2096" x2="824" y2="2096" stroke="#454b50" stroke-width="1.5" />
+<text x="743" y="2098.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D37_G2_B3</text>
+<line x1="840" y1="2144" x2="824" y2="2144" stroke="#454b50" stroke-width="1.5" />
+<text x="743" y="2146.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D38_G2_B4</text>
+<line x1="840" y1="2192" x2="824" y2="2192" stroke="#454b50" stroke-width="1.5" />
+<text x="743" y="2194.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D39_G2_B5</text>
+<line x1="840" y1="2240" x2="824" y2="2240" stroke="#454b50" stroke-width="1.5" />
+<text x="714" y="2242.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D40_HOT_WATER</text>
+<text x="512" y="293" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">DIGITAL OUTPUTS -&gt; RELAYS</text>
+<text x="512" y="482.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Never enable D2 + D3 together.</text>
+<text x="512" y="514.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Normalize module active level.</text>
+<text x="512" y="725" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">DIGITAL OUTPUTS -&gt; PULSES</text>
+<text x="512" y="906.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Good flow: regular pulses.</text>
+<text x="512" y="938.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">No flow: stop pulses.</text>
+<text x="512" y="1157" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">DIGITAL INPUTS &lt;- DETECTORS</text>
+<text x="512" y="1538.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D27: unwired in first build.</text>
+<text x="512" y="1570.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Power / logic GND: sheet 3.</text>
+<text x="512" y="1693" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">BUTTON OUTPUTS -&gt; RELAYS</text>
+<text x="512" y="2298.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D30-D40: relay IN4-IN14.</text>
+<text x="512" y="2330.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Momentary press; default released.</text>
+<rect x="1096" y="248" width="408" height="352" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="1097" y="249" width="406" height="46" fill="#edf3f3"/>
+<line x1="1096" y1="296" x2="1504" y2="296" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="275" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Relay_16CH_CH1_to_CH3</text>
+<text x="1112" y="586.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">sensor_contacts</text>
+<line x1="1300" y1="312" x2="1300" y2="496" stroke="#a04136" stroke-width="1.5" stroke-dasharray="10 14"/>
+<line x1="1080" y1="320" x2="1096" y2="320" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="322.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN2_COLD</text>
+<line x1="1080" y1="368" x2="1096" y2="368" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="370.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN1_HOT</text>
+<line x1="1080" y1="416" x2="1096" y2="416" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="418.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN3_LEVEL</text>
+<line x1="1520" y1="320" x2="1504" y2="320" stroke="#454b50" stroke-width="1.5" />
+<text x="1430" y="322.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">TEMP_P18</text>
+<line x1="1520" y1="368" x2="1504" y2="368" stroke="#454b50" stroke-width="1.5" />
+<text x="1430" y="370.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">TEMP_P15</text>
+<line x1="1520" y1="416" x2="1504" y2="416" stroke="#454b50" stroke-width="1.5" />
+<text x="1444" y="418.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">LP_P13</text>
+<line x1="1520" y1="464" x2="1504" y2="464" stroke="#454b50" stroke-width="1.5" />
+<text x="1416" y="466.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">LP_GND_P14</text>
+<text x="1112" y="307.1" font-family="Arial, sans-serif" font-size="9.331" font-weight="700" fill="#24292d">LOGIC SIDE</text>
+<text x="1352" y="307.1" font-family="Arial, sans-serif" font-size="9.331" font-weight="700" fill="#24292d">CONTACT SIDE</text>
+<text x="1112" y="514.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">CH2: 200k cold</text>
+<text x="1312" y="514.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">CH1: 150k hot</text>
+<text x="1112" y="546.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Same 16CH board; CH3: LP full</text>
+<rect x="1096" y="688" width="408" height="368" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="1097" y="689" width="406" height="46" fill="#edf3f3"/>
+<line x1="1096" y1="736" x2="1504" y2="736" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="715" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">PC817_Module_2CH</text>
+<text x="1112" y="1042.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">flow_emulator</text>
+<line x1="1300" y1="752" x2="1300" y2="944" stroke="#a04136" stroke-width="1.5" stroke-dasharray="10 14"/>
+<line x1="1080" y1="768" x2="1096" y2="768" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="770.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN1_G1</text>
+<line x1="1080" y1="816" x2="1096" y2="816" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="818.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN2_G2</text>
+<line x1="1520" y1="768" x2="1504" y2="768" stroke="#454b50" stroke-width="1.5" />
+<text x="1430" y="770.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P26_DOS1</text>
+<line x1="1520" y1="816" x2="1504" y2="816" stroke="#454b50" stroke-width="1.5" />
+<text x="1430" y="818.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P25_GND1</text>
+<line x1="1520" y1="864" x2="1504" y2="864" stroke="#454b50" stroke-width="1.5" />
+<text x="1430" y="866.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P23_DOS2</text>
+<line x1="1520" y1="912" x2="1504" y2="912" stroke="#454b50" stroke-width="1.5" />
+<text x="1430" y="914.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P22_GND2</text>
+<text x="1112" y="750.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="700" fill="#24292d">LED INPUTS</text>
+<text x="1332" y="750.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="700" fill="#24292d">ISOLATED OUTPUTS</text>
+<text x="1112" y="955.7" font-family="Arial, sans-serif" font-size="11.997" font-weight="700" fill="#24292d">SELECTED FLOW WIRING</text>
+<text x="1112" y="986.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Verify OUT/G, jumpers and pulse acceptance.</text>
+<text x="1112" y="1018.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">CH1: P26-P25; CH2: P23-P22</text>
+<rect x="1096" y="1120" width="408" height="464" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="1097" y="1121" width="406" height="46" fill="#edf3f3"/>
+<line x1="1096" y1="1168" x2="1504" y2="1168" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="1147" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">AC_Detector_5CH</text>
+<text x="1112" y="1570.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">output_telemetry</text>
+<line x1="1300" y1="1184" x2="1300" y2="1472" stroke="#a04136" stroke-width="1.5" stroke-dasharray="10 14"/>
+<line x1="1080" y1="1200" x2="1096" y2="1200" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="1202.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">SO5_EV1</text>
+<line x1="1080" y1="1248" x2="1096" y2="1248" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="1250.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">SO4_EV2</text>
+<line x1="1080" y1="1296" x2="1096" y2="1296" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="1298.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">SO3_PM</text>
+<line x1="1080" y1="1344" x2="1096" y2="1344" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="1346.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">SO2_EVL</text>
+<line x1="1080" y1="1392" x2="1096" y2="1392" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="1394.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">SO1_EVHW</text>
+<line x1="1520" y1="1200" x2="1504" y2="1200" stroke="#454b50" stroke-width="1.5" />
+<text x="1444" y="1202.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">L5_EV1</text>
+<line x1="1520" y1="1248" x2="1504" y2="1248" stroke="#454b50" stroke-width="1.5" />
+<text x="1444" y="1250.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">L4_EV2</text>
+<line x1="1520" y1="1296" x2="1504" y2="1296" stroke="#454b50" stroke-width="1.5" />
+<text x="1452" y="1298.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">L3_PM</text>
+<line x1="1520" y1="1344" x2="1504" y2="1344" stroke="#454b50" stroke-width="1.5" />
+<text x="1444" y="1346.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">L2_EVL</text>
+<line x1="1520" y1="1392" x2="1504" y2="1392" stroke="#454b50" stroke-width="1.5" />
+<text x="1437" y="1394.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">L1_EVHW</text>
+<line x1="1520" y1="1440" x2="1504" y2="1440" stroke="#454b50" stroke-width="1.5" />
+<text x="1387" y="1442.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">N_ALL_CHANNELS</text>
+<text x="1112" y="1182.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="700" fill="#24292d">LOGIC OUTPUTS</text>
+<text x="1328" y="1182.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="700" fill="#24292d">220/230 VAC INPUTS</text>
+<text x="1112" y="1498.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">As built: L1-L5 &lt;- P7,P6,P5,P2,P1; N1-N5 -&gt; main N.</text>
+<text x="1112" y="1530.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Rated isolation required; read-only.</text>
+<rect x="1096" y="1680" width="408" height="704" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="1097" y="1681" width="406" height="46" fill="#edf3f3"/>
+<line x1="1096" y1="1728" x2="1504" y2="1728" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="1707" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Relay_16CH_CH4_to_CH14</text>
+<text x="1112" y="2370.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">button_contacts</text>
+<line x1="1300" y1="1744" x2="1300" y2="2272" stroke="#a04136" stroke-width="1.5" stroke-dasharray="10 14"/>
+<line x1="1080" y1="1760" x2="1096" y2="1760" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="1762.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN4_G1_B1</text>
+<line x1="1080" y1="1808" x2="1096" y2="1808" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="1810.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN5_G1_B2</text>
+<line x1="1080" y1="1856" x2="1096" y2="1856" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="1858.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN6_G1_B3</text>
+<line x1="1080" y1="1904" x2="1096" y2="1904" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="1906.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN7_G1_B4</text>
+<line x1="1080" y1="1952" x2="1096" y2="1952" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="1954.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN8_G1_B5</text>
+<line x1="1080" y1="2000" x2="1096" y2="2000" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="2002.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN9_G2_B1</text>
+<line x1="1080" y1="2048" x2="1096" y2="2048" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="2050.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN10_G2_B2</text>
+<line x1="1080" y1="2096" x2="1096" y2="2096" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="2098.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN11_G2_B3</text>
+<line x1="1080" y1="2144" x2="1096" y2="2144" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="2146.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN12_G2_B4</text>
+<line x1="1080" y1="2192" x2="1096" y2="2192" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="2194.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN13_G2_B5</text>
+<line x1="1080" y1="2240" x2="1096" y2="2240" stroke="#454b50" stroke-width="1.5" />
+<text x="1112" y="2242.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">IN14_HOT_WATER</text>
+<line x1="1520" y1="1760" x2="1504" y2="1760" stroke="#454b50" stroke-width="1.5" />
+<text x="1344" y="1762.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P1_STAR_COMMON</text>
+<line x1="1520" y1="1808" x2="1504" y2="1808" stroke="#454b50" stroke-width="1.5" />
+<text x="1308" y="1810.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P12_TRIANGLE_COMMON</text>
+<line x1="1520" y1="1856" x2="1504" y2="1856" stroke="#454b50" stroke-width="1.5" />
+<text x="1329" y="1858.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P3_SQUARE_COMMON</text>
+<line x1="1520" y1="1904" x2="1504" y2="1904" stroke="#454b50" stroke-width="1.5" />
+<text x="1344" y="1906.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P2_HASH_COMMON</text>
+<line x1="1520" y1="1952" x2="1504" y2="1952" stroke="#454b50" stroke-width="1.5" />
+<text x="1351" y="1954.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P13_HW_COMMON</text>
+<line x1="1520" y1="2000" x2="1504" y2="2000" stroke="#454b50" stroke-width="1.5" />
+<text x="1372" y="2002.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P5_G1_B1_4</text>
+<line x1="1520" y1="2048" x2="1504" y2="2048" stroke="#454b50" stroke-width="1.5" />
+<text x="1387" y="2050.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P7_G1_B5</text>
+<line x1="1520" y1="2096" x2="1504" y2="2096" stroke="#454b50" stroke-width="1.5" />
+<text x="1365" y="2098.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P16_G2_B1_4</text>
+<line x1="1520" y1="2144" x2="1504" y2="2144" stroke="#454b50" stroke-width="1.5" />
+<text x="1380" y="2146.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P18_G2_B5</text>
+<line x1="1520" y1="2192" x2="1504" y2="2192" stroke="#454b50" stroke-width="1.5" />
+<text x="1365" y="2194.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P17_HW_LINE</text>
+<text x="1112" y="1742.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="700" fill="#24292d">LOGIC INPUTS</text>
+<text x="1328" y="1742.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="700" fill="#24292d">20-PIN DRY CONTACTS</text>
+<text x="1112" y="2298.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">11 used button relay channels; detail: sheet 4.</text>
+<text x="1112" y="2330.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Five Group 1, five Group 2, one hot water.</text>
+<text x="1112" y="2354.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Same board as sensor CH1-CH3; CH15/16 spare.</text>
+<rect x="1816" y="224" width="408" height="2176" fill="white" stroke="#454b50" stroke-width="1.5"/>
+<rect x="1817" y="225" width="406" height="46" fill="#edf3f3"/>
+<line x1="1816" y1="272" x2="2224" y2="272" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="251" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">Aurelia_Board_04900714</text>
+<text x="1832" y="2386.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">board_under_test</text>
+<line x1="1800" y1="320" x2="1816" y2="320" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="322.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P18_TEMP_LINE</text>
+<line x1="1800" y1="368" x2="1816" y2="368" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="370.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P15_TEMP_SIGNAL</text>
+<line x1="1800" y1="416" x2="1816" y2="416" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="418.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P13_LP</text>
+<line x1="1800" y1="464" x2="1816" y2="464" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="466.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P14_LP_GND</text>
+<line x1="1800" y1="768" x2="1816" y2="768" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="770.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P26_DOS1</text>
+<line x1="1800" y1="816" x2="1816" y2="816" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="818.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P25_GND1</text>
+<line x1="1800" y1="864" x2="1816" y2="864" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="866.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P23_DOS2</text>
+<line x1="1800" y1="912" x2="1816" y2="912" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="914.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P22_GND2</text>
+<line x1="1800" y1="960" x2="1816" y2="960" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="962.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P27_FLOW_SUPPLY_UNUSED</text>
+<line x1="1800" y1="1200" x2="1816" y2="1200" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="1202.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P1_EV1</text>
+<line x1="1800" y1="1248" x2="1816" y2="1248" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="1250.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P2_EV2</text>
+<line x1="1800" y1="1296" x2="1816" y2="1296" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="1298.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P5_PM</text>
+<line x1="1800" y1="1344" x2="1816" y2="1344" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="1346.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P6_EVL</text>
+<line x1="1800" y1="1392" x2="1816" y2="1392" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="1394.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P7_EVHW</text>
+<line x1="1800" y1="1440" x2="1816" y2="1440" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="1442.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">NEUTRAL</text>
+<line x1="1800" y1="1760" x2="1816" y2="1760" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="1762.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P1_STAR_COMMON</text>
+<line x1="1800" y1="1808" x2="1816" y2="1808" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="1810.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P12_TRIANGLE_COMMON</text>
+<line x1="1800" y1="1856" x2="1816" y2="1856" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="1858.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P3_SQUARE_COMMON</text>
+<line x1="1800" y1="1904" x2="1816" y2="1904" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="1906.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P2_HASH_COMMON</text>
+<line x1="1800" y1="1952" x2="1816" y2="1952" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="1954.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P13_HW_COMMON</text>
+<line x1="1800" y1="2000" x2="1816" y2="2000" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="2002.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P5_G1_B1_4</text>
+<line x1="1800" y1="2048" x2="1816" y2="2048" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="2050.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P7_G1_B5</text>
+<line x1="1800" y1="2096" x2="1816" y2="2096" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="2098.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P16_G2_B1_4</text>
+<line x1="1800" y1="2144" x2="1816" y2="2144" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="2146.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P18_G2_B5</text>
+<line x1="1800" y1="2192" x2="1816" y2="2192" stroke="#454b50" stroke-width="1.5" />
+<text x="1832" y="2194.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20_P17_HW_LINE</text>
+<text x="1832" y="293" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">TEMPERATURE / WATER LEVEL</text>
+<text x="1832" y="538.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Pin numbers follow source blueprint.</text>
+<text x="1832" y="725" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">FLOWMETER INTERFACE</text>
+<text x="1832" y="1034.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P27 unused; isolated G -&gt; P25/P22.</text>
+<text x="1832" y="1157" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">AC OUTPUTS -&gt; HIL (READ-ONLY)</text>
+<text x="1832" y="1538.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Board power: use service diagram.</text>
+<text x="1832" y="1570.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Board GND is not Arduino GND.</text>
+<text x="1832" y="1693" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">20-PIN BUTTON CONNECTOR</text>
+<text x="1832" y="2298.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20 pins are ribbon-cable pins.</text>
+<text x="1832" y="2330.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Dry contacts only; no injected 5V.</text>
+<text x="64" y="55.400000000000006" font-family="Arial, sans-serif" font-size="23.994" font-weight="700" fill="#24292d">Aurelia 04900714 - Full HIL Connection Blueprint</text>
+<text x="64" y="90.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Sheet 1 of 4 | Canonical wiring: document 20 | One 16-channel relay board; buttons IN4-IN14 / D30-D40</text>
+<text x="64" y="121" font-family="Arial, sans-serif" font-size="13.33" font-weight="400" fill="#24292d">CONNECTION BLUEPRINT / EXTERNAL HARDWARE / NOT AN FPGA IMPLEMENTATION</text>
+<text x="80" y="175.6" font-family="Arial, sans-serif" font-size="15.995999999999999" font-weight="700" fill="#24292d">DASHBOARD</text>
+<text x="496" y="175.6" font-family="Arial, sans-serif" font-size="15.995999999999999" font-weight="700" fill="#24292d">REAL-TIME CONTROLLER</text>
+<text x="1096" y="175.6" font-family="Arial, sans-serif" font-size="15.995999999999999" font-weight="700" fill="#24292d">ISOLATED INTERFACES</text>
+<text x="1816" y="175.6" font-family="Arial, sans-serif" font-size="15.995999999999999" font-weight="700" fill="#24292d">BOARD UNDER TEST</text>
+<text x="368" y="299.7" font-family="Arial, sans-serif" font-size="11.997" font-weight="400" fill="#24292d">USB serial</text>
+<text x="64" y="2462.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="700" fill="#24292d">SIGNAL DIRECTION: Arduino -&gt; relay/PC817 -&gt; board inputs; board AC outputs -&gt; detector -&gt; Arduino.</text>
+<text x="64" y="2502.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Dashed lines represent isolation. BTN20 means the separate 20-pin button ribbon, not the AC-output connector.</text>
+<text x="64" y="2542.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Optional D27 / SO6 is unwired. One 16CH relay board: IN1-IN3 sensors, IN4-IN14 buttons, IN15-IN16 spare.</text>
+<text x="64" y="2582.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Sheet 2: sensor contacts. Sheet 3: power. Sheet 4: all 11 button COM/NO pairs. Wiring authority: document 20.</text>
+<text x="64" y="2622.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Physical button mapping follows document 15. Firmware/dashboard button commands are not implemented by this drawing.</text>
+</svg>

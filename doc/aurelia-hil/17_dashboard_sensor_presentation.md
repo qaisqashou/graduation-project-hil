@@ -1,5 +1,7 @@
 # Dashboard Sensor Presentation Plan
 
+> Current wiring authority: [20_current_wiring_map.md](20_current_wiring_map.md), adopted 2026-10-11. Its single 16-channel relay numbering, external supply and PC817 signal-to-ground wiring supersede earlier proposals. Historical machine measurements remain evidence, not emulator connection instructions.
+
 This file defines how the current HIL dashboard should present the simulated sensor inputs. It is the UI-facing companion to [`15_arduino_connection.md`](15_arduino_connection.md).
 
 The current dashboard version should focus on:
@@ -58,10 +60,10 @@ temperature = missing
 
 Use two relay channels:
 
-| Dashboard State | Relay 1: `200 kOhm` | Relay 2: `120 kOhm` or `150 kOhm` | Board Sees |
+| Dashboard State | Relay 1: `150 kOhm` | Relay 2: `200 kOhm` | Board Sees |
 |---|---:|---:|---|
-| `Cold` | ON | OFF | About `200 kOhm` between pin 18 and pin 15 |
-| `Hot` | OFF | ON | About `120-150 kOhm` between pin 18 and pin 15 |
+| `Cold` | OFF | ON | About `200 kOhm` between pin 18 and pin 15 |
+| `Hot` | ON | OFF | About `150 kOhm` between pin 18 and pin 15 |
 | `Missing` | OFF | OFF | Open circuit |
 
 Only one temperature relay may be ON at the same time.
@@ -69,11 +71,11 @@ Only one temperature relay may be ON at the same time.
 ### Wiring Summary
 
 ```text
-Relay 1 COM -> board pin 18
-Relay 1 NO  -> 200 kOhm resistor -> board pin 15
-
 Relay 2 COM -> board pin 18
-Relay 2 NO  -> 120/150 kOhm resistor -> board pin 15
+Relay 2 NO  -> 200 kOhm resistor -> board pin 15
+
+Relay 1 COM -> board pin 18
+Relay 1 NO  -> 150 kOhm resistor -> board pin 15
 ```
 
 The Arduino controls only the relay input side. Do not connect Arduino GPIO directly to board pin 18 or pin 15.
@@ -170,10 +172,10 @@ Use two PC817 optocoupler channels:
 
 ```text
 Group 1:
-PC817 channel 1 output -> board pin 27 and pin 26
+PC817 OUT1 -> board pin 26 DOS1; output G -> pin 25 GND1
 
 Group 2:
-PC817 channel 2 output -> board pin 27 and pin 23
+PC817 OUT2 -> board pin 23 DOS2; output G -> pin 22 GND2
 ```
 
 Arduino-side example:
@@ -181,7 +183,11 @@ Arduino-side example:
 ```text
 Arduino D5 -> PC817 IN1 for Group 1 pulses
 Arduino D6 -> PC817 IN2 for Group 2 pulses
+Arduino GND -> both PC817 input G terminals
+No separate PC817 VCC feed; board pin 27 unused by emulator
 ```
+
+Verify PC817 OUT/G topology, jumpers and board pulse-to-ground acceptance before powering this selected circuit.
 
 Expected board behavior:
 

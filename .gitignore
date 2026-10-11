@@ -23,6 +23,14 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# Local wiring exports and raster copies; commit editable/text diagram sources
+/Circuit_Connections.drawio
+/Circuit_Connections.drawio.pdf
+/doc/PDF/conections.pdf
+/doc/PDF/archive/
+/doc/aurelia-hil/archive/
+/doc/aurelia-hil/*_wiring.png
+
 # OS/editor files
 .DS_Store
 Thumbs.db
