@@ -307,9 +307,10 @@
 <circle cx="1544" cy="1632" r="4" fill="#24292d"/>
 <circle cx="1544" cy="1760" r="4" fill="#24292d"/>
 <circle cx="1544" cy="1968" r="4" fill="#24292d"/>
-<text x="64" y="55.400000000000006" font-family="Arial, sans-serif" font-size="23.994" font-weight="700" fill="#24292d">Aurelia HIL - Group 1, Group 2 and Hot-Water Button Contacts</text>
+<text x="64" y="55.400000000000006" font-family="Arial, sans-serif" font-size="23.994" font-weight="700" fill="#24292d">ECB-HIL-AI - Group 1, Group 2 and Hot-Water Button Contacts</text>
 <text x="64" y="90.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Sheet 4 of 4 | Canonical document 20 | Arduino D30-D40 -&gt; IN4-IN14 of the same 16-channel relay board</text>
-<text x="64" y="121" font-family="Arial, sans-serif" font-size="13.33" font-weight="400" fill="#24292d">CONNECTION BLUEPRINT / EXTERNAL HARDWARE / NOT AN FPGA IMPLEMENTATION</text>
+<text x="64" y="121" font-family="Arial, sans-serif" font-size="13.33" font-weight="400" fill="#24292d">ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards</text>
+<text x="64" y="142.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">CONNECTION BLUEPRINT / EXTERNAL HARDWARE / NOT AN FPGA IMPLEMENTATION</text>
 <text x="80" y="191.6" font-family="Arial, sans-serif" font-size="15.995999999999999" font-weight="700" fill="#24292d">ARDUINO MEGA OUTPUTS</text>
 <text x="816" y="191.6" font-family="Arial, sans-serif" font-size="15.995999999999999" font-weight="700" fill="#24292d">11 ISOLATED RELAY CHANNELS</text>
 <text x="1896" y="191.6" font-family="Arial, sans-serif" font-size="15.995999999999999" font-weight="700" fill="#24292d">20-PIN BUTTON RIBBON CONNECTOR</text>

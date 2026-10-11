@@ -1,4 +1,6 @@
-# HIL Dashboard — Nuova Simonelli Aurelia
+# ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards
+
+Dashboard for the Nuova Simonelli Aurelia control-board case study.
 
 **Hardware-in-the-Loop (HIL) test and evidence dashboard for the graduation project.**
 

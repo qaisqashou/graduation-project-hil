@@ -11,6 +11,8 @@
 | Group count for project | 2 group | User-confirmed | Current project scope |
 | Control-board code under test | `04900714` | Physically confirmed from board sticker photos | User-provided photos dated 2026-08-26, previous screenshot, and Aurelia 2008 parts book |
 | Project method | Hardware-in-the-loop testing | Confirmed project concept | Existing project document |
+
+> Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 | Physical HIL hardware | Only the `04900714` main board is real hardware; all sensors, loads, and machine behavior are simulated/emulated | User-confirmed scope | Current project decision |
 
 ## Useful 2 Group Specifications

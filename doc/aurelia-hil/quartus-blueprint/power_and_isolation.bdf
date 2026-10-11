@@ -1,4 +1,4 @@
-// Aurelia HIL documentation diagram. Edit using the Quartus schematic editor.
+// ECB-HIL-AI documentation diagram. Edit using the Quartus schematic editor.
 (header "graphic" (version "1.1"))
 (symbol (rect 64 224 384 416)
 (text "Pi_USB_C_Supply" (rect 32 14 167 31)(font "Arial" (font_size 10)(bold)))
@@ -107,9 +107,10 @@
 (junction (pt 832 704))
 (junction (pt 928 752))
 (junction (pt 928 1008))
-(text "Aurelia HIL - Power and Ground Boundaries" (rect 64 32 729 63)(font "Arial" (font_size 18)(bold)))
+(text "ECB-HIL-AI - Power and Ground Boundaries" (rect 64 32 712 63)(font "Arial" (font_size 18)(bold)))
 (text "Sheet 3 of 4 | Dedicated Pi power, USB-powered Arduino | External 5V/2A powers one 16CH relay board and detector" (rect 64 76 1173 95)(font "Arial" (font_size 11)))
-(text "CONNECTION BLUEPRINT / EXTERNAL HARDWARE / NOT AN FPGA IMPLEMENTATION" (rect 64 108 685 125)(font "Arial" (font_size 10)))
+(text "ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards" (rect 64 108 649 125)(font "Arial" (font_size 10)))
+(text "CONNECTION BLUEPRINT / EXTERNAL HARDWARE / NOT AN FPGA IMPLEMENTATION" (rect 64 132 561 146)(font "Arial" (font_size 8)))
 (text "+5V interface rail" (rect 496 672 658 689)(font "Arial" (font_size 10)))
 (text "GND_LOGIC rail" (rect 496 776 622 793)(font "Arial" (font_size 10)))
 (text "One external 5V/2A supply powers relay screw VCC and detector VCC. PC817 input pairs have no separate VCC feed." (rect 64 1632 1163 1651)(font "Arial" (font_size 11)(bold)))

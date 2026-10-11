@@ -1,5 +1,7 @@
 # Machine Operation Scenarios
 
+> Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
+
 > Current wiring authority: [20_current_wiring_map.md](20_current_wiring_map.md), adopted 2026-10-11. Its single 16-channel relay numbering, external supply and PC817 signal-to-ground wiring supersede earlier proposals. Historical machine measurements remain evidence, not emulator connection instructions.
 
 This file describes what should happen from the moment the Aurelia board starts until each main function runs. It combines measured board behavior, expected machine behavior, and HIL emulator behavior.

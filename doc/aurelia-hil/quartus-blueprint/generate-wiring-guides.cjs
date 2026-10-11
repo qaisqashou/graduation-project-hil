@@ -32,8 +32,8 @@ function guide(title, subtitle, height) {
 
 const relayRows = rows.filter((row) => /^IN\d+$/.test(row[0]));
 assert.equal(relayRows.length, 14);
-const relay = guide('16-Channel Relay Module - Current Wiring',
-  'Arduino Mega digital pins | One relay board | Source: 20_current_wiring_map.md', 1530);
+const relay = guide('ECB-HIL-AI - 16-Channel Relay Module',
+  'ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards', 1530);
 relay.text('Contact assignments: main-board sensor connector for relays 1-3; separate BTN20 ribbon for relays 4-14.', 48, 185, 21, true);
 const contactData = relayRows.map(([input, digital, label, connection]) => {
   const sensor = connection.match(/Aurelia sensor pin (\d+)(?: LP)? -> COM\d+; NO\d+ -> (.+)/);
@@ -56,8 +56,8 @@ relay.text('Resistors are in series with NO1/NO2. BTN20 pin 1 is the red-stripe 
 relay.text('Selected design; verify module ratings, contact identity and actual resistance before connecting the main board.', 48, 1474, 20);
 relay.save('relay_module_wiring');
 
-const detector = guide('220/230 VAC Detector - Current Wiring',
-  'AC input side isolated from Arduino logic | Source: 20_current_wiring_map.md', 1170);
+const detector = guide('ECB-HIL-AI - 220/230 VAC Detector',
+  'ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards', 1170);
 detector.text('Machine AC side: all N1-N5 connect to confirmed AC Neutral (N).', 48, 185, 26, true);
 const outputs = rows.filter((row) => /^Pin [76521]$/.test(row[0]) && /^L[1-5]$/.test(row[2]));
 assert.equal(outputs.length, 5);

@@ -1,5 +1,7 @@
 ﻿# Data Collection Checklists
 
+> Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
+
 Use this file during lab work. Do not rely on memory for connector names, voltage, or timing.
 
 ## Board Photo Checklist

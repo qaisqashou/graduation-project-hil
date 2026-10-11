@@ -125,7 +125,7 @@ const Simulation = () => {
       {/* Header */}
       <div>
         <div className="text-sm font-medium mb-4">
-          <span className="text-gray-500">HIL Bench / </span>
+          <span className="text-gray-500">ECB-HIL-AI / </span>
           <span className="text-white">Simulation</span>
         </div>
         <div className="flex items-center gap-4 mb-1">

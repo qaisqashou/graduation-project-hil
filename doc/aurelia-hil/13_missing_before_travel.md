@@ -1,5 +1,7 @@
 # Missing Measurements Before Travel
 
+> Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
+
 Use this checklist before leaving the machine and original sensors behind. The goal is to collect the measurements that cannot be recovered later from the loose board alone.
 
 ## Safety Rule

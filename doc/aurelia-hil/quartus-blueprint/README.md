@@ -1,4 +1,6 @@
-# Ready Quartus HIL Blueprint
+# ECB-HIL-AI Quartus HIL Blueprint
+
+> Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
 Current/original wiring authority: [20_current_wiring_map.md](../20_current_wiring_map.md), adopted 2026-10-11. These sheets follow one 16-channel relay board, the selected PC817 OUT/G pairs and the shared external 5 V / 2 A supply.
 

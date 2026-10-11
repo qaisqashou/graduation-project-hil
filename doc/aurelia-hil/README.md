@@ -1,4 +1,4 @@
-# Aurelia HIL Project Documentation
+# ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards
 
 This folder separates the project data into focused Markdown files. The original combined table remains available at [Aurelia_MCD_Project_Data_Table.md](../Aurelia_MCD_Project_Data_Table.md), but this folder is intended to be easier to review, update, and use during implementation.
 

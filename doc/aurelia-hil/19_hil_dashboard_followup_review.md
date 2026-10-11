@@ -1,5 +1,7 @@
 # HIL Dashboard Follow-Up Review
 
+> Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
+
 Last reviewed: 2026-10-03, Asia/Amman
 
 Review history: initial implementation review and documentation amendment on 2026-10-02; new-commit review on 2026-10-03. Finding IDs are retained so resolved items can be tracked.

@@ -1,10 +1,10 @@
-# AI-Assisted Hardware-in-the-Loop Testing and Troubleshooting Platform for Commercial Espresso Machine Control Boards
+# ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards
 
 ## A Case Study on the Nuova Simonelli Aurelia Plus Electronic Control Unit (04900714)
 
 ## Project Description
 
-Our graduation project aims to develop an **AI-Assisted Hardware-in-the-Loop (HIL) Testing and Troubleshooting System** for the **Nuova Simonelli Aurelia Plus commercial espresso machine control board**. The project focuses on testing and diagnosing the controller board without requiring the complete coffee machine to be connected during every test.
+Our graduation project aims to develop **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards** for the **Nuova Simonelli Aurelia Plus commercial espresso machine control board**. The project focuses on testing and diagnosing the controller board without requiring the complete coffee machine to be connected during every test.
 
 Commercial espresso machines rely on electronic control boards to manage the brewing process, boiler heating, water filling, pumps, solenoid valves, temperature regulation, and safety functions. Diagnosing faults in these boards normally requires the complete machine to be assembled and operating correctly. This process is expensive, time-consuming, and sometimes unsafe because the machine contains high-voltage electrical circuits, heating elements, pumps, and pressurized water systems.
 

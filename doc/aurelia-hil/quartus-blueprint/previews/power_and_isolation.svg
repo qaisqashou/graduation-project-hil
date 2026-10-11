@@ -91,9 +91,10 @@
 <circle cx="832" cy="704" r="4" fill="#24292d"/>
 <circle cx="928" cy="752" r="4" fill="#24292d"/>
 <circle cx="928" cy="1008" r="4" fill="#24292d"/>
-<text x="64" y="55.400000000000006" font-family="Arial, sans-serif" font-size="23.994" font-weight="700" fill="#24292d">Aurelia HIL - Power and Ground Boundaries</text>
+<text x="64" y="55.400000000000006" font-family="Arial, sans-serif" font-size="23.994" font-weight="700" fill="#24292d">ECB-HIL-AI - Power and Ground Boundaries</text>
 <text x="64" y="90.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Sheet 3 of 4 | Dedicated Pi power, USB-powered Arduino | External 5V/2A powers one 16CH relay board and detector</text>
-<text x="64" y="121" font-family="Arial, sans-serif" font-size="13.33" font-weight="400" fill="#24292d">CONNECTION BLUEPRINT / EXTERNAL HARDWARE / NOT AN FPGA IMPLEMENTATION</text>
+<text x="64" y="121" font-family="Arial, sans-serif" font-size="13.33" font-weight="400" fill="#24292d">ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards</text>
+<text x="64" y="142.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">CONNECTION BLUEPRINT / EXTERNAL HARDWARE / NOT AN FPGA IMPLEMENTATION</text>
 <text x="496" y="685" font-family="Arial, sans-serif" font-size="13.33" font-weight="400" fill="#24292d">+5V interface rail</text>
 <text x="496" y="789" font-family="Arial, sans-serif" font-size="13.33" font-weight="400" fill="#24292d">GND_LOGIC rail</text>
 <text x="64" y="1646.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="700" fill="#24292d">One external 5V/2A supply powers relay screw VCC and detector VCC. PC817 input pairs have no separate VCC feed.</text>

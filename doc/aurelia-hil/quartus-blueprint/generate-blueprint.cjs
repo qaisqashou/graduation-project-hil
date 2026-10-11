@@ -78,7 +78,8 @@ class Sheet {
     this.dots = [];
     this.label(title, 64, 32, 18, true);
     this.label(subtitle, 64, 76, 11);
-    this.label('CONNECTION BLUEPRINT / EXTERNAL HARDWARE / NOT AN FPGA IMPLEMENTATION', 64, 108, 10);
+    this.label('ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards', 64, 108, 10);
+    this.label('CONNECTION BLUEPRINT / EXTERNAL HARDWARE / NOT AN FPGA IMPLEMENTATION', 64, 132, 8);
   }
 
   add(block) {
@@ -112,7 +113,7 @@ class Sheet {
   save() {
     // The embedded symbol graphics make the BDF independent of library search paths.
     const bdf = [
-      '// Aurelia HIL documentation diagram. Edit using the Quartus schematic editor.',
+      '// ECB-HIL-AI documentation diagram. Edit using the Quartus schematic editor.',
       '(header "graphic" (version "1.1"))',
       ...this.blocks.map((b) => symbolNode(b)),
       ...this.wires.map(({ a, b }) => `(connector ${pt(a)}${pt(b)})`),
@@ -190,7 +191,7 @@ const buttonMatrixPins = [
 const buttonArduinoPort = (button) => `D${button.arduino}_${button.id}`;
 const buttonInputPort = (button) => `IN${button.channel}_${button.id}`;
 
-const overview = new Sheet('aurelia_hil_blueprint', 'Aurelia 04900714 - Full HIL Connection Blueprint',
+const overview = new Sheet('aurelia_hil_blueprint', 'ECB-HIL-AI - Aurelia 04900714 Full Connection Blueprint',
   'Sheet 1 of 4 | Canonical wiring: document 20 | One 16-channel relay board; buttons IN4-IN14 / D30-D40', 2320, 2656);
 overview.label('DASHBOARD', 80, 160, 12, true);
 overview.label('REAL-TIME CONTROLLER', 496, 160, 12, true);
@@ -315,7 +316,7 @@ overview.label('Optional D27 / SO6 is unwired. One 16CH relay board: IN1-IN3 sen
 overview.label('Sheet 2: sensor contacts. Sheet 3: power. Sheet 4: all 11 button COM/NO pairs. Wiring authority: document 20.', 64, 2568, 11);
 overview.label('Physical button mapping follows document 15. Firmware/dashboard button commands are not implemented by this drawing.', 64, 2608, 11);
 
-const contacts = new Sheet('relay_sensor_detail', 'Aurelia HIL - Temperature and Water-Level Contacts',
+const contacts = new Sheet('relay_sensor_detail', 'ECB-HIL-AI - Temperature and Water-Level Contacts',
   'Sheet 2 of 4 | Two temperature resistor branches and one LP contact | Contacts shown as isolated module terminals', 2192, 1264);
 contacts.label('ARDUINO LOGIC SIDE', 80, 176, 12, true);
 contacts.label('RELAY CHANNELS', 696, 176, 12, true);
@@ -365,7 +366,7 @@ contacts.label('Switch cold/hot with break-before-make. Confirm active-low/high 
 contacts.label('Separate relay VCC/GND screw power is shown on sheet 3. Header 5V is unused; board sensor ground stays isolated.', 64, 1152, 11);
 contacts.label('These are external relay/resistor symbols for documentation; no HDL relay model is supplied.', 64, 1192, 11);
 
-const power = new Sheet('power_and_isolation', 'Aurelia HIL - Power and Ground Boundaries',
+const power = new Sheet('power_and_isolation', 'ECB-HIL-AI - Power and Ground Boundaries',
   'Sheet 3 of 4 | Dedicated Pi power, USB-powered Arduino | External 5V/2A powers one 16CH relay board and detector', 1776, 1872);
 const piPsu = power.add(box('Pi_USB_C_Supply', 'pi_dedicated_supply', 64, 224, 320, 192,
   [port('USB_C_POWER', 'right', 80)], [note('Dedicated Raspberry Pi 5 supply', 32, 128)]));
@@ -414,7 +415,7 @@ power.label('No shared logic GND with relay contacts, PC817 output terminals, AC
 power.label('Board mains supply, fuse, protective earth and emergency disconnect must follow the machine service diagram.', 64, 1752, 11);
 power.label('Do not power relay coils from Raspberry Pi USB. Only crossings with junction dots represent electrical joins.', 64, 1792, 11);
 
-const buttons = new Sheet('button_panel_detail', 'Aurelia HIL - Group 1, Group 2 and Hot-Water Button Contacts',
+const buttons = new Sheet('button_panel_detail', 'ECB-HIL-AI - Group 1, Group 2 and Hot-Water Button Contacts',
   'Sheet 4 of 4 | Canonical document 20 | Arduino D30-D40 -> IN4-IN14 of the same 16-channel relay board', 2528, 2944);
 buttons.label('ARDUINO MEGA OUTPUTS', 80, 176, 12, true);
 buttons.label('11 ISOLATED RELAY CHANNELS', 816, 176, 12, true);

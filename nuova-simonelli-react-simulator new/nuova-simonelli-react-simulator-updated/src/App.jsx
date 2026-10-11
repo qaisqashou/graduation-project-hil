@@ -186,10 +186,11 @@ function App() {
     <main className="app-shell">
       <section className="hero">
         <div>
-          <p className="eyebrow">Interactive React prototype</p>
-          <h1>Nuova Simonelli Machine Simulator</h1>
+          <p className="eyebrow">Nuova Simonelli Aurelia simulator prototype</p>
+          <h1>ECB-HIL-AI</h1>
           <p className="subtitle">
-            A fully drawn espresso machine model with clickable controls, simulated brew timing,
+            AI-Assisted HIL Testing for Electronic Control Boards.
+            An espresso machine model with clickable controls, simulated brew timing,
             water flow, pump state, group solenoids, boiler temperature and water level.
           </p>
         </div>

@@ -54,3 +54,5 @@ Use a simple source note for every table row that affects hardware or troublesho
 
 Do not mark a hardware fact as confirmed until it has either a clear PDF source that exactly matches the target machine or a physical measurement/photo.
 
+
+> Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**

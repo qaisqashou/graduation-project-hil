@@ -1,5 +1,7 @@
 # Signal Mapping And Measurement
 
+> Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
+
 This file bridges the PDF facts and the real HIL wiring. The only real espresso-machine hardware in the test rig is the `04900714` main board. Every surrounding sensor, switch, load, and machine behavior is simulated or emulated through protected interface circuits.
 
 Nothing in this file should be marked confirmed until the board connector and electrical behavior have been inspected or measured.

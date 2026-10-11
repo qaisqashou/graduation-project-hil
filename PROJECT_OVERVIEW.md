@@ -1,10 +1,10 @@
-# Project Overview And Scope
+# ECB-HIL-AI Project Overview and Scope
 
 > Wiring authority: [Canonical HIL wiring map](doc/aurelia-hil/20_current_wiring_map.md). Use this map for current relay channel numbering, PC817 signal-to-ground connections and external 5 V power; earlier architecture descriptions are background.
 
 ## Project Title
 
-**AI-Assisted Hardware-in-the-Loop Testing and Troubleshooting System for Electronic Control Boards**
+**ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
 Case study: **Nuova Simonelli Aurelia commercial espresso machine control board**
 

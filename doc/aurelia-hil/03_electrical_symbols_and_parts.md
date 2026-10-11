@@ -1,5 +1,7 @@
 ﻿# Electrical Symbols And Important Parts
 
+> Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
+
 ## Electrical Diagram Codes
 
 The Aurelia electrical diagrams define these codes for the machine family. Use them as shared names in the simulation, wiring tables, AI rules, and test logs.

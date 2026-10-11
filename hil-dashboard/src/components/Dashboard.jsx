@@ -105,7 +105,7 @@ const Dashboard = () => {
       {/* ── 1. TOP NAV BAR ─────────────────────────────────────────────────── */}
       <div className="flex justify-between items-center w-full">
         <div className="text-sm font-medium">
-          <span className="text-gray-500">HIL Bench / </span>
+          <span className="text-gray-500">ECB-HIL-AI / </span>
           <span className="text-white">Overview</span>
         </div>
         <div className="flex items-center gap-5">

@@ -1,4 +1,4 @@
-// Aurelia HIL documentation diagram. Edit using the Quartus schematic editor.
+// ECB-HIL-AI documentation diagram. Edit using the Quartus schematic editor.
 (header "graphic" (version "1.1"))
 (symbol (rect 64 224 352 560)
 (text "Raspberry_Pi_5" (rect 32 14 158 31)(font "Arial" (font_size 10)(bold)))
@@ -300,9 +300,10 @@
 (connector (pt 1520 2096)(pt 1800 2096))
 (connector (pt 1520 2144)(pt 1800 2144))
 (connector (pt 1520 2192)(pt 1800 2192))
-(text "Aurelia 04900714 - Full HIL Connection Blueprint" (rect 64 32 842 63)(font "Arial" (font_size 18)(bold)))
+(text "ECB-HIL-AI - Aurelia 04900714 Full Connection Blueprint" (rect 64 32 955 63)(font "Arial" (font_size 18)(bold)))
 (text "Sheet 1 of 4 | Canonical wiring: document 20 | One 16-channel relay board; buttons IN4-IN14 / D30-D40" (rect 64 76 1064 95)(font "Arial" (font_size 11)))
-(text "CONNECTION BLUEPRINT / EXTERNAL HARDWARE / NOT AN FPGA IMPLEMENTATION" (rect 64 108 685 125)(font "Arial" (font_size 10)))
+(text "ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards" (rect 64 108 649 125)(font "Arial" (font_size 10)))
+(text "CONNECTION BLUEPRINT / EXTERNAL HARDWARE / NOT AN FPGA IMPLEMENTATION" (rect 64 132 561 146)(font "Arial" (font_size 8)))
 (text "DASHBOARD" (rect 80 160 178 181)(font "Arial" (font_size 12)(bold)))
 (text "REAL-TIME CONTROLLER" (rect 496 160 712 181)(font "Arial" (font_size 12)(bold)))
 (text "ISOLATED INTERFACES" (rect 1096 160 1302 181)(font "Arial" (font_size 12)(bold)))

@@ -1,5 +1,7 @@
 # HIL Interface And Safety
 
+> Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
+
 ## Architecture
 
 The HIL rig uses the `04900714` main control board as the only real espresso-machine hardware. Everything normally connected around the board is simulated or electrically emulated.

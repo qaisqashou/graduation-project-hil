@@ -98,4 +98,6 @@ The simulation is good enough for the first demo when it can:
 6. Produce at least three clear fault reports: no flow, level not restored, and heater/pressure not rising.
 7. Export logs that the AI assistant can read.
 
+> Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
+
 

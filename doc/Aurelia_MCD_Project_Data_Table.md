@@ -1,5 +1,7 @@
 # Nuova Simonelli Aurelia MCD 2 Group - Organized Project Data
 
+> Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
+
 ## Update Note
 
 This version was updated after checking the converted PDFs in `doc/PDF/MD` and extracted text in `tmp/pdfs`. The PDF check confirms several machine specifications, MCD part codes, wiring-harness part codes, component names, and manual alarm messages that were previously only general or unclear.

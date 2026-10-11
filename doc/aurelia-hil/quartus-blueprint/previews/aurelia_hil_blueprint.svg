@@ -320,9 +320,10 @@
 <text x="1832" y="1693" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">20-PIN BUTTON CONNECTOR</text>
 <text x="1832" y="2298.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">BTN20 pins are ribbon-cable pins.</text>
 <text x="1832" y="2330.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Dry contacts only; no injected 5V.</text>
-<text x="64" y="55.400000000000006" font-family="Arial, sans-serif" font-size="23.994" font-weight="700" fill="#24292d">Aurelia 04900714 - Full HIL Connection Blueprint</text>
+<text x="64" y="55.400000000000006" font-family="Arial, sans-serif" font-size="23.994" font-weight="700" fill="#24292d">ECB-HIL-AI - Aurelia 04900714 Full Connection Blueprint</text>
 <text x="64" y="90.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Sheet 1 of 4 | Canonical wiring: document 20 | One 16-channel relay board; buttons IN4-IN14 / D30-D40</text>
-<text x="64" y="121" font-family="Arial, sans-serif" font-size="13.33" font-weight="400" fill="#24292d">CONNECTION BLUEPRINT / EXTERNAL HARDWARE / NOT AN FPGA IMPLEMENTATION</text>
+<text x="64" y="121" font-family="Arial, sans-serif" font-size="13.33" font-weight="400" fill="#24292d">ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards</text>
+<text x="64" y="142.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">CONNECTION BLUEPRINT / EXTERNAL HARDWARE / NOT AN FPGA IMPLEMENTATION</text>
 <text x="80" y="175.6" font-family="Arial, sans-serif" font-size="15.995999999999999" font-weight="700" fill="#24292d">DASHBOARD</text>
 <text x="496" y="175.6" font-family="Arial, sans-serif" font-size="15.995999999999999" font-weight="700" fill="#24292d">REAL-TIME CONTROLLER</text>
 <text x="1096" y="175.6" font-family="Arial, sans-serif" font-size="15.995999999999999" font-weight="700" fill="#24292d">ISOLATED INTERFACES</text>

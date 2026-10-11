@@ -48,3 +48,5 @@ When multiple faults are possible, the AI should order checks like this:
 | Replace the control board before checking wiring and signals. | Compare expected and actual signals first. |
 | Assume `04900714` pinout from another board photo or related variant. | Verify actual connector labels and measurements on the selected physical board. |
 
+
+> Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**

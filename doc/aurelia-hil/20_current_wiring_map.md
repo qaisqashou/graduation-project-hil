@@ -1,5 +1,7 @@
 # Canonical HIL Wiring Map
 
+> Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
+
 Adopted on 2026-10-11 from the user's final terminal-by-terminal list. This is the original/current connection map for the project and takes precedence over earlier wiring proposals. Documents 15 and 18, the Quartus diagrams, dashboard resistor references and current SVG guides follow this map. Arduino numbers below are **digital pins**, not analog pins.
 
 This records the selected design; it does not claim completed electrical bench verification. PC817 output topology, jumper settings and accepted pulse behavior still need confirmation. The external supply is the user's **5 V, 2 A** supply; its capacity must be checked against the maximum simultaneous relay and detector current.

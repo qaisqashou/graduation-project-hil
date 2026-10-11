@@ -1,4 +1,4 @@
-// Aurelia HIL documentation diagram. Edit using the Quartus schematic editor.
+// ECB-HIL-AI documentation diagram. Edit using the Quartus schematic editor.
 (header "graphic" (version "1.1"))
 (symbol (rect 64 224 464 2640)
 (text "Arduino_Button_Control" (rect 32 14 230 31)(font "Arial" (font_size 10)(bold)))
@@ -327,9 +327,10 @@
 (junction (pt 1544 1632))
 (junction (pt 1544 1760))
 (junction (pt 1544 1968))
-(text "Aurelia HIL - Group 1, Group 2 and Hot-Water Button Contacts" (rect 64 32 1036 63)(font "Arial" (font_size 18)(bold)))
+(text "ECB-HIL-AI - Group 1, Group 2 and Hot-Water Button Contacts" (rect 64 32 1020 63)(font "Arial" (font_size 18)(bold)))
 (text "Sheet 4 of 4 | Canonical document 20 | Arduino D30-D40 -> IN4-IN14 of the same 16-channel relay board" (rect 64 76 1064 95)(font "Arial" (font_size 11)))
-(text "CONNECTION BLUEPRINT / EXTERNAL HARDWARE / NOT AN FPGA IMPLEMENTATION" (rect 64 108 685 125)(font "Arial" (font_size 10)))
+(text "ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards" (rect 64 108 649 125)(font "Arial" (font_size 10)))
+(text "CONNECTION BLUEPRINT / EXTERNAL HARDWARE / NOT AN FPGA IMPLEMENTATION" (rect 64 132 561 146)(font "Arial" (font_size 8)))
 (text "ARDUINO MEGA OUTPUTS" (rect 80 176 296 197)(font "Arial" (font_size 12)(bold)))
 (text "11 ISOLATED RELAY CHANNELS" (rect 816 176 1097 197)(font "Arial" (font_size 12)(bold)))
 (text "20-PIN BUTTON RIBBON CONNECTOR" (rect 1896 176 2220 197)(font "Arial" (font_size 12)(bold)))

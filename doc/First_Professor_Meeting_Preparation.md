@@ -2,7 +2,7 @@
 
 ## Project
 
-**AI-Assisted Hardware-in-the-Loop Testing and Troubleshooting System for Electronic Control Boards**
+**ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
 **Case study:** Nuova Simonelli Aurelia commercial espresso machine control board  
 **Target board:** `04900714 / 8NS00714`  
@@ -58,8 +58,7 @@ The cover page should look clean and simple.
 Suggested content:
 
 ```text
-AI-Assisted Hardware-in-the-Loop Testing and Troubleshooting System
-for Commercial Espresso Machine Control Boards
+ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards
 
 Case Study:
 Nuova Simonelli Aurelia Plus Control Board 04900714

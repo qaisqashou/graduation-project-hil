@@ -1,6 +1,7 @@
 #include <ArduinoJson.h> 
 
 // ==============================================================================
+// ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards
 // Arduino Mega HIL Firmware (Ready for Real Board G1_BREW_001 Test)
 // Canonical connections: doc/aurelia-hil/20_current_wiring_map.md
 // PC817 CH1 OUT/G -> board P26/P25; CH2 OUT/G -> P23/P22.

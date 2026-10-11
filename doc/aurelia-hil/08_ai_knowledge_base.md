@@ -1,5 +1,7 @@
 # AI Knowledge Base
 
+> Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
+
 The AI assistant should not answer from vague memory. It should answer from structured project data, measured signals, source PDFs, and test logs.
 
 ## Knowledge Sources

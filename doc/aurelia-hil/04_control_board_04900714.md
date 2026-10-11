@@ -1,5 +1,7 @@
 # Control Board 04900714
 
+> Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
+
 ## Known Information
 
 | Item | Current Value | Status | Source |

@@ -1,4 +1,4 @@
-# AI-Assisted HIL Testing and Troubleshooting System
+# ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards
 
 Graduation project for a safe Hardware-in-the-Loop testing and troubleshooting platform for the Nuova Simonelli Aurelia espresso machine control board.
 

@@ -114,9 +114,10 @@
 <text x="1768" y="746.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">CH3 OFF: LP low/open.</text>
 <circle cx="1520" cy="304" r="4" fill="#24292d"/>
 <circle cx="1568" cy="384" r="4" fill="#24292d"/>
-<text x="64" y="55.400000000000006" font-family="Arial, sans-serif" font-size="23.994" font-weight="700" fill="#24292d">Aurelia HIL - Temperature and Water-Level Contacts</text>
+<text x="64" y="55.400000000000006" font-family="Arial, sans-serif" font-size="23.994" font-weight="700" fill="#24292d">ECB-HIL-AI - Temperature and Water-Level Contacts</text>
 <text x="64" y="90.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Sheet 2 of 4 | Two temperature resistor branches and one LP contact | Contacts shown as isolated module terminals</text>
-<text x="64" y="121" font-family="Arial, sans-serif" font-size="13.33" font-weight="400" fill="#24292d">CONNECTION BLUEPRINT / EXTERNAL HARDWARE / NOT AN FPGA IMPLEMENTATION</text>
+<text x="64" y="121" font-family="Arial, sans-serif" font-size="13.33" font-weight="400" fill="#24292d">ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards</text>
+<text x="64" y="142.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">CONNECTION BLUEPRINT / EXTERNAL HARDWARE / NOT AN FPGA IMPLEMENTATION</text>
 <text x="80" y="191.6" font-family="Arial, sans-serif" font-size="15.995999999999999" font-weight="700" fill="#24292d">ARDUINO LOGIC SIDE</text>
 <text x="696" y="191.6" font-family="Arial, sans-serif" font-size="15.995999999999999" font-weight="700" fill="#24292d">RELAY CHANNELS</text>
 <text x="1176" y="191.6" font-family="Arial, sans-serif" font-size="15.995999999999999" font-weight="700" fill="#24292d">RESISTORS</text>

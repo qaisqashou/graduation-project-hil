@@ -1,5 +1,7 @@
 # Test Scenarios And Fault Injection
 
+> Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
+
 ## Normal Behavior Tests
 
 | Test ID | Scenario | Setup | Expected Board Outputs | Simulated Feedback | Pass Criteria |

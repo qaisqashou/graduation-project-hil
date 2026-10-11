@@ -1,4 +1,6 @@
-# Nuova Simonelli React Simulator
+# ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards
+
+Nuova Simonelli Aurelia simulator prototype.
 
 Interactive React/Vite prototype with a CSS-built espresso machine model.
 
