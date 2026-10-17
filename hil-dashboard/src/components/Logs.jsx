@@ -50,7 +50,7 @@ const Logs = () => {
 
   // ── Export CSV ────────────────────────────────────────────────────────────
   const exportCSV = () => {
-    const headers = ['test_id', 'timestamp', 'machine_state', 'expected_outputs', 'actual_outputs', 'simulated_inputs', 'fault_injected', 'result', 'ai_diagnosis'];
+    const headers = ['test_id', 'timestamp', 'machine_state', 'expected_outputs', 'actual_outputs', 'simulated_inputs', 'fault_injected', 'result', 'note', 'ai_diagnosis'];
     const rows = log.map((row) => [
       row.test_id ?? '',
       row.timestamp ?? '',
@@ -60,6 +60,7 @@ const Logs = () => {
       formatOutputs(row.simulated_inputs),
       row.fault_injected ?? 'none',
       row.result ?? '',
+      row.note ?? '',
       row.ai_diagnosis ?? '',
     ]);
     const csv = [headers.join(','), ...rows.map((r) => r.map((c) => `"${c}"`).join(','))].join('\n');
@@ -164,6 +165,9 @@ const Logs = () => {
               <span className={`text-[10px] font-bold ${row.fault_injected && row.fault_injected !== 'none' ? 'text-orange-400' : 'text-gray-500'}`}>
                 {row.fault_injected ?? 'none'}
               </span>
+              {row.note && (
+                <span className="col-span-7 col-start-2 text-[11px] text-gray-300">{row.note}</span>
+              )}
             </div>
           ))}
         </div>

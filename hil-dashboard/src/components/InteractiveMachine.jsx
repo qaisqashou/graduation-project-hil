@@ -1,6 +1,65 @@
 import React from 'react';
 import { useHil } from '../context/HilContext';
+import { GROUPS, getBrewChecks } from '../domain/brewControl';
 import machineImage from '../assets/espresso-machine.png';
+
+const PHASE_LABELS = {
+  waiting_valve: 'Waiting for valve + pump',
+  flowing: 'Flowmeter pulsing',
+  stopping: 'Waiting for valve to close',
+};
+
+// Re-render periodically so telemetry freshness and dose timers stay current.
+function useNow(intervalMs) {
+  const [now, setNow] = React.useState(() => Date.now());
+  React.useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), intervalMs);
+    return () => clearInterval(id);
+  }, [intervalMs]);
+  return now;
+}
+
+function GroupStatus({ group, hilState, now }) {
+  const checks = getBrewChecks(hilState, group, now);
+  const session = hilState.dose[group];
+  const ready = checks.every((c) => c.ok);
+  let elapsed = null;
+  if (session?.phase === 'flowing') {
+    elapsed = ((now - session.flowStartedAt) / 1000).toFixed(1);
+  }
+
+  return (
+    <div className="bg-[#131316] border border-gray-800/80 rounded-2xl p-4 flex-1 min-w-[260px]">
+      <div className="flex items-center justify-between mb-3">
+        <h3 className="text-sm font-bold text-white">{GROUPS[group].label}</h3>
+        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+          session ? 'bg-blue-400/10 text-blue-400'
+            : ready ? 'bg-hilGreen/10 text-hilGreen' : 'bg-red-400/10 text-red-400'
+        }`}>
+          {session ? 'DELIVERING' : ready ? 'READY' : 'NOT READY'}
+        </span>
+      </div>
+
+      {session ? (
+        <div className="text-xs text-gray-300 flex flex-col gap-1">
+          <span><span className="text-gray-500">Button:</span> {session.label}{session.flowMs ? ` (${session.flowMs / 1000} s)` : ' (press again to stop)'}</span>
+          <span><span className="text-gray-500">Phase:</span> {PHASE_LABELS[session.phase]}</span>
+          {elapsed && <span><span className="text-gray-500">Flow time:</span> {elapsed} s</span>}
+          {session.pulsesSuppressed && <span className="text-orange-400">Pulses suppressed by fault injection</span>}
+        </div>
+      ) : (
+        <ul className="flex flex-col gap-1">
+          {checks.map((c) => (
+            <li key={c.id} className={`text-xs flex items-center gap-2 ${c.ok ? 'text-gray-400' : 'text-red-400'}`}>
+              <span className={`w-1.5 h-1.5 rounded-full ${c.ok ? 'bg-hilGreen' : 'bg-red-400'}`} />
+              {c.label}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 const MACHINE_HOTSPOTS = {
   // Estimated coordinates for the real photo of Aurelia II
@@ -20,10 +79,10 @@ const MACHINE_HOTSPOTS = {
   ]
 };
 
-function MachineHotspot({ spot, onClick }) {
+function MachineHotspot({ spot, onClick, active }) {
   return (
     <button
-      className="machine-hotspot"
+      className={`machine-hotspot${active ? ' active' : ''}`}
       style={{
         left: `${spot.x}%`,
         top: `${spot.y}%`,
@@ -57,40 +116,37 @@ function SteamCloud({ left, top }) {
 }
 
 const InteractiveMachine = () => {
-  const { hilState, sendCommand } = useHil();
-  const { boardOutputs, simulation, simulatedInputs } = hilState;
-  
+  const { hilState, pressGroupButton } = useHil();
+  const { boardOutputs, simulation, dose } = hilState;
+  const now = useNow(250);
+
   // Local state for mechanical steam valves (these don't go to the board)
   const [steamingLeft, setSteamingLeft] = React.useState(false);
   const [steamingRight, setSteamingRight] = React.useState(false);
 
-  // Local state to show the last sent command on screen
-  const [lastCommand, setLastCommand] = React.useState("");
+  // Last button result shown in the terminal: { text, blocked }
+  const [lastCommand, setLastCommand] = React.useState(null);
 
   // The water flows when the pump (PM) and the respective brew valve (EV1/EV2) are both ON.
   const isG1Brewing = boardOutputs.pm === 1 && boardOutputs.ev1 === 1;
   const isG2Brewing = boardOutputs.pm === 1 && boardOutputs.ev2 === 1;
+  const isFilling = boardOutputs.pm === 1 && boardOutputs.evl === 1;
 
-  // Read the water level from the simulated inputs (lp = Level Probe)
-  const waterLevel = simulatedInputs.lp === 'low' ? 10 : 86; // 86% is 'normal' full
+  // Virtual boiler level (rises while the board refills with EVL + PM)
+  const waterLevel = simulation.boilerLevelPct;
 
   const handleButtonPress = (group, index) => {
-    // We send a JSON command to the Mega
-    const commandObj = {
-      cmd: 'btn_press',
-      group: group,
-      btn_index: index
-    };
-    const cmdString = JSON.stringify(commandObj);
-    sendCommand(cmdString + '\n');
-    
-    // Show it on the UI terminal
-    setLastCommand(cmdString);
-    
-    // Clear it after 3 seconds
+    const label = MACHINE_HOTSPOTS[group][index].label;
+    const result = pressGroupButton(group, index);
+    const entry = result.accepted
+      ? { text: `> ${result.command}`, blocked: false }
+      : { text: `${label} refused - ${result.reasons.join('; ')}`, blocked: true };
+    setLastCommand(entry);
+
+    // Clear it after 5 seconds
     setTimeout(() => {
-      setLastCommand(prev => prev === cmdString ? "" : prev);
-    }, 3000);
+      setLastCommand(prev => prev === entry ? null : prev);
+    }, 5000);
   };
 
   // Helper to click anywhere on the image and log the X/Y percentages for easy calibration
@@ -110,9 +166,26 @@ const InteractiveMachine = () => {
         </div>
         <h1 className="text-3xl font-bold text-white mb-1">Interactive Machine</h1>
         <p className="text-gray-400 text-sm">
-          A physical representation of the Nuova Simonelli. Click the group buttons to send hardware commands. 
+          A physical representation of the Nuova Simonelli. Click the group buttons to send hardware commands.
           The water flow and digital display are driven directly by the Arduino's returned telemetry (EV1, EV2, PM).
+          A group only starts when the machine is ready; the flowmeter pulses while the valve and pump are on
+          (Single 4 s, Double 8 s, Long 12 s, Manual until pressed again, Stop ends delivery).
         </p>
+      </div>
+
+      <div className="flex flex-wrap gap-4">
+        <GroupStatus group="g1" hilState={hilState} now={now} />
+        <GroupStatus group="g2" hilState={hilState} now={now} />
+        <div className="bg-[#131316] border border-gray-800/80 rounded-2xl p-4 min-w-[220px]">
+          <h3 className="text-sm font-bold text-white mb-3">Pump &amp; Boiler</h3>
+          <div className="text-xs text-gray-300 flex flex-col gap-1">
+            <span><span className="text-gray-500">Pump (PM):</span> <span className={boardOutputs.pm === 1 ? 'text-hilGreen font-bold' : ''}>{boardOutputs.pm === 1 ? 'ON' : 'OFF'}</span></span>
+            <span><span className="text-gray-500">Fill valve (EVL):</span> {boardOutputs.evl === 1 ? 'OPEN' : 'CLOSED'}</span>
+            <span><span className="text-gray-500">Boiler level:</span> {waterLevel}% (LP {hilState.simulatedInputs.lp.toUpperCase()})</span>
+            {isFilling && <span className="text-blue-400">Refilling boiler</span>}
+            {boardOutputs.evl === 1 && boardOutputs.pm !== 1 && <span className="text-orange-400">EVL open but pump OFF - no refill</span>}
+          </div>
+        </div>
       </div>
 
       <div className="flex-1 flex items-center justify-center bg-hilCard/40 border border-gray-800/60 rounded-2xl p-6 relative">
@@ -165,6 +238,7 @@ const InteractiveMachine = () => {
             <MachineHotspot
               key={`g1-${index}`}
               spot={spot}
+              active={dose.g1?.button === index}
               onClick={() => handleButtonPress('g1', index)}
             />
           ))}
@@ -174,6 +248,7 @@ const InteractiveMachine = () => {
             <MachineHotspot
               key={`g2-${index}`}
               spot={spot}
+              active={dose.g2?.button === index}
               onClick={() => handleButtonPress('g2', index)}
             />
           ))}
@@ -185,8 +260,8 @@ const InteractiveMachine = () => {
             <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
             <span className="text-[10px] font-bold text-gray-400 tracking-widest">SERIAL TX MONITOR</span>
           </div>
-          <div className="font-mono text-xs text-green-400 min-h-[16px] break-all">
-            {lastCommand ? `> ${lastCommand}` : <span className="text-gray-600">Waiting for button press...</span>}
+          <div className={`font-mono text-xs min-h-[16px] break-words ${lastCommand?.blocked ? 'text-red-400' : 'text-green-400'}`}>
+            {lastCommand ? lastCommand.text : <span className="text-gray-600">Waiting for button press...</span>}
           </div>
         </div>
 

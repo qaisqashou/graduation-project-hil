@@ -71,10 +71,25 @@ bool flow1State = false;
 bool flow2State = false;
 const unsigned long FLOW_TOGGLE_MS = 27; // 18.5 Hz = 54ms total period -> toggle every 27ms
 
-// --- Button Press Timer (Non-blocking) ---
-int activeBtnPin = -1;
-unsigned long btnPressStarted = 0;
+// --- Button Press Timers (Non-blocking, one per relay) ---
+// Each relay is timed on its own so presses on different buttons can overlap
+// (e.g. an automatic G1 Stop while a G2 button is being pressed).
+const int BTN_PINS[] = {
+  PIN_BTN_G1_1, PIN_BTN_G1_2, PIN_BTN_G1_3, PIN_BTN_G1_4, PIN_BTN_G1_5,
+  PIN_BTN_G2_1, PIN_BTN_G2_2, PIN_BTN_G2_3, PIN_BTN_G2_4, PIN_BTN_G2_5,
+  PIN_BTN_HW
+};
+const int BTN_COUNT = sizeof(BTN_PINS) / sizeof(BTN_PINS[0]);
+bool btnPressed[BTN_COUNT] = {false};
+unsigned long btnPressStarted[BTN_COUNT] = {0};
 const unsigned long BUTTON_PRESS_MS = 250;
+
+int buttonSlot(int pin) {
+  for (int i = 0; i < BTN_COUNT; i++) {
+    if (BTN_PINS[i] == pin) return i;
+  }
+  return -1;
+}
 
 // Collect complete JSON lines without blocking button release or flow pulses.
 char commandBuffer[512];
@@ -132,10 +147,9 @@ void setup() {
   digitalWrite(PIN_OPTO_FLOW_G2, OPTO_OFF);
 
   // Initialize Button Relays
-  const int btnPins[] = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40};
-  for (int i = 0; i < 11; i++) {
-    digitalWrite(btnPins[i], RELAY_OFF);
-    pinMode(btnPins[i], OUTPUT);
+  for (int i = 0; i < BTN_COUNT; i++) {
+    digitalWrite(BTN_PINS[i], RELAY_OFF);
+    pinMode(BTN_PINS[i], OUTPUT);
   }
 
   // 2. Initialize Board Output Sensors (Inputs)
@@ -223,11 +237,13 @@ void loop() {
           targetPin = -1;
         }
 
-        // Ignore additional presses until the current 250ms press finishes.
-        if (targetPin != -1 && activeBtnPin == -1) {
+        // A repeat of the same button during its 250ms press is ignored;
+        // other buttons are pressed independently.
+        int slot = buttonSlot(targetPin);
+        if (slot != -1 && !btnPressed[slot]) {
           digitalWrite(targetPin, RELAY_ON);
-          activeBtnPin = targetPin;
-          btnPressStarted = millis();
+          btnPressed[slot] = true;
+          btnPressStarted[slot] = millis();
         }
       }
     }
@@ -237,9 +253,11 @@ void loop() {
   // 1b. Auto-Release Buttons
   // =========================================================
   currentMillis = millis();
-  if (activeBtnPin != -1 && currentMillis - btnPressStarted >= BUTTON_PRESS_MS) {
-    digitalWrite(activeBtnPin, RELAY_OFF);
-    activeBtnPin = -1;
+  for (int i = 0; i < BTN_COUNT; i++) {
+    if (btnPressed[i] && currentMillis - btnPressStarted[i] >= BUTTON_PRESS_MS) {
+      digitalWrite(BTN_PINS[i], RELAY_OFF);
+      btnPressed[i] = false;
+    }
   }
 
   // =========================================================

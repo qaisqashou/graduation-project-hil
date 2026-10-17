@@ -1,5 +1,15 @@
-import { createContext, useContext, useReducer, useEffect, useCallback } from 'react';
+import { createContext, useContext, useReducer, useEffect, useCallback, useRef } from 'react';
 import { useSerial } from '../hooks/useSerial';
+import { CMD, buildSensorCommand, FLOW_GOOD_HZ, FLOW_NONE_HZ } from '../domain/serialProtocol';
+import {
+  GROUP_BUTTONS, GROUPS, STOP_BUTTON_INDEX,
+  VALVE_OPEN_TIMEOUT_MS, VALVE_CLOSE_TIMEOUT_MS, failedBrewChecks,
+} from '../domain/brewControl';
+
+// Virtual boiler level (%). LP switches to FULL at LEVEL_FULL_PCT and back to LOW at LEVEL_LOW_PCT.
+const LEVEL_FULL_PCT = 86;
+const LEVEL_LOW_PCT = 20;
+const DOSE_TICK_MS = 100;
 
 // ─── Initial State ────────────────────────────────────────────────────────────
 
@@ -8,6 +18,7 @@ const initialState = {
     serial: 'disconnected',  // 'disconnected'|'connecting'|'connected'|'error'
     board: 'unknown',        // 'unknown'|'connected'|'offline'
     firmwareVersion: null,
+    lastTelemetryAt: null,   // Date.now() of the last telemetry line
   },
   boardOutputs: {
     pm: 0,                                 // 1=on, 0=off  (pump)
@@ -26,14 +37,17 @@ const initialState = {
   },
   simulation: {
     machineState: 'standby', // 'standby'|'filling'|'heating'|'g1_brewing'|'g2_brewing'|'fault'
-    boilerLevel: 'normal',
+    boilerLevelPct: LEVEL_LOW_PCT, // rises while the board fills (EVL + PM), drives LP automatically
     boilerTempC: 20.0,
     boilerPressureBar: 0.0,
     pressureSwitchState: 'unknown', // computed: 'ok'|'heating_demand'|'heater_no_rise'|'unknown'
     faultMode: 'none',   // 'none'|'no_flow_g1'|'no_flow_g2'|'level_low'|'level_stuck'|'heater_no_rise'
     heatingSpeedCPerSec: 1.5,
-    fillRateMlPerSec: 20,
+    fillRatePctPerSec: 6.6,   // ~10 s from LOW to FULL
+    drainRatePctPerSec: 3,    // hot-water draw (EVHW + PM)
   },
+  // Active group delivery started from the Interactive Machine (null = idle)
+  dose: { g1: null, g2: null },
   activeTest: {
     id: null,
     name: null,
@@ -60,8 +74,19 @@ function hilReducer(state, action) {
     case 'SET_BOARD_OUTPUTS':
       return { ...state, boardOutputs: { ...state.boardOutputs, ...action.payload } };
 
-    case 'SET_SIMULATED_INPUTS':
-      return { ...state, simulatedInputs: { ...state.simulatedInputs, ...action.payload } };
+    case 'SET_SIMULATED_INPUTS': {
+      const next = { ...state, simulatedInputs: { ...state.simulatedInputs, ...action.payload } };
+      // Keep the virtual boiler consistent with an LP state set by hand or by a test step.
+      if (action.payload.lp === 'full') {
+        next.simulation = { ...state.simulation, boilerLevelPct: Math.max(state.simulation.boilerLevelPct, LEVEL_FULL_PCT) };
+      } else if (action.payload.lp === 'low') {
+        next.simulation = { ...state.simulation, boilerLevelPct: Math.min(state.simulation.boilerLevelPct, LEVEL_LOW_PCT) };
+      }
+      return next;
+    }
+
+    case 'SET_DOSE':
+      return { ...state, dose: { ...state.dose, [action.payload.group]: action.payload.session } };
 
     case 'SET_SIMULATION':
       return { ...state, simulation: { ...state.simulation, ...action.payload } };
@@ -94,8 +119,16 @@ function hilReducer(state, action) {
  * Does NOT auto-recover water level - that is controlled by the user or the test runner.
  */
 function applyPhysicsTick(state) {
-  const { boardOutputs, simulatedInputs, simulation, activeTest } = state;
-  let { boilerTempC, boilerPressureBar, pressureSwitchState, machineState, faultMode, heatingSpeedCPerSec } = simulation;
+  const { boardOutputs, simulation, activeTest } = state;
+  let { boilerTempC, boilerPressureBar, boilerLevelPct, pressureSwitchState, machineState, faultMode, heatingSpeedCPerSec } = simulation;
+
+  // ── Boiler level physics ──
+  // Refill needs both the fill valve and the pump (doc 07 / doc 14). EVL without PM does not fill.
+  if (boardOutputs.evl === 1 && boardOutputs.pm === 1 && faultMode !== 'level_stuck') {
+    boilerLevelPct = Math.min(boilerLevelPct + simulation.fillRatePctPerSec, 100);
+  } else if (boardOutputs.evhw === 1 && boardOutputs.pm === 1) {
+    boilerLevelPct = Math.max(boilerLevelPct - simulation.drainRatePctPerSec, 0);
+  }
 
   // ── Temperature physics ──
   if (boardOutputs.heater === 1 && faultMode !== 'heater_no_rise') {
@@ -149,6 +182,7 @@ function applyPhysicsTick(state) {
       ...simulation,
       boilerTempC: Math.round(boilerTempC * 10) / 10,
       boilerPressureBar: Math.round(boilerPressureBar * 100) / 100,
+      boilerLevelPct: Math.round(boilerLevelPct * 10) / 10,
       pressureSwitchState,
       machineState,
     },
@@ -183,7 +217,7 @@ export function HilProvider({ children }) {
       if (Object.keys(boardUpdate).length > 0) {
         dispatch({ type: 'SET_BOARD_OUTPUTS', payload: boardUpdate });
       }
-      dispatch({ type: 'SET_CONNECTION', payload: { board: 'connected' } });
+      dispatch({ type: 'SET_CONNECTION', payload: { board: 'connected', lastTelemetryAt: Date.now() } });
     }
   }, []);
 
@@ -206,6 +240,188 @@ export function HilProvider({ children }) {
     return () => clearInterval(interval);
   }, []);
 
+  // Latest state for timers and button handlers.
+  const stateRef = useRef(hilState);
+  useEffect(() => { stateRef.current = hilState; }, [hilState]);
+
+  const addEventLog = useCallback((testId, result, note) => {
+    const s = stateRef.current;
+    dispatch({
+      type: 'ADD_LOG',
+      payload: {
+        test_id: testId,
+        timestamp: new Date().toISOString(),
+        machine_state: s.simulation.machineState,
+        expected_outputs: null,
+        actual_outputs: s.boardOutputs,
+        simulated_inputs: s.simulatedInputs,
+        fault_injected: s.simulation.faultMode,
+        result,
+        note,
+        ai_diagnosis: null,
+      },
+    });
+  }, []);
+
+  const setLevelProbe = useCallback((value) => {
+    dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { lp: value } });
+    sendCommand(buildSensorCommand(CMD.SET_LP, value));
+  }, [sendCommand]);
+
+  // ── Automatic level probe: board refill (EVL + PM) raises the virtual level until LP reads FULL ──
+  const { boilerLevelPct } = hilState.simulation;
+  const { lp } = hilState.simulatedInputs;
+  useEffect(() => {
+    if (lp === 'low' && boilerLevelPct >= LEVEL_FULL_PCT) {
+      setLevelProbe('full');
+      addEventLog('REFILL', 'pass', `Virtual boiler reached ${boilerLevelPct}% - LP set FULL, board should stop EVL and PM`);
+    } else if (lp === 'full' && boilerLevelPct <= LEVEL_LOW_PCT) {
+      setLevelProbe('low');
+      addEventLog('REFILL', 'needs_review', `Virtual boiler dropped to ${boilerLevelPct}% - LP set LOW, board should start EVL and PM`);
+    }
+  }, [boilerLevelPct, lp, setLevelProbe, addEventLog]);
+
+  // ── Group delivery (dose) controller ──
+  // doseRef is the source of truth for the timers; state.dose mirrors it for the UI.
+  const doseRef = useRef({ g1: null, g2: null });
+
+  const setDose = useCallback((group, session) => {
+    doseRef.current = { ...doseRef.current, [group]: session };
+    dispatch({ type: 'SET_DOSE', payload: { group, session } });
+  }, []);
+
+  const setFlow = useCallback((group, on) => {
+    const g = GROUPS[group];
+    dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { [g.flowInput]: on ? FLOW_GOOD_HZ : FLOW_NONE_HZ } });
+    sendCommand(buildSensorCommand(g.flowCmd, on ? 'good' : 'no_flow'));
+  }, [sendCommand]);
+
+  const sendButtonPress = useCallback((group, index) => {
+    const cmdString = JSON.stringify({ cmd: 'btn_press', group, btn_index: index });
+    sendCommand(cmdString + '\n');
+    return cmdString;
+  }, [sendCommand]);
+
+  /** Stop the emulated flowmeter and wait for the board to close the group valve. */
+  const endDelivery = useCallback((group, reason) => {
+    const s = doseRef.current[group];
+    if (!s || s.phase === 'stopping') return;
+    if (s.phase === 'flowing' && !s.pulsesSuppressed) setFlow(group, false);
+    const now = Date.now();
+    setDose(group, {
+      ...s,
+      phase: 'stopping',
+      stopReason: reason,
+      stopRequestedAt: now,
+      flowedMs: s.flowStartedAt ? now - s.flowStartedAt : 0,
+    });
+  }, [setFlow, setDose]);
+
+  /**
+   * Handle a group button from the Interactive Machine.
+   * Returns { accepted, command, reasons } so the UI can show why a press was refused.
+   */
+  const pressGroupButton = useCallback((group, index) => {
+    const button = GROUP_BUTTONS[index];
+    const session = doseRef.current[group];
+
+    // Stop is always accepted.
+    if (button.mode === 'stop') {
+      const command = sendButtonPress(group, index);
+      if (session) endDelivery(group, 'Stop button');
+      return { accepted: true, command, reasons: [] };
+    }
+
+    // Second press of Manual ends a manual delivery.
+    if (button.mode === 'manual' && session?.mode === 'manual') {
+      const command = sendButtonPress(group, index);
+      endDelivery(group, 'Manual button pressed again');
+      return { accepted: true, command, reasons: [] };
+    }
+
+    const failed = failedBrewChecks({ ...stateRef.current, dose: doseRef.current }, group, Date.now());
+    if (failed.length > 0) {
+      return { accepted: false, command: null, reasons: failed.map((c) => c.label) };
+    }
+
+    const command = sendButtonPress(group, index);
+    setDose(group, {
+      button: index,
+      label: button.label,
+      mode: button.mode,
+      flowMs: button.flowMs ?? null,
+      phase: 'waiting_valve',
+      pressedAt: Date.now(),
+      flowStartedAt: null,
+      stopRequestedAt: null,
+      pulsesSuppressed: false,
+    });
+    return { accepted: true, command, reasons: [] };
+  }, [sendButtonPress, endDelivery, setDose]);
+
+  useEffect(() => {
+    const tick = () => {
+      const { boardOutputs, simulation, connection } = stateRef.current;
+      const now = Date.now();
+
+      for (const group of Object.keys(GROUPS)) {
+        const s = doseRef.current[group];
+        if (!s) continue;
+        const g = GROUPS[group];
+        const valve = g.valve.toUpperCase();
+        const testId = `${group.toUpperCase()}_${s.label.toUpperCase()}`;
+        const valveOpen = boardOutputs[g.valve] === 1;
+        const pumpOn = boardOutputs.pm === 1;
+        const outputs = `${valve}=${valveOpen ? 'ON' : 'OFF'}, PM=${pumpOn ? 'ON' : 'OFF'}`;
+
+        if (connection.serial !== 'connected') {
+          if (s.phase === 'flowing' && !s.pulsesSuppressed) setFlow(group, false);
+          setDose(group, null);
+          addEventLog(testId, 'needs_review', 'Serial connection lost during delivery - dose aborted');
+          continue;
+        }
+
+        if (s.phase === 'waiting_valve') {
+          // Water only flows when the board opens the group valve AND runs the pump.
+          if (valveOpen && pumpOn) {
+            const suppressed = simulation.faultMode === g.noFlowFault;
+            if (!suppressed) setFlow(group, true);
+            setDose(group, { ...s, phase: 'flowing', flowStartedAt: now, pulsesSuppressed: suppressed });
+          } else if (now - s.pressedAt > VALVE_OPEN_TIMEOUT_MS) {
+            setDose(group, null);
+            addEventLog(testId, 'fail',
+              `${valve} + PM not detected within ${VALVE_OPEN_TIMEOUT_MS / 1000} s of the button press (${outputs})`);
+          }
+        } else if (s.phase === 'flowing') {
+          if (!valveOpen || !pumpOn) {
+            // Board ended the delivery itself (its own dose count, or an error).
+            if (!s.pulsesSuppressed) setFlow(group, false);
+            setDose(group, null);
+            addEventLog(testId, s.pulsesSuppressed ? 'needs_review' : 'pass',
+              `Board stopped delivery after ${((now - s.flowStartedAt) / 1000).toFixed(1)} s (${outputs})`);
+          } else if (s.mode === 'timed' && now - s.flowStartedAt >= s.flowMs) {
+            // Dose time reached: stop pulses and press Stop so the board closes the valve.
+            endDelivery(group, `${s.flowMs / 1000} s dose reached`);
+            sendButtonPress(group, STOP_BUTTON_INDEX);
+          }
+        } else if (s.phase === 'stopping') {
+          const flowed = `${((s.flowedMs ?? 0) / 1000).toFixed(1)} s`;
+          if (!valveOpen) {
+            setDose(group, null);
+            addEventLog(testId, s.pulsesSuppressed ? 'needs_review' : 'pass',
+              `${s.stopReason}: flowmeter ran ${flowed}${s.pulsesSuppressed ? ' (pulses suppressed by fault)' : ''}, ${valve} closed (${outputs})`);
+          } else if (now - s.stopRequestedAt > VALVE_CLOSE_TIMEOUT_MS) {
+            setDose(group, null);
+            addEventLog(testId, 'fail',
+              `${s.stopReason}: flowmeter stopped after ${flowed} but ${valve} still open ${VALVE_CLOSE_TIMEOUT_MS / 1000} s later (${outputs})`);
+          }
+        }
+      }
+    };
+    const interval = setInterval(tick, DOSE_TICK_MS);
+    return () => clearInterval(interval);
+  }, [setFlow, setDose, endDelivery, sendButtonPress, addEventLog]);
+
   const contextValue = {
     hilState,
     dispatch,
@@ -213,6 +429,7 @@ export function HilProvider({ children }) {
     connect,
     disconnect,
     sendCommand,
+    pressGroupButton,
   };
 
   return (
