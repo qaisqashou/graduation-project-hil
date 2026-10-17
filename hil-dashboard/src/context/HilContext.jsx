@@ -10,6 +10,8 @@ import {
 const LEVEL_FULL_PCT = 86;
 const LEVEL_LOW_PCT = 20;
 const DOSE_TICK_MS = 100;
+// Pump ON with every valve closed for this long is logged as abnormal.
+const PUMP_ALONE_MS = 2000;
 
 // ─── Initial State ────────────────────────────────────────────────────────────
 
@@ -359,22 +361,64 @@ export function HilProvider({ children }) {
     return { accepted: true, command, reasons: [] };
   }, [sendButtonPress, endDelivery, setDose]);
 
+  // A group whose dashboard dose ended with the valve still open must not be re-detected
+  // as a new external brew until the valve has closed once.
+  const valveMustCloseRef = useRef({ g1: false, g2: false });
+  // Pump watchdog: PM ON while no valve is open (doc 07: abnormal state).
+  const pumpAloneRef = useRef({ since: null, logged: false });
+
   useEffect(() => {
     const tick = () => {
       const { boardOutputs, simulation, connection } = stateRef.current;
       const now = Date.now();
+      const connected = connection.serial === 'connected';
+
+      // ── Pump watchdog ──
+      const anyValveOpen = boardOutputs.ev1 === 1 || boardOutputs.ev2 === 1
+        || boardOutputs.evl === 1 || boardOutputs.evhw === 1;
+      const pumpAlone = connected && boardOutputs.pm === 1 && !anyValveOpen;
+      if (!pumpAlone) {
+        pumpAloneRef.current = { since: null, logged: false };
+      } else if (pumpAloneRef.current.since === null) {
+        pumpAloneRef.current.since = now;
+      } else if (!pumpAloneRef.current.logged && now - pumpAloneRef.current.since >= PUMP_ALONE_MS) {
+        pumpAloneRef.current.logged = true;
+        addEventLog('PUMP_CHECK', 'fail',
+          `PM ON for ${PUMP_ALONE_MS / 1000} s with EV1, EV2, EVL and EVHW all OFF - check board pin 5 voltage and AC detector SO3 (D26)`);
+      }
 
       for (const group of Object.keys(GROUPS)) {
-        const s = doseRef.current[group];
-        if (!s) continue;
         const g = GROUPS[group];
         const valve = g.valve.toUpperCase();
-        const testId = `${group.toUpperCase()}_${s.label.toUpperCase()}`;
         const valveOpen = boardOutputs[g.valve] === 1;
         const pumpOn = boardOutputs.pm === 1;
         const outputs = `${valve}=${valveOpen ? 'ON' : 'OFF'}, PM=${pumpOn ? 'ON' : 'OFF'}`;
+        if (!valveOpen) valveMustCloseRef.current[group] = false;
 
-        if (connection.serial !== 'connected') {
+        let s = doseRef.current[group];
+        if (!s) {
+          // Brew started outside the Interactive Machine (machine keypad, test runner):
+          // water flows whenever the board opens the valve and runs the pump, so pulse the flowmeter.
+          if (connected && valveOpen && pumpOn && !valveMustCloseRef.current[group]) {
+            const suppressed = simulation.faultMode === g.noFlowFault;
+            if (!suppressed) setFlow(group, true);
+            setDose(group, {
+              button: null,
+              label: 'External',
+              mode: 'external',
+              flowMs: null,
+              phase: 'flowing',
+              pressedAt: now,
+              flowStartedAt: now,
+              stopRequestedAt: null,
+              pulsesSuppressed: suppressed,
+            });
+          }
+          continue;
+        }
+        const testId = `${group.toUpperCase()}_${s.label.toUpperCase()}`;
+
+        if (!connected) {
           if (s.phase === 'flowing' && !s.pulsesSuppressed) setFlow(group, false);
           setDose(group, null);
           addEventLog(testId, 'needs_review', 'Serial connection lost during delivery - dose aborted');
@@ -411,6 +455,7 @@ export function HilProvider({ children }) {
             addEventLog(testId, s.pulsesSuppressed ? 'needs_review' : 'pass',
               `${s.stopReason}: flowmeter ran ${flowed}${s.pulsesSuppressed ? ' (pulses suppressed by fault)' : ''}, ${valve} closed (${outputs})`);
           } else if (now - s.stopRequestedAt > VALVE_CLOSE_TIMEOUT_MS) {
+            valveMustCloseRef.current[group] = true;
             setDose(group, null);
             addEventLog(testId, 'fail',
               `${s.stopReason}: flowmeter stopped after ${flowed} but ${valve} still open ${VALVE_CLOSE_TIMEOUT_MS / 1000} s later (${outputs})`);

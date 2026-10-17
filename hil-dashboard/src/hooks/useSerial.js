@@ -54,19 +54,29 @@ export const useSerial = (onMessage, onConnectionChange) => {
   }, [updateState]);
 
   // ── Send command string ───────────────────────────────────────────────────────
-  const sendCommand = useCallback(async (commandStr) => {
-    if (!portRef.current) {
-      console.warn('[useSerial] Cannot send: not connected.');
-      return;
-    }
-    try {
-      const encoder = new TextEncoder();
-      const writer  = portRef.current.writable.getWriter();
-      await writer.write(encoder.encode(commandStr));
-      writer.releaseLock();
-    } catch (err) {
-      console.error('[useSerial] Write error:', err);
-    }
+  // Writes are queued: the port has a single writer lock, so two commands sent
+  // back-to-back (e.g. flow off + Stop press) would otherwise drop the second one.
+  const writeQueueRef = useRef(Promise.resolve());
+
+  const sendCommand = useCallback((commandStr) => {
+    const write = async () => {
+      const port = portRef.current;
+      if (!port?.writable) {
+        console.warn('[useSerial] Cannot send: not connected.', commandStr.trim());
+        return;
+      }
+      let writer;
+      try {
+        writer = port.writable.getWriter();
+        await writer.write(new TextEncoder().encode(commandStr));
+      } catch (err) {
+        console.error('[useSerial] Write error:', err, commandStr.trim());
+      } finally {
+        writer?.releaseLock();
+      }
+    };
+    writeQueueRef.current = writeQueueRef.current.then(write, write);
+    return writeQueueRef.current;
   }, []);
 
   // ── Internal read loop ────────────────────────────────────────────────────────

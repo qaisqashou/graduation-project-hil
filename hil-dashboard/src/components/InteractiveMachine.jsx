@@ -42,7 +42,12 @@ function GroupStatus({ group, hilState, now }) {
 
       {session ? (
         <div className="text-xs text-gray-300 flex flex-col gap-1">
-          <span><span className="text-gray-500">Button:</span> {session.label}{session.flowMs ? ` (${session.flowMs / 1000} s)` : ' (press again to stop)'}</span>
+          <span>
+            <span className="text-gray-500">Button:</span> {session.label}
+            {session.mode === 'timed' && ` (${session.flowMs / 1000} s)`}
+            {session.mode === 'manual' && ' (press again to stop)'}
+            {session.mode === 'external' && ' (started outside dashboard, flows while valve + pump on)'}
+          </span>
           <span><span className="text-gray-500">Phase:</span> {PHASE_LABELS[session.phase]}</span>
           {elapsed && <span><span className="text-gray-500">Flow time:</span> {elapsed} s</span>}
           {session.pulsesSuppressed && <span className="text-orange-400">Pulses suppressed by fault injection</span>}
@@ -184,6 +189,9 @@ const InteractiveMachine = () => {
             <span><span className="text-gray-500">Boiler level:</span> {waterLevel}% (LP {hilState.simulatedInputs.lp.toUpperCase()})</span>
             {isFilling && <span className="text-blue-400">Refilling boiler</span>}
             {boardOutputs.evl === 1 && boardOutputs.pm !== 1 && <span className="text-orange-400">EVL open but pump OFF - no refill</span>}
+            {boardOutputs.pm === 1 && boardOutputs.ev1 !== 1 && boardOutputs.ev2 !== 1 && boardOutputs.evl !== 1 && boardOutputs.evhw !== 1 && (
+              <span className="text-red-400">Pump ON with every valve closed - abnormal</span>
+            )}
           </div>
         </div>
       </div>

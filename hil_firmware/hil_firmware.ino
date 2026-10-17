@@ -25,9 +25,9 @@ const bool OPTO_ON = HIGH;
 const bool OPTO_OFF = LOW;
 
 // --- Button Relay Pins ---
-// Current bench test: accept only Group 1 button 1 (g1, btn_index 0).
-// Set false when the remaining button relay wiring is ready to test.
-const bool G1_BUTTON1_ONLY = true;
+// true = accept only Group 1 button 1 (g1, btn_index 0) for a single-relay bench test.
+// Must be false for timed doses: the dashboard ends them with the group Stop button (index 4).
+const bool G1_BUTTON1_ONLY = false;
 const int PIN_BTN_G1_1 = 30; // IN4
 const int PIN_BTN_G1_2 = 31; // IN5
 const int PIN_BTN_G1_3 = 32; // IN6
