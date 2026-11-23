@@ -68,8 +68,8 @@ the contact pairs. D30-D40 match the existing firmware button pins and connect
 to IN4-IN14 on the same 16-channel relay board. This package does not
 independently bench-verify the board or module wiring.
 
-- Relay CH1/D3 is hot (150k); CH2/D2 is cold (200k); CH3/D4 is LP full. Cold/hot channels must
-  never close together. The detail sheet includes 200k and 150k resistors.
+- Relay CH1/D3 is hot (5k); CH2/D2 is cold (150k); CH3/D4 is LP full. Cold/hot channels must
+  never close together. The detail sheet includes 150k and 5k resistors.
 - One 16-channel relay board is used: IN1-IN3 are sensors, IN4-IN14 are
   buttons and IN15-IN16 are spare. Overview boxes represent functional portions
   of that same board; they are not independently numbered or powered boards.

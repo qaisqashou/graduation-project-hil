@@ -1,6 +1,6 @@
 import { Settings2, Gauge, Zap, RotateCcw, AlertTriangle } from 'lucide-react';
 import { useHil } from '../context/HilContext';
-import { CMD, buildSensorCommand, flowStateToHz } from '../domain/serialProtocol';
+import { CMD, TEMP_COLD_KOHM, TEMP_HOT_KOHM, buildSensorCommand, flowStateToHz } from '../domain/serialProtocol';
 
 // ─── Gauge bar ────────────────────────────────────────────────────────────────
 const GaugeBar = ({ label, value, max, unit, color = 'bg-hilOrange', warnThreshold }) => {
@@ -189,8 +189,8 @@ const Simulation = () => {
               <ToggleButton
                 label="TEMPERATURE SENSOR (NTC)"
                 options={[
-                  { value: 'cold',    label: 'Cold (200k)',  activeClass: 'bg-blue-400/20 text-blue-400 border-blue-400/40' },
-                  { value: 'hot',     label: 'Hot (150k)',   activeClass: 'bg-red-400/20 text-red-400 border-red-400/40' },
+                  { value: 'cold',    label: `Cold (${TEMP_COLD_KOHM} kΩ)`, activeClass: 'bg-blue-400/20 text-blue-400 border-blue-400/40' },
+                  { value: 'hot',     label: `Hot (${TEMP_HOT_KOHM} kΩ)`, activeClass: 'bg-red-400/20 text-red-400 border-red-400/40' },
                   { value: 'missing', label: 'Missing',      activeClass: 'bg-yellow-400/20 text-yellow-400 border-yellow-400/40' },
                 ]}
                 current={simulatedInputs.temperature}

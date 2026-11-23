@@ -66,8 +66,8 @@ Note: the first build/dev attempts hit a local sandbox permission issue when Vit
 This review assumes the dashboard will not connect directly to the espresso-machine board pins. It assumes the protected interface approach described in [`15_arduino_connection.md`](15_arduino_connection.md):
 
 - Temperature sensor emulation uses relay-selected resistors between board pin 18 and board pin 15:
-  - Cold = about `200 kOhm`.
-  - Hot = about `150 kOhm`.
+  - Cold = about `150 kOhm`.
+  - Hot = about `5 kOhm`.
   - Missing = both relays open.
 - Water level emulation uses a relay dry contact for `LP`:
   - Level low/missing = pin 13 open.

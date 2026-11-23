@@ -41,8 +41,8 @@ Missing
 |---|---:|---|
 | Arduino Mega | 1 | Controls the relay module from the website/controller |
 | 16-channel 5 V relay module | 1; CH1-CH2 used for temperature | Selects which resistor is connected between pin 18 and pin 15 |
-| Precision resistor, `200 kOhm`, 1 percent preferred | 1 | Cold sensor value |
-| Precision resistor, `150 kOhm`, 1 percent preferred | 1 | Hot sensor value |
+| Precision resistor, `150 kOhm`, 1 percent preferred | 1 | Cold sensor value |
+| Precision resistor, `5 kOhm`, 1 percent preferred | 1 | Hot sensor value |
 | Jumper wires / terminal wires | As needed | Wiring between relay contacts and board sensor pins |
 | External 5 V supply | 1, selected 5 V / 2 A; capacity to verify | Powers relay coils without overloading Arduino |
 
@@ -52,8 +52,8 @@ The selected hardware is one 16-channel 5 V relay board: IN1-IN2 are temperature
 
 | Website State | Relay 1 (hot) | Relay 2 (cold) | Board Sees |
 |---|---|---|---|
-| Cold | OFF | ON | Cold resistor connected, about `200 kOhm` |
-| Hot | ON | OFF | Hot resistor connected, about `150 kOhm` |
+| Cold | OFF | ON | Cold resistor connected, about `150 kOhm` |
+| Hot | ON | OFF | Hot resistor connected, about `5 kOhm` |
 | Missing | OFF | OFF | Open circuit, no temperature sensor |
 
 Only one temperature relay should be ON at a time.
@@ -76,10 +76,10 @@ Wire it like this:
 
 ```text
 Board pin 18 ---- COM Relay 2
-NO Relay 2 ------ 200 kOhm resistor ------ Board pin 15
+NO Relay 2 ------ 150 kOhm resistor ------ Board pin 15
 
 Board pin 18 ---- COM Relay 1
-NO Relay 1 ------ 150 kOhm resistor ------ Board pin 15
+NO Relay 1 ------ 5 kOhm resistor ------ Board pin 15
 ```
 
 Equivalent layout:
@@ -87,8 +87,8 @@ Equivalent layout:
 ```text
 Pin 18 connects to COM1 and COM2.
 
-NO2 -> 200 kOhm resistor -> Pin 15
-NO1 -> 150 kOhm resistor -> Pin 15
+NO2 -> 150 kOhm resistor -> Pin 15
+NO1 -> 5 kOhm resistor -> Pin 15
 ```
 
 When Relay 2 closes, the board sees the cold resistor.
@@ -197,8 +197,8 @@ Do this before connecting to the espresso board:
 2. Send Cold / Hot / Missing commands.
 3. Confirm relay clicks and LEDs match the selected state.
 4. With power OFF, measure resistance between the future pin 18 and pin 15 wires:
-   Cold = about 200 kOhm
-   Hot = about 150 kOhm
+   Cold = about 150 kOhm
+   Hot = about 5 kOhm
    Missing = open circuit / OL
 5. Only after this works, connect the relay contact side to board pins 18 and 15.
 ```
@@ -767,8 +767,8 @@ This is the first-prototype wiring map. Use it as the main checklist before conn
 
 | Relay input | Arduino Mega | Function | Isolated COM/NO connection |
 |---|---|---|---|
-| IN1 | D3 | Temperature hot | Aurelia sensor pin 18 -> COM1; NO1 -> 150 kOhm -> sensor pin 15 |
-| IN2 | D2 | Temperature cold | Aurelia sensor pin 18 -> COM2; NO2 -> 200 kOhm -> sensor pin 15 |
+| IN1 | D3 | Temperature hot | Aurelia sensor pin 18 -> COM1; NO1 -> 5 kOhm -> sensor pin 15 |
+| IN2 | D2 | Temperature cold | Aurelia sensor pin 18 -> COM2; NO2 -> 150 kOhm -> sensor pin 15 |
 | IN3 | D4 | Water level full | Aurelia sensor pin 13 LP -> COM3; NO3 -> sensor pin 14 GND |
 | IN4 | D30 | Group 1 button 1 | BTN20 pin 1 -> COM4; NO4 -> BTN20 pin 5 |
 | IN5 | D31 | Group 1 button 2 | BTN20 pin 12 -> COM5; NO5 -> BTN20 pin 5 |
@@ -789,8 +789,8 @@ These relay contacts simulate board inputs. The Arduino controls the relay coil 
 
 | HIL Function | Interface | Board Connection |
 |---|---|---|
-| Temperature cold | Relay dry contact + `200 kOhm` resistor | Pin 18 to pin 15 through `200 kOhm` |
-| Temperature hot | Relay dry contact + `150 kOhm` resistor | Pin 18 to pin 15 through hot resistor |
+| Temperature cold | Relay dry contact + `150 kOhm` resistor | Pin 18 to pin 15 through `150 kOhm` |
+| Temperature hot | Relay dry contact + `5 kOhm` resistor | Pin 18 to pin 15 through hot resistor |
 | Temperature missing | Both temperature relays OFF | Pin 18 to pin 15 open |
 | Water level full | Relay dry contact | `LP` pin 13 to `GND` pin 14 |
 | Water level low/missing | Level relay OFF | `LP` pin 13 open |

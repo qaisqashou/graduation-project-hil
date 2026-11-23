@@ -118,8 +118,8 @@ Based on the current docs, the first build needs these blocks.
 | 16-channel 5 V relay module | 1; 14 channels used | IN1-IN2 temperature, IN3 level, IN4-IN14 buttons; IN15-IN16 spare. |
 | PC817 optocoupler module | 2 channels used | Group 1 and Group 2 flowmeter pulses. |
 | Rated 220/230 VAC detector / optocoupler input module | 5 channels required, 6 if pressure telemetry is added | Reads `EV1`, `EV2`, `EVL`, `EVHW`, `PM`, optional pressure/heating telemetry. |
-| Precision resistor `200 kOhm`, 1 percent preferred | 1 | Cold temperature sensor emulation. |
-| Precision resistor `150 kOhm`, 1 percent preferred | 1 | Hot temperature sensor emulation. |
+| Precision resistor `150 kOhm`, 1 percent preferred | 1 | Cold temperature sensor emulation. |
+| Precision resistor `5 kOhm`, 1 percent preferred | 1 | Hot temperature sensor emulation. |
 | External 5 V supply | 1, selected 5 V / 2 A; capacity to verify | Powers relay board and detector logic; PC817 input pairs are driven by Arduino D5/D6. |
 | Terminal blocks / screw terminals | As needed | Safer connection than loose jumpers near the board. |
 | Labels / wire markers | As needed | Prevents pin mistakes. |
@@ -229,8 +229,8 @@ The current authority is document 20. The complete single-board relay mapping is
 
 | Relay input | Arduino Mega | Function | Isolated COM/NO connection |
 |---|---|---|---|
-| IN1 | D3 | Temperature hot | Aurelia sensor pin 18 -> COM1; NO1 -> 150 kOhm -> sensor pin 15 |
-| IN2 | D2 | Temperature cold | Aurelia sensor pin 18 -> COM2; NO2 -> 200 kOhm -> sensor pin 15 |
+| IN1 | D3 | Temperature hot | Aurelia sensor pin 18 -> COM1; NO1 -> 5 kOhm -> sensor pin 15 |
+| IN2 | D2 | Temperature cold | Aurelia sensor pin 18 -> COM2; NO2 -> 150 kOhm -> sensor pin 15 |
 | IN3 | D4 | Water level full | Aurelia sensor pin 13 LP -> COM3; NO3 -> sensor pin 14 GND |
 | IN4 | D30 | Group 1 button 1 | BTN20 pin 1 -> COM4; NO4 -> BTN20 pin 5 |
 | IN5 | D31 | Group 1 button 2 | BTN20 pin 12 -> COM5; NO5 -> BTN20 pin 5 |
@@ -249,8 +249,8 @@ The current authority is document 20. The complete single-board relay mapping is
 
 | Arduino Pin | Signal Name | Module Input | Purpose |
 |---|---|---|---|
-| D2 | `TEMP_COLD_RELAY` | Relay CH2 IN | Connects `200 kOhm` cold resistor. |
-| D3 | `TEMP_HOT_RELAY` | Relay CH1 IN | Connects `150 kOhm` hot resistor. |
+| D2 | `TEMP_COLD_RELAY` | Relay CH2 IN | Connects `150 kOhm` cold resistor. |
+| D3 | `TEMP_HOT_RELAY` | Relay CH1 IN | Connects `5 kOhm` hot resistor. |
 | D4 | `LEVEL_FULL_RELAY` | Relay CH3 IN | Bridges `LP` to `GND` for level full. |
 | D5 | `FLOW_G1_OPTO` | PC817 CH1 IN | Generates Group 1 flowmeter pulses. |
 | D6 | `FLOW_G2_OPTO` | PC817 CH2 IN | Generates Group 2 flowmeter pulses. |
@@ -296,10 +296,10 @@ Contact-side wiring:
 
 ```text
 Board pin 18 -> Relay CH2 COM
-Relay CH2 NO -> 200 kOhm resistor -> Board pin 15
+Relay CH2 NO -> 150 kOhm resistor -> Board pin 15
 
 Board pin 18 -> Relay CH1 COM
-Relay CH1 NO -> 150 kOhm resistor -> Board pin 15
+Relay CH1 NO -> 5 kOhm resistor -> Board pin 15
 ```
 
 Arduino-side wiring:
@@ -316,8 +316,8 @@ State table:
 
 | Dashboard State | D2 / CH2 | D3 / CH1 | Board Sees |
 |---|---|---|---|
-| `cold` | ON | OFF | About `200 kOhm` |
-| `hot` | OFF | ON | About `150 kOhm` |
+| `cold` | ON | OFF | About `150 kOhm` |
+| `hot` | OFF | ON | About `5 kOhm` |
 | `missing` | OFF | OFF | Open circuit |
 
 Firmware rule:
@@ -333,8 +333,8 @@ Test before board connection:
 2. Command cold/hot/missing from dashboard.
 3. Confirm relay LEDs/clicks.
 4. On the contact-side wires, measure:
-   cold = about 200 kOhm
-   hot = about 150 kOhm
+   cold = about 150 kOhm
+   hot = about 5 kOhm
    missing = open circuit / OL
 5. Only then connect to board pins 18 and 15.
 ```

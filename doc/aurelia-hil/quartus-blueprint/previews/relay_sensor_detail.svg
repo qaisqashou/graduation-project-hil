@@ -76,23 +76,23 @@
 <rect x="1176" y="336" width="208" height="96" fill="white" stroke="#454b50" stroke-width="1.5"/>
 <rect x="1177" y="337" width="206" height="30" fill="#edf3f3"/>
 <line x1="1176" y1="368" x2="1384" y2="368" stroke="#454b50" stroke-width="1.5" />
-<text x="1192" y="357" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">R_Cold_200k</text>
+<text x="1192" y="357" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">R_Cold_150k</text>
 <text x="1192" y="418.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">r_cold</text>
 <line x1="1160" y1="384" x2="1176" y2="384" stroke="#454b50" stroke-width="1.5" />
 <text x="1192" y="386.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">A</text>
 <line x1="1400" y1="384" x2="1384" y2="384" stroke="#454b50" stroke-width="1.5" />
 <text x="1360" y="386.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">B</text>
-<text x="1232" y="404.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">200k, 1%</text>
+<text x="1232" y="404.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">150k, 1%</text>
 <rect x="1176" y="592" width="208" height="96" fill="white" stroke="#454b50" stroke-width="1.5"/>
 <rect x="1177" y="593" width="206" height="30" fill="#edf3f3"/>
 <line x1="1176" y1="624" x2="1384" y2="624" stroke="#454b50" stroke-width="1.5" />
-<text x="1192" y="613" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">R_Hot_150k</text>
+<text x="1192" y="613" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">R_Hot_5k</text>
 <text x="1192" y="674.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#697278">r_hot</text>
 <line x1="1160" y1="640" x2="1176" y2="640" stroke="#454b50" stroke-width="1.5" />
 <text x="1192" y="642.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">A</text>
 <line x1="1400" y1="640" x2="1384" y2="640" stroke="#454b50" stroke-width="1.5" />
 <text x="1360" y="642.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">B</text>
-<text x="1232" y="660.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">150k, 1%</text>
+<text x="1232" y="660.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">5k, 1%</text>
 <rect x="1752" y="256" width="368" height="672" fill="white" stroke="#454b50" stroke-width="1.5"/>
 <rect x="1753" y="257" width="366" height="30" fill="#edf3f3"/>
 <line x1="1752" y1="288" x2="2120" y2="288" stroke="#454b50" stroke-width="1.5" />
@@ -123,7 +123,7 @@
 <text x="1176" y="191.6" font-family="Arial, sans-serif" font-size="15.995999999999999" font-weight="700" fill="#24292d">RESISTORS</text>
 <text x="1752" y="191.6" font-family="Arial, sans-serif" font-size="15.995999999999999" font-weight="700" fill="#24292d">BOARD SENSOR PINS</text>
 <text x="64" y="1006.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="700" fill="#24292d">A dot marks a joined wire. Crossings without dots are separate wires. COM/NO do not share Arduino logic ground.</text>
-<text x="64" y="1046.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Cold: P18 -&gt; CH2 COM/NO -&gt; 200k -&gt; P15. Hot: P18 -&gt; CH1 COM/NO -&gt; 150k -&gt; P15.</text>
+<text x="64" y="1046.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Cold: P18 -&gt; CH2 COM/NO -&gt; 150k -&gt; P15. Hot: P18 -&gt; CH1 COM/NO -&gt; 5k -&gt; P15.</text>
 <text x="64" y="1086.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Full: P13 LP -&gt; CH3 COM/NO -&gt; P14 board GND. Low: CH3 open. NC terminals are not used.</text>
 <text x="64" y="1126.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Switch cold/hot with break-before-make. Confirm active-low/high behavior and actual resistance before board connection.</text>
 <text x="64" y="1166.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Separate relay VCC/GND screw power is shown on sheet 3. Header 5V is unused; board sensor ground stays isolated.</text>

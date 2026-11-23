@@ -228,7 +228,7 @@ const relay = overview.add(box('Relay_16CH_CH1_to_CH3', 'sensor_contacts', 1080,
     port('IN3_LEVEL', 'left', 168, 'input'), port('TEMP_P18', 'right', 72),
     port('TEMP_P15', 'right', 120), port('LP_P13', 'right', 168), port('LP_GND_P14', 'right', 216)], [
     note('LOGIC SIDE', 32, 50, 7, true), note('CONTACT SIDE', 272, 50, 7, true),
-    note('CH2: 200k cold', 32, 256), note('CH1: 150k hot', 232, 256),
+    note('CH2: 150k cold', 32, 256), note('CH1: 5k hot', 232, 256),
     note('Same 16CH board; CH3: LP full', 32, 288),
   ], true));
 const pc = overview.add(box('PC817_Module_2CH', 'flow_emulator', 1080, 688, 440, 368,
@@ -337,8 +337,8 @@ const hotRelay = relayBlock('Relay_CH1_Hot', 'hot_contact', 512);
 const levelRelay = relayBlock('Relay_CH3_Level', 'level_contact', 752);
 const resistor = (name, instance, y, value) => contacts.add(box(name, instance, 1160, y, 240, 96,
   [port('A', 'left', 48), port('B', 'right', 48)], [note(value, 72, 58, 8)]));
-const coldResistor = resistor('R_Cold_200k', 'r_cold', 336, '200k, 1%');
-const hotResistor = resistor('R_Hot_150k', 'r_hot', 592, '150k, 1%');
+const coldResistor = resistor('R_Cold_150k', 'r_cold', 336, '150k, 1%');
+const hotResistor = resistor('R_Hot_5k', 'r_hot', 592, '5k, 1%');
 const sensors = contacts.add(box('Aurelia_Sensor_Pins', 'board_sensor_connector', 1736, 256, 400, 672,
   [port('P18_TEMP_LINE', 'left', 48), port('P15_TEMP_SIGNAL', 'left', 128),
     port('P13_LP', 'left', 544), port('P14_LP_GND', 'left', 624)], [
@@ -360,7 +360,7 @@ contacts.junction(1568, 384);
 contacts.connect(levelRelay, 'COM', sensors, 'P13_LP');
 contacts.connect(levelRelay, 'NO', sensors, 'P14_LP_GND');
 contacts.label('A dot marks a joined wire. Crossings without dots are separate wires. COM/NO do not share Arduino logic ground.', 64, 992, 11, true);
-contacts.label('Cold: P18 -> CH2 COM/NO -> 200k -> P15. Hot: P18 -> CH1 COM/NO -> 150k -> P15.', 64, 1032, 11);
+contacts.label('Cold: P18 -> CH2 COM/NO -> 150k -> P15. Hot: P18 -> CH1 COM/NO -> 5k -> P15.', 64, 1032, 11);
 contacts.label('Full: P13 LP -> CH3 COM/NO -> P14 board GND. Low: CH3 open. NC terminals are not used.', 64, 1072, 11);
 contacts.label('Switch cold/hot with break-before-make. Confirm active-low/high behavior and actual resistance before board connection.', 64, 1112, 11);
 contacts.label('Separate relay VCC/GND screw power is shown on sheet 3. Header 5V is unused; board sensor ground stays isolated.', 64, 1152, 11);

@@ -62,10 +62,10 @@ temperature = missing
 
 Use two relay channels:
 
-| Dashboard State | Relay 1: `150 kOhm` | Relay 2: `200 kOhm` | Board Sees |
+| Dashboard State | Relay 1: `5 kOhm` | Relay 2: `150 kOhm` | Board Sees |
 |---|---:|---:|---|
-| `Cold` | OFF | ON | About `200 kOhm` between pin 18 and pin 15 |
-| `Hot` | ON | OFF | About `150 kOhm` between pin 18 and pin 15 |
+| `Cold` | OFF | ON | About `150 kOhm` between pin 18 and pin 15 |
+| `Hot` | ON | OFF | About `5 kOhm` between pin 18 and pin 15 |
 | `Missing` | OFF | OFF | Open circuit |
 
 Only one temperature relay may be ON at the same time.
@@ -74,10 +74,10 @@ Only one temperature relay may be ON at the same time.
 
 ```text
 Relay 2 COM -> board pin 18
-Relay 2 NO  -> 200 kOhm resistor -> board pin 15
+Relay 2 NO  -> 150 kOhm resistor -> board pin 15
 
 Relay 1 COM -> board pin 18
-Relay 1 NO  -> 150 kOhm resistor -> board pin 15
+Relay 1 NO  -> 5 kOhm resistor -> board pin 15
 ```
 
 The Arduino controls only the relay input side. Do not connect Arduino GPIO directly to board pin 18 or pin 15.

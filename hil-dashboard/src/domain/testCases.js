@@ -14,14 +14,16 @@
  *   safetyNotes   - warnings the operator must read
  */
 
+import { TEMP_COLD_KOHM, TEMP_HOT_KOHM } from './serialProtocol.js';
+
 export const TEST_CASES = [
   {
     id: 'POWER_ON_001',
     name: 'Power On Sequence',
     description:
-      'Verify the espresso machine control board activates heater demand on a cold power-on when water level is present. Confirms NTC emulation (200 kOhm relay-selected resistor) and LP relay are working.',
+      `Verify the espresso machine control board activates heater demand on a cold power-on when water level is present. Confirms NTC emulation (${TEMP_COLD_KOHM} kOhm relay-selected resistor) and LP relay are working.`,
     preconditions: [
-      'Boiler temperature: COLD (200 kOhm resistor emulated by HIL)',
+      `Boiler temperature: COLD (${TEMP_COLD_KOHM} kOhm resistor emulated by HIL)`,
       'Water level probe (LP): FULL (dry-contact relay closed, pin 13 to pin 14)',
       'G1 flowmeter: NO FLOW (optocoupler pulses off)',
       'G2 flowmeter: NO FLOW',
@@ -50,7 +52,7 @@ export const TEST_CASES = [
     description:
       'Verify Group 1 valve (EV1) and pump (PM) activate during a G1 brew command with good flow pulses present. Confirms optocoupler G1 flow emulation (OUT1/G to pin 26 DOS1 / pin 25 GND1) and isolated EV1 + PM AC detection.',
     preconditions: [
-      'Boiler temperature: HOT (150 kOhm resistor emulated by HIL)',
+      `Boiler temperature: HOT (${TEMP_HOT_KOHM} kOhm resistor emulated by HIL)`,
       'Water level: FULL',
       'G1 flowmeter: GOOD FLOW (18.5 Hz optocoupler pulses)',
       'G2 flowmeter: NO FLOW',
@@ -179,7 +181,7 @@ export const TEST_CASES = [
     id: 'HEATER_NO_RISE_001',
     name: 'Heater No Rise Fault',
     description:
-      'Simulate a heater fault: heater demand is active but the virtual temperature does not rise (NTC emulation stuck at COLD = 200 kOhm). Verifies the board detects the heater-no-rise condition.',
+      `Simulate a heater fault: heater demand is active but the virtual temperature does not rise (NTC emulation stuck at COLD = ${TEMP_COLD_KOHM} kOhm). Verifies the board detects the heater-no-rise condition.`,
     preconditions: [
       'Boiler temperature: COLD',
       'Machine power: ON',

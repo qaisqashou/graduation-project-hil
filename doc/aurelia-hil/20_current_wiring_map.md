@@ -2,18 +2,18 @@
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
-Adopted on 2026-10-11 from the user's final terminal-by-terminal list. This is the original/current connection map for the project and takes precedence over earlier wiring proposals. Documents 15 and 18, the Quartus diagrams, dashboard resistor references and current SVG guides follow this map. Arduino numbers below are **digital pins**, not analog pins.
+Adopted on 2026-10-11 from the user's terminal-by-terminal list. The temperature resistors were updated on 2026-11-23. This is the current connection map for the project and takes precedence over earlier wiring proposals. Documents 15 and 18, the Quartus diagrams, dashboard resistor references and current SVG guides follow this map. Arduino numbers below are **digital pins**, not analog pins.
 
 This records the selected design; it does not claim completed electrical bench verification. PC817 output topology, jumper settings and accepted pulse behavior still need confirmation. The external supply is the user's **5 V, 2 A** supply; its capacity must be checked against the maximum simultaneous relay and detector current.
 
 ## Single 16-Channel Relay Board
 
-The selected hot resistor is **150 kOhm**; cold is **200 kOhm**. The temperature, level and button channels all belong to **one** 16-channel board. Each input number controls the corresponding relay contact channel.
+The selected hot resistor is **5 kOhm**; cold is **150 kOhm**. The temperature, level and button channels all belong to **one** 16-channel board. Each input number controls the corresponding relay contact channel.
 
 | Relay input | Arduino Mega | Function | Isolated COM/NO connection |
 |---|---|---|---|
-| IN1 | D3 | Temperature hot | Aurelia sensor pin 18 -> COM1; NO1 -> 150 kOhm -> sensor pin 15 |
-| IN2 | D2 | Temperature cold | Aurelia sensor pin 18 -> COM2; NO2 -> 200 kOhm -> sensor pin 15 |
+| IN1 | D3 | Temperature hot | Aurelia sensor pin 18 -> COM1; NO1 -> 5 kOhm -> sensor pin 15 |
+| IN2 | D2 | Temperature cold | Aurelia sensor pin 18 -> COM2; NO2 -> 150 kOhm -> sensor pin 15 |
 | IN3 | D4 | Water level full | Aurelia sensor pin 13 LP -> COM3; NO3 -> sensor pin 14 GND |
 | IN4 | D30 | Group 1 button 1 | BTN20 pin 1 -> COM4; NO4 -> BTN20 pin 5 |
 | IN5 | D31 | Group 1 button 2 | BTN20 pin 12 -> COM5; NO5 -> BTN20 pin 5 |
@@ -102,12 +102,12 @@ The Arduino, relay logic, detector logic and PC817 **input** grounds share the s
 
 ## Firmware And Verification Status
 
-The digital pin constants in `hil_firmware/hil_firmware.ino` match this map. The physical resistor order is IN1 / relay 1 = hot (150 kOhm) / D3 and IN2 / relay 2 = cold (200 kOhm) / D2, as clarified by the user's wiring photo. Firmware comments follow that order. Button inputs IN4-IN14 use D30-D40. The existing `G1_BUTTON1_ONLY = true` bench restriction remains in place; documenting all connections does not enable every button command.
+The digital pin constants in `hil_firmware/hil_firmware.ino` match this map. The physical resistor order is IN1 / relay 1 = hot (5 kOhm) / D3 and IN2 / relay 2 = cold (150 kOhm) / D2. Firmware comments follow that assignment. Button inputs IN4-IN14 use D30-D40. The existing `G1_BUTTON1_ONLY = true` bench restriction remains in place; documenting all connections does not enable every button command.
 
 Check the actual module ratings, shared logic-ground continuity, relay resistance states, PC817 isolation/jumpers and pulse acceptance before considering the design electrically validated. Original PDFs, measurement logs and the user's source drawing are supporting evidence rather than rewritten records of bench results.
 
 ## File Synchronization
 
-Current wiring references use relay 1 / IN1 / D3 with the selected 150 kOhm resistor and relay 2 / IN2 / D2 with 200 kOhm. All 14 COM/NO assignments are explicit above; relay 11 COM and relay 12 COM both go to BTN20 pin 16. Detector N1-N5 go to AC Neutral, while relay/detector logic power comes from the separate external 5 V supply. PC817 signal/ground pairs remain 26/25 and 23/22.
+Current wiring references use relay 1 / IN1 / D3 with the selected 5 kOhm resistor and relay 2 / IN2 / D2 with 150 kOhm. All 14 COM/NO assignments are explicit above; relay 11 COM and relay 12 COM both go to BTN20 pin 16. Detector N1-N5 go to AC Neutral, while relay/detector logic power comes from the separate external 5 V supply. PC817 signal/ground pairs remain 26/25 and 23/22.
 
 Superseded drawing archives and redundant PNG copies were removed. Current PDF exports and the user's Drawio source stay local and are excluded from Git; the repository keeps the current Markdown, SVG and Quartus sources. Manufacturer PDFs, original machine measurements and dated dashboard reviews are source/history records, not alternative current wiring instructions.

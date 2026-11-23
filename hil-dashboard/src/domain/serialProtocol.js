@@ -17,9 +17,9 @@
 export const FLOW_GOOD_HZ = 18.5;
 export const FLOW_NONE_HZ = 0;
 
-// Temperature sensor emulation resistor references (relay-selected)
-export const TEMP_COLD_KOHM = 200;  // cold = ~200 kOhm between pin 18 and pin 15
-export const TEMP_HOT_KOHM  = 150;  // hot  = ~150 kOhm
+// Nominal relay-selected resistance between Aurelia sensor pins 18 and 15.
+export const TEMP_COLD_KOHM = 150;
+export const TEMP_HOT_KOHM = 5;
 
 // Serial baud rate
 export const BAUD_RATE = 115200;

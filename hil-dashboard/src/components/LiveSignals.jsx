@@ -1,5 +1,6 @@
 import { AlignVerticalSpaceAround, Fan, Thermometer, Beaker, Waves, Gauge, ArrowRight, ArrowLeft, AlertTriangle, CheckCircle, HelpCircle } from 'lucide-react';
 import { useHil } from '../context/HilContext';
+import { TEMP_COLD_KOHM, TEMP_HOT_KOHM } from '../domain/serialProtocol';
 
 // ─── Evidence status badge ────────────────────────────────────────────────────
 const EvidenceBadge = ({ status }) => {
@@ -141,7 +142,7 @@ const LiveSignals = () => {
       name: 'Temperature Sensor (NTC)',
       direction: 'board_input',
       pin: 'Pin 18 - Pin 15 (resistor relay)',
-      interfaceMethod: 'Relay-selected resistor (200k cold / 150k hot)',
+      interfaceMethod: `Relay-selected resistor (${TEMP_COLD_KOHM} kΩ cold / ${TEMP_HOT_KOHM} kΩ hot)`,
       evidence: 'to_be_verified',
       value: simulatedInputs.temperature.toUpperCase(),
       valueColor: simulatedInputs.temperature === 'hot' ? 'text-red-400' : simulatedInputs.temperature === 'cold' ? 'text-blue-400' : 'text-yellow-400',

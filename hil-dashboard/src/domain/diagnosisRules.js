@@ -7,6 +7,8 @@
  *   // result: { rules, summary, highestSafetyLevel }
  */
 
+import { TEMP_COLD_KOHM } from './serialProtocol.js';
+
 export const EVIDENCE_TYPES = {
   CONFIRMED:        'confirmed',        // Directly measured and verified
   FOUND:            'found',            // Present in serial telemetry
@@ -35,7 +37,7 @@ const RULES = {
       condition: (m) => m.heater === false,
       cause: 'Heater demand did not activate after cold power-on with water level full.',
       likelyCauses: [
-        'NTC temperature sensor emulation circuit not reporting COLD (200 kOhm) correctly.',
+        `NTC temperature sensor emulation circuit not reporting COLD (${TEMP_COLD_KOHM} kOhm) correctly.`,
         'Water level probe (LP) relay circuit not reporting FULL (pin 13 to pin 14 contact).',
         'Board firmware not executing cold-start heater logic.',
         'Relay selected for COLD resistor value may have failed open.',
@@ -174,7 +176,7 @@ const RULES = {
       condition: (m, faultMode) => m.heaterNoRise === true || faultMode === 'heater_no_rise',
       cause: 'Heater demand is active but temperature reading stays COLD - heater_no_rise fault.',
       likelyCauses: [
-        'Temperature sensor emulation stuck on COLD (200 kOhm relay, fault mode active).',
+        `Temperature sensor emulation stuck on COLD (${TEMP_COLD_KOHM} kOhm relay, fault mode active).`,
         'NTC resistor relay not switching to HOT value despite heater command from board.',
         'Board firmware may not implement heater-no-rise fault detection.',
         'Isolated heater AC detector may not be confirming heater state correctly.',

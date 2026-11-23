@@ -144,8 +144,8 @@
 <text x="1416" y="466.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">LP_GND_P14</text>
 <text x="1112" y="307.1" font-family="Arial, sans-serif" font-size="9.331" font-weight="700" fill="#24292d">LOGIC SIDE</text>
 <text x="1352" y="307.1" font-family="Arial, sans-serif" font-size="9.331" font-weight="700" fill="#24292d">CONTACT SIDE</text>
-<text x="1112" y="514.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">CH2: 200k cold</text>
-<text x="1312" y="514.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">CH1: 150k hot</text>
+<text x="1112" y="514.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">CH2: 150k cold</text>
+<text x="1312" y="514.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">CH1: 5k hot</text>
 <text x="1112" y="546.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Same 16CH board; CH3: LP full</text>
 <rect x="1096" y="688" width="408" height="368" fill="white" stroke="#454b50" stroke-width="1.5"/>
 <rect x="1097" y="689" width="406" height="46" fill="#edf3f3"/>
