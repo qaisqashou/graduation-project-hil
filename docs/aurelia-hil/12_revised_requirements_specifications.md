@@ -9,6 +9,22 @@ This revision narrows the HIL requirements around two practical simulation direc
 
 The project will not attempt to emulate every espresso-machine electrical connection. A signal is included only when it can be generated, sensed, isolated, and logged using basic off-the-shelf controllers and interface components such as Arduino Mega, optocouplers, relay modules, resistor networks, isolated AC/DC input modules, DAC modules, or similar readily available parts.
 
+
+## Expanded Two-Semester Requirements
+
+The [shared scope](../project/TWO_SEMESTER_SCOPE.md) adds the following planned requirements. The original input/output constraints below still apply to the physical HIL system. The [current wiring map](20_current_wiring_map.md) takes precedence for selected channels and pending checks.
+
+| ID | Semester | Requirement / evidence |
+|---|---|---|
+| EMU-01 | 1 | Generate runnable board-emulation code from signal definitions, documentation and measured traces. Keep source data, prompts, versions and manual corrections. |
+| EMU-02 | 1 | Execute the emulator on separate hardware and connect through a suitable physical I/O adapter. Document electrical direction, levels and tested/bypassed stages. |
+| EMU-03 | 1 | Compare against real-board recordings not used for generation/tuning, with fixed initial states, sequences and timing tolerances. Report all mismatches. |
+| VIR-01 | 2 | Model the interface's logical mapping, communication and relevant timing in software and run the fully virtual Aurelia loop. |
+| GEN-01 | 2 | Demonstrate one additional board using its own measured data, signal profile and matching environment model. |
+
+The emulator models controller behavior. The machine simulation models the controlled process. Logical equivalence does not establish electrical equivalence, original firmware recovery or support for arbitrary boards. See the shared scope for proposed acceptance targets.
+
+
 ## Revised Scope Statement
 
 The physical hardware under test is the Nuova Simonelli Aurelia Plus main control board `04900714`. The pump, valves, heater, boiler, water path, flowmeters, level probe, pressure or temperature sensors, buttons, and machine behavior are simulated or electrically emulated.
@@ -121,4 +137,3 @@ The first prototype will focus on a limited signal set: brew button/contact emul
 
 Best regards,
 Muhammad Pasa and Qais Qashou
-

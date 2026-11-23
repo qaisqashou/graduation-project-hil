@@ -1,11 +1,29 @@
 {
   "version": 1,
   "skills": {
+    "arduino-cli-skill": {
+      "source": "wedsamuel1230/embedded-engineering-skills",
+      "sourceType": "github",
+      "skillPath": "skills/arduino-cli-skill/SKILL.md",
+      "computedHash": "5644ac3c75762dcc77115de6fba3b5295f0a0d41741b1b59c920ad735e452fc9"
+    },
     "markitdown": {
       "source": "jackspace/claudeskillz",
       "sourceType": "github",
       "skillPath": "skills/scientific-pkg-markitdown/SKILL.md",
       "computedHash": "507bd9d6b58dd42f08f4668b93a74b6f54b219ccf91deca8843d4e49ef86310f"
+    },
+    "systematic-debugging": {
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "skillPath": "skills/systematic-debugging/SKILL.md",
+      "computedHash": "b7b6e98c3bffe371893bdb69845ec61124a65b6a96313dc8d6a2bce4437b13eb"
+    },
+    "webapp-testing": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "skillPath": "skills/webapp-testing/SKILL.md",
+      "computedHash": "3f14af7f5690695209c22fbf8c8d133769a86d64892602c09bb13f135e14e857"
     }
   }
 }

@@ -2,6 +2,16 @@
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
+
+## Emulator Connection and Virtual Interface
+
+The [expanded scope](../project/TWO_SEMESTER_SCOPE.md) adds a generated controller as an alternative test subject in semester 1. Run it on separate execution hardware and define an I/O adapter for both the incoming sensor/button signals and outgoing board commands. Select one controller for a run; do not join real-board and emulator outputs.
+
+The existing AC detectors expect their rated input signals. Low-voltage GPIO cannot directly substitute for those inputs. Define a compatible adapter or documented low-voltage test boundary before connection. If a detector stage is bypassed, identify it as untested. This scope addition does not authorize new wiring or change the [canonical map](20_current_wiring_map.md).
+
+Semester 2's virtual interface is software for signal mappings, communication and relevant delays. It does not provide electrical isolation or prove the physical interface safe. The HIL firmware device and emulator execution device have distinct roles; their arrangement remains a design decision.
+
+
 ## Architecture
 
 The HIL rig uses the `04900714` main control board as the only real espresso-machine hardware. Everything normally connected around the board is simulated or electrically emulated.
@@ -107,5 +117,3 @@ The Arduino Mega acts only as the protected interface between the real control b
 | Measured voltage table | [05_signal_mapping_and_measurement.md](05_signal_mapping_and_measurement.md) |
 | Test logs | [08_ai_knowledge_base.md](08_ai_knowledge_base.md) |
 | Fault cases | [10_test_scenarios_and_fault_injection.md](10_test_scenarios_and_fault_injection.md) |
-
-

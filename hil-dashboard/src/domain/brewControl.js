@@ -1,7 +1,7 @@
 /**
  * Group button behaviour and brew preconditions for the Interactive Machine.
  *
- * Source: doc/aurelia-hil/14_machine_operation_scenarios.md and 07_simulation_model.md
+ * Source: docs/aurelia-hil/14_machine_operation_scenarios.md and 07_simulation_model.md
  *   - Power on -> refill (EVL + PM) until LP is satisfied -> heat until temperature reached -> READY.
  *   - Only a READY machine accepts a group selection.
  *   - Group brew: board opens EVx and turns PM on; the flowmeter pulses only while water flows
@@ -17,6 +17,14 @@ export const GROUP_BUTTONS = [
   { index: 3, label: 'Manual', mode: 'manual' },            // press to start, press again to stop
   { index: 4, label: 'Stop',   mode: 'stop' },              // always accepted, ends any delivery
 ];
+
+// Group 1, Button 1 uses a three-minute delivery; other buttons keep their defaults.
+export function getGroupButton(group, index) {
+  const button = GROUP_BUTTONS[index];
+  return group === 'g1' && index === 0
+    ? { ...button, flowMs: 180000 }
+    : button;
+}
 
 export const STOP_BUTTON_INDEX = 4;
 

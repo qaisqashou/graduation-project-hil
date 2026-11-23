@@ -2,7 +2,7 @@ import { createContext, useContext, useReducer, useEffect, useCallback, useRef }
 import { useSerial } from '../hooks/useSerial';
 import { CMD, buildSensorCommand, FLOW_GOOD_HZ, FLOW_NONE_HZ } from '../domain/serialProtocol';
 import {
-  GROUP_BUTTONS, GROUPS, STOP_BUTTON_INDEX,
+  getGroupButton, GROUPS, STOP_BUTTON_INDEX,
   VALVE_OPEN_TIMEOUT_MS, VALVE_CLOSE_TIMEOUT_MS, failedBrewChecks,
 } from '../domain/brewControl';
 
@@ -324,7 +324,7 @@ export function HilProvider({ children }) {
    * Returns { accepted, command, reasons } so the UI can show why a press was refused.
    */
   const pressGroupButton = useCallback((group, index) => {
-    const button = GROUP_BUTTONS[index];
+    const button = getGroupButton(group, index);
     const session = doseRef.current[group];
 
     // Stop is always accepted.

@@ -12,6 +12,8 @@
 
 ---
 
+> Scope updated 13 October 2026: use the [shared two-semester scope](TWO_SEMESTER_SCOPE.md). The investigation/status and measurement tables below are historical meeting-preparation snapshots, not current completion claims; use the [current wiring map](../aurelia-hil/20_current_wiring_map.md) for current connections and pending checks.
+
 ## 1. Purpose of This Meeting Package
 
 This document is prepared for the first meeting with the professor after the project idea was accepted. The goal is to show that the project has moved from idea stage into real investigation, documentation, and measurement planning.
@@ -95,7 +97,7 @@ The goal of this project is to build an **AI-assisted Hardware-in-the-Loop testi
 
 Instead of connecting the control board to the full physical coffee machine, the system keeps the **real control board** and replaces the machine components with a **software simulation** and **safe electrical emulator circuits**.
 
-The platform will help test board behavior, simulate sensors and actuators, inject faults, collect logs, and use AI to suggest troubleshooting steps.
+The platform will test board behavior, simulate machine components, inject faults, collect logs and use AI for troubleshooting. Semester 1 also includes AI-generated board-emulation code connected to the physical interface through an adapter. Semester 2 virtualizes the interface and extends the method to another board with suitable data.
 
 ### Target Hardware
 
@@ -107,21 +109,22 @@ The platform will help test board behavior, simulate sensors and actuators, inje
 | Board code | `04900714 / 8NS00714` |
 | Interface device | Arduino Mega |
 | Simulation host | Laptop first, Raspberry Pi optional |
-| AI role | Troubleshooting assistant and test-support module |
+| AI role | Evidence-based troubleshooting and generated board-emulation code, with independent validation |
 
 ### Main Idea
 
 ```text
-Real control board
-        |
-Protected electrical interface
-        |
-Arduino Mega
-        |
-Software simulation
-        |
-AI troubleshooting assistant
+Semester 1: real board OR generated emulator + physical adapter
+                          <-> Physical safe interface
+                          <-> Virtual espresso machine / dashboard
+
+Semester 2: board emulator <-> Virtual interface <-> Matching virtual machine
+
+Board data -> AI code generation -> Emulator -> Independent comparison
+Test logs -> AI troubleshooting -> Evidence-based explanation
 ```
+
+The generated emulator reproduces selected measured behavior, not original firmware. The physical adapter and virtual interface are different deliverables.
 
 ### Current Status
 
@@ -144,39 +147,14 @@ This page should contain one large diagram. It should be visual and easy to unde
 
 ### Recommended Diagram
 
-```text
-                           +-----------------------------+
-                           | AI Troubleshooting Assistant |
-                           | - Reads documentation       |
-                           | - Reads test logs           |
-                           | - Suggests fault causes     |
-                           +--------------^--------------+
-                                          |
-                                          |
-                           +--------------+--------------+
-                           | Coffee Machine Simulation   |
-                           | - Boiler level              |
-                           | - Pressure / temperature    |
-                           | - Flowmeter pulses          |
-                           | - Fault injection           |
-                           +--------------^--------------+
-                                          |
-                                  USB / Serial / API
-                                          |
-                           +--------------+--------------+
-                           | Arduino Mega Interface   |
-                           | - Reads board outputs       |
-                           | - Sends emulated inputs     |
-                           | - Logs signal states        |
-                           +--------------^--------------+
-                                          |
-                           Protected isolated circuits
-                                          |
-                           +--------------+--------------+
-                           | Real Control Board          |
-                           | Nuova Simonelli 04900714    |
-                           +-----------------------------+
-```
+Use the [two-semester architecture](TWO_SEMESTER_SCOPE.md#semester-split), showing:
+
+- Real board or generated emulator as alternative test subjects in semester 1.
+- A suitable physical I/O adapter for the emulator and the protected Arduino interface.
+- A separate virtual machine, dashboard, logger and evidence-based AI troubleshooting.
+- The virtual interface and another-board adaptation in semester 2.
+
+Label the emulator separately from the machine simulation. Do not imply that low-voltage emulator outputs can directly replace AC detector inputs.
 
 ### Signals to Show Around the Diagram
 
@@ -306,6 +284,9 @@ This page is important because the full project can become too large. The profes
 | Basic heater/pressure logic | Include only if safe signal mapping is confirmed |
 | Test logging | Record expected and actual signal behavior |
 | AI troubleshooting | Explain likely fault causes from logs and known rules |
+| AI-generated board emulator | Runnable code for selected measured controller behavior |
+| Physical emulator adapter | Separate execution hardware communicates through the physical safe interface |
+| Independent comparison | Compare real-board and emulator sequences/timing using recordings not used for generation |
 
 ### Not Included in First Prototype
 
@@ -330,6 +311,8 @@ The first strong demo should be:
 6. Board completes or stops the dosing cycle.
 7. System logs the test.
 8. AI explains whether behavior was normal or abnormal.
+9. Show generated emulator code and select it as the alternative controller through its adapter.
+10. Repeat matched normal/fault scenarios and show independent event/timing comparisons.
 
 ---
 
@@ -374,35 +357,9 @@ Low-voltage / MCU / laptop side
 
 ## 10. Timeline / Gantt Chart
 
-Use a simple chart. It does not need to be complex.
+Use the [semester 1 schedule](TWO_SEMESTER_SCOPE.md#semester-1-schedule), retaining the presentation's 13 January 2027 demo target. It includes real-board HIL, data capture, AI troubleshooting, generated emulator code, execution hardware/adapter and independent validation.
 
-### Suggested Timeline
-
-| Phase | Work | Duration |
-|---|---|---|
-| Phase 1 | Finalize documentation and professor-approved scope | Week 1 |
-| Phase 2 | Board photos, connector map, and signal measurement | Weeks 1-2 |
-| Phase 3 | Safe interface circuit design | Weeks 2-3 |
-| Phase 4 | Arduino Mega firmware for signal reading/emulation | Weeks 3-5 |
-| Phase 5 | Coffee machine simulation model | Weeks 4-6 |
-| Phase 6 | AI knowledge base and troubleshooting rules | Weeks 5-7 |
-| Phase 7 | Fault injection and test logging | Weeks 7-8 |
-| Phase 8 | Final demo, report, and presentation | Weeks 9-10 |
-
-### Visual Version
-
-You can convert the table into this style in the PDF:
-
-```text
-Phase 1: Documentation        [###-------]
-Phase 2: Measurement          [####------]
-Phase 3: Interface Circuit    [--###-----]
-Phase 4: Firmware             [---####---]
-Phase 5: Simulation           [----####--]
-Phase 6: AI Assistant         [-----###--]
-Phase 7: Testing              [-------##-]
-Phase 8: Final Report/Demo    [--------##]
-```
+Semester 2 milestones are virtual-interface modeling, fully virtual Aurelia integration, physical/virtual comparison, another-board adaptation and final validation. Calendar dates are not fixed here.
 
 ---
 
@@ -414,10 +371,11 @@ Prepare these questions and ask them near the end of the meeting.
 2. Should the first prototype focus only on Group 1 first, then expand to Group 2?
 3. Is Arduino Mega acceptable as the interface device, or should we use Raspberry Pi directly?
 4. How much AI functionality is expected for the final evaluation?
-5. Should the AI focus more on troubleshooting, automatic test generation, or both?
+5. Which measured behaviors must AI-generated code reproduce, and how should independent timing/sequence comparisons be assessed?
 6. Is it acceptable to exclude display emulation from the first prototype?
 7. What minimum demo would you like to see in the next meeting?
-8. Should the final project emphasize embedded systems, AI, or testing methodology more strongly?
+8. Which additional board or measured dataset is suitable for semester 2?
+9. Which execution hardware and I/O adapter should connect the generated emulator to the physical interface?
 
 ---
 
@@ -450,8 +408,10 @@ After the project idea was accepted, we started converting it into a practical p
 We selected the Nuova Simonelli Aurelia control board as the target board and collected the
 manuals, electrical diagrams, parts references, and board photos.
 
-Our current plan is to keep only the real control board as physical hardware and simulate the
-rest of the espresso machine using Arduino Mega, a software model, and safe isolation circuits.
+In semester 1, the real control board is tested through a physical protected interface and a
+virtual machine. AI uses recorded data to generate board-emulation code, which we connect
+through an adapter and compare with separate real-board tests. In semester 2, we virtualize
+the interface and apply the method to another board using its own data and machine model.
 
 Before wiring anything, we want to confirm the project scope, the first prototype features, and
 the expected level of AI functionality.
@@ -533,4 +493,3 @@ the interface circuit.
 ```
 
 This message shows that the project is organized, realistic, and ready for the next stage.
-

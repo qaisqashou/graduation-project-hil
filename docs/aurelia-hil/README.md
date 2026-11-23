@@ -1,10 +1,16 @@
 # ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards
 
-This folder separates the project data into focused Markdown files. The original combined table remains available at [Aurelia_MCD_Project_Data_Table.md](../Aurelia_MCD_Project_Data_Table.md), but this folder is intended to be easier to review, update, and use during implementation.
+This folder separates the project data into focused Markdown files. The original combined table remains available at [Aurelia_MCD_Project_Data_Table.md](Aurelia_MCD_Project_Data_Table.md), but this folder is intended to be easier to review, update, and use during implementation.
 
 Current/original wiring authority: [20_current_wiring_map.md](20_current_wiring_map.md). Use its selected connections when implementing or reviewing the rig.
 
+The [circuit connection audit](CIRCUIT_CONNECTIONS.md) lists each terminal pair, the user’s wiring corrections, and the drawing discrepancies that still need a bench check.
+
 Current diagrams: [Quartus sheets and SVG previews](quartus-blueprint/README.md), [relay wiring guide](relay_module_wiring.svg), and [AC detector wiring guide](ac_detector_wiring.svg). The repository keeps editable/text diagram sources; local Drawio files, PDF exports, raster copies and generated caches are excluded from Git. Superseded drawing archives and redundant PNG copies were removed. Original manufacturer PDFs and measurement records remain supporting evidence.
+
+## Expanded Project Scope
+
+See the [two-semester scope](../project/TWO_SEMESTER_SCOPE.md). Semester 1 retains physical HIL and AI troubleshooting and adds generated board emulation through a physical adapter. Semester 2 adds the virtual interface, fully virtual testing and another-board demonstration. New emulator features remain planned work; existing wiring and bench-verification requirements still apply.
 
 ## Document Map
 
@@ -38,7 +44,7 @@ Current diagrams: [Quartus sheets and SVG previews](quartus-blueprint/README.md)
 | Target machine | Nuova Simonelli Aurelia MCD, 2 group project target. |
 | Machine source | MCD spare-parts book version 09-2019, older Aurelia Plus parts data, user screenshot, Aurelia manuals, and electrical diagrams. |
 | Control board | Physical board sticker photos dated 2026-08-26 confirm board code `04900714`; screenshot and older Aurelia parts data identify it as an Aurelia Plus 3/4GR main electronic unit. Key 2-group HIL pins are now measured and documented. |
-| Physical HIL hardware | Only the `04900714` main control board is real hardware in the test rig. The pump, valves, heater, flowmeters, level probe, pressure feedback, temperature feedback, buttons, and machine behavior are simulated or emulated through protected interface circuits. |
+| Physical HIL hardware | The `04900714` board is the only original machine component required for the test loop; Arduino, interface circuits and the host are physical test equipment. The pump, valves, heater, flowmeters, level probe, pressure feedback, temperature feedback, buttons, and machine behavior are simulated or emulated through protected interface circuits. |
 | Current wiring scope | Document 20 includes five AC detector channels, two PC817 channels and 14 relay channels on one board (temperature, level and 11 buttons). Firmware currently limits bench button commands to Group 1 button 1; steam/service controls remain outside this map. |
 | Out of first prototype scope | Display emulation, service/programming buttons, extra optional function buttons, and dead-battery behavior. The real display may stay connected only as a visual diagnostic output. |
 | Professor-feedback scope | Include only board inputs and outputs that can be generated, sensed, isolated, and logged using practical off-the-shelf controllers and interface components. |
@@ -52,11 +58,10 @@ Current diagrams: [Quartus sheets and SVG previews](quartus-blueprint/README.md)
 3. Measure each board output and input electrical behavior with no real machine loads or sensors connected.
 4. Build one simulated loop first: emulate Group 1 button input, read isolated `EV1` and pump outputs, then generate flowmeter pulses.
 5. Add boiler level, fill valve, and heater/pressure emulation after the first brew loop is stable.
-6. Feed all measurement results into the AI knowledge base and troubleshooting rules.
+6. Feed measurement results into the AI knowledge base and troubleshooting rules.
+7. Generate the board emulator and test it through a documented physical adapter in semester 1.
+8. Validate against separate recordings before modeling the virtual interface and adapting another board in semester 2.
 
 ## Source Caution
 
 The PDF text was extracted automatically. Some text is clean, but some older PDFs have OCR spacing and character issues. Use these Markdown files as the project working base, then visually confirm critical facts in the original PDFs before final report submission or hardware wiring.
-
-
-

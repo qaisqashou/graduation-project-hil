@@ -1,6 +1,6 @@
 # nuova-simonelli-aurelia-mcd-71691
 
-Source PDF: `doc/PDF/nuova-simonelli-aurelia-mcd-71691.pdf`
+Source PDF: `docs/references/manuals/nuova-simonelli-aurelia-mcd-71691.pdf`
 Output generated: 2026-07-03
 Primary converter: MarkItDown
 Selected converter: pymupdf4llm fallback

@@ -174,7 +174,8 @@ const InteractiveMachine = () => {
           A physical representation of the Nuova Simonelli. Click the group buttons to send hardware commands.
           The water flow and digital display are driven directly by the Arduino's returned telemetry (EV1, EV2, PM).
           A group only starts when the machine is ready; the flowmeter pulses while the valve and pump are on
-          (Single 4 s, Double 8 s, Long 12 s, Manual until pressed again, Stop ends delivery).
+          (Group 1 Button 1 / Single: 3 min; Group 2 Single: 4 s; Double: 8 s; Long: 12 s;
+          Manual until pressed again; Stop ends delivery early).
         </p>
       </div>
 

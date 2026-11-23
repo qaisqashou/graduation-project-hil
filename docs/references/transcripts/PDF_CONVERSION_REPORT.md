@@ -6,7 +6,7 @@ Generated: 2026-07-03
 
 - Project root searched: `C:\Users\qaisj\Desktop\graduation project`
 - PDF files found: 7
-- Markdown output folder: `doc/PDF/MD`
+- Markdown output folder: `docs/references/transcripts`
 - Original PDF files were not deleted or modified.
 - MarkItDown was used as the primary converter. PyMuPDF4LLM was used as a fallback comparison converter.
 
@@ -14,13 +14,13 @@ Generated: 2026-07-03
 
 | # | Converted PDF | Output Markdown | Pages | Selected Converter | Missing Images/Tables/Diagrams | Pages That May Need Manual Review |
 |---|---|---|---:|---|---|---|
-| 1 | `doc/PDF/732676111-Simonelli-Group-Part-Price-List-2023.pdf` | `doc/PDF/MD/732676111-Simonelli-Group-Part-Price-List-2023.md` | 62 | pymupdf4llm fallback | Images on pages 1 | 1 |
-| 2 | `doc/PDF/Aurelia 2 group Spec Sheet.pdf` | `doc/PDF/MD/Aurelia 2 group Spec Sheet.md` | 1 | pymupdf4llm fallback | Images on pages 1; Vector diagrams/drawings on pages 1 | 1 |
-| 3 | `doc/PDF/Aurelia 2008-02-12.pdf` | `doc/PDF/MD/Aurelia 2008-02-12.md` | 17 | pymupdf4llm fallback | Images on pages 1-2; Vector diagrams/drawings on pages 3-17; Detected tables/layouts on pages 3-17 | 1-17 |
-| 4 | `doc/PDF/aurelia electrical.pdf` | `doc/PDF/MD/aurelia electrical.md` | 3 | pymupdf4llm fallback | Images on pages 1-3; Vector diagrams/drawings on pages 1-3; Detected tables/layouts on pages 1-3 | 1-3 |
-| 5 | `doc/PDF/Aurelia User Manual (other one).pdf` | `doc/PDF/MD/Aurelia User Manual (other one).md` | 36 | pymupdf4llm fallback | Images on pages 1-36; Vector diagrams/drawings on pages 2-3, 5-36; Detected tables/layouts on pages 2, 6, 10, 12-13, 18, 23-24, 28-35 | 1-36 |
-| 6 | `doc/PDF/Aurelia User Manual.pdf` | `doc/PDF/MD/Aurelia User Manual.md` | 36 | pymupdf4llm fallback | Images on pages 1-36; Vector diagrams/drawings on pages 2-3, 5-36; Detected tables/layouts on pages 2, 6, 10, 12-13, 18, 23-24, 28-35 | 1-36 |
-| 7 | `doc/PDF/nuova-simonelli-aurelia-mcd-71691.pdf` | `doc/PDF/MD/nuova-simonelli-aurelia-mcd-71691.md` | 17 | pymupdf4llm fallback | Images on pages 1-2, 4; Vector diagrams/drawings on pages 3-17; Detected tables/layouts on pages 1, 5-6, 8, 10, 13-17 | 1-17 |
+| 1 | `docs/references/manuals/732676111-Simonelli-Group-Part-Price-List-2023.pdf` | `docs/references/transcripts/732676111-Simonelli-Group-Part-Price-List-2023.md` | 62 | pymupdf4llm fallback | Images on pages 1 | 1 |
+| 2 | `docs/references/manuals/Aurelia 2 group Spec Sheet.pdf` | `docs/references/transcripts/Aurelia 2 group Spec Sheet.md` | 1 | pymupdf4llm fallback | Images on pages 1; Vector diagrams/drawings on pages 1 | 1 |
+| 3 | `docs/references/manuals/Aurelia 2008-02-12.pdf` | `docs/references/transcripts/Aurelia 2008-02-12.md` | 17 | pymupdf4llm fallback | Images on pages 1-2; Vector diagrams/drawings on pages 3-17; Detected tables/layouts on pages 3-17 | 1-17 |
+| 4 | `docs/references/manuals/aurelia electrical.pdf` | `docs/references/transcripts/aurelia electrical.md` | 3 | pymupdf4llm fallback | Images on pages 1-3; Vector diagrams/drawings on pages 1-3; Detected tables/layouts on pages 1-3 | 1-3 |
+| 5 | `docs/references/manuals/Aurelia User Manual (other one).pdf` | `docs/references/transcripts/Aurelia User Manual (other one).md` | 36 | pymupdf4llm fallback | Images on pages 1-36; Vector diagrams/drawings on pages 2-3, 5-36; Detected tables/layouts on pages 2, 6, 10, 12-13, 18, 23-24, 28-35 | 1-36 |
+| 6 | `docs/references/manuals/Aurelia User Manual.pdf` | `docs/references/transcripts/Aurelia User Manual.md` | 36 | pymupdf4llm fallback | Images on pages 1-36; Vector diagrams/drawings on pages 2-3, 5-36; Detected tables/layouts on pages 2, 6, 10, 12-13, 18, 23-24, 28-35 | 1-36 |
+| 7 | `docs/references/manuals/nuova-simonelli-aurelia-mcd-71691.pdf` | `docs/references/transcripts/nuova-simonelli-aurelia-mcd-71691.md` | 17 | pymupdf4llm fallback | Images on pages 1-2, 4; Vector diagrams/drawings on pages 3-17; Detected tables/layouts on pages 1, 5-6, 8, 10, 13-17 | 1-17 |
 
 ## Converter Comparison
 

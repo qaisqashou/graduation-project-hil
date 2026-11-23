@@ -2,13 +2,15 @@
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
+> Scope updated 13 October 2026: [Two-semester scope](../project/TWO_SEMESTER_SCOPE.md). Existing source/measurement rows retain their recorded evidence status. For current physical connections and pending checks use [document 20](20_current_wiring_map.md).
+
 ## Update Note
 
-This version was updated after checking the converted PDFs in `doc/PDF/MD` and extracted text in `tmp/pdfs`. The PDF check confirms several machine specifications, MCD part codes, wiring-harness part codes, component names, and manual alarm messages that were previously only general or unclear.
+This version was updated after checking the converted PDFs in `docs/references/transcripts` and extracted text in `tmp/pdfs`. The PDF check confirms several machine specifications, MCD part codes, wiring-harness part codes, component names, and manual alarm messages that were previously only general or unclear.
 
 Latest board decision: the selected main board is now `04900714` (`8NS00714` in the user-provided screenshot), described as a Nuova Simonelli Aurelia Plus electronic device / main electronic unit for 3/4 groups at 230VAC 50/60Hz. The older `04900814` Digit Plus board remains comparison evidence only.
 
-Latest HIL scope decision: only the `04900714` main board is real hardware in the test rig. The pump, solenoid valves, heater, boiler, water path, flowmeters, level probe, pressure feedback, temperature feedback, touchpad/buttons, and machine behavior are simulated or emulated through protected interface circuits.
+Latest HIL scope decision: the `04900714` main board is the only original espresso-machine component required in the loop; Arduino, protected circuits and the host are physical test equipment. The pump, solenoid valves, heater, boiler, water path, flowmeters, level probe, pressure feedback, temperature feedback, touchpad/buttons, and machine behavior are simulated or emulated through protected interface circuits.
 
 Important: the PDFs still do **not** provide the exact PCB connector pinout, safe board test points, measured signal voltage levels, flowmeter pulse format, or safe Arduino Mega interface circuit. Those items must still be verified from the real board, wiring harness, and measurements before any Arduino Mega or emulator hardware connection.
 
@@ -56,11 +58,14 @@ These are the details that are already known and can be used directly in the pro
 | Public Documents | 2 group spec sheet | Aurelia 2 Group Spec Sheet | Found | Found | Confirms 208-240 V range, 4500 W, 21 A, water flow, pressure, size, and weight |
 | Public Documents | Brochure | General machine information | Found / low priority | Optional | Not important for troubleshooting |
 | Project Architecture | Main concept | Real control board connected to simulated machine/emulator interface | Confirmed project idea | Confirmed | Hardware-in-the-loop testing |
-| Project Architecture | Physical HIL hardware | Only board `04900714` is physical; all surrounding sensors and loads are simulated/emulated | User-confirmed project decision | Confirmed | Keeps the prototype focused on board behavior without requiring the full machine |
+| Project Architecture | Physical HIL hardware | Board `04900714` is the original machine component under test; surrounding sensors/loads are emulated and the test interface remains physical | User-confirmed project decision | Confirmed | Keeps the prototype focused on board behavior without requiring the full machine |
 | Project Architecture | Interface device | Arduino Mega | Planned | To be implemented | Bridge between control board and simulation |
 | Project Architecture | Computer | Laptop first, Raspberry Pi optional | Planned | To be implemented | Runs simulation and AI assistant |
 | Project Architecture | Communication | USB Serial | Planned | To be implemented | Sends data between Arduino Mega and computer |
-| Project Architecture | AI assistant | Chatbot using machine data, board data, wiring data, and test logs | Planned | To be implemented | Gives troubleshooting guidance |
+| Project Architecture | AI assistant | Evidence-based troubleshooting plus board-emulation code generation from documents, signal definitions and measured traces | Planned | To be implemented | Explain faults and produce code for independent validation |
+| Project Architecture | Board emulator and adapter | Semester 1: runnable generated code on separate hardware connected to the physical interface through a suitable I/O adapter | Expanded scope | To be implemented | Compare selected behavior with real-board tests |
+| Project Architecture | Virtual interface | Semester 2: software signal mapping, communication and relevant timing | Expanded scope | To be implemented | Fully virtual tests with the generated controller |
+| Project Architecture | Another-board workflow | Semester 2: new board data, profile and matching machine model | Expanded scope | To be implemented | Demonstrate reuse with independent validation |
 | Project Architecture | Simulation type | Coffee machine digital twin / virtual machine | Planned | To be implemented | Replaces the complete physical machine during testing |
 | Safety Rule | High voltage handling | Do not connect 208-240 V, 220 V, 230 V, pump, heater, relay, or solenoid load wiring directly to Arduino Mega, Raspberry Pi, USB, or laptop. In the HIL rig, read board commands through isolation and emulate loads instead. | Required; supported by spec sheet and part voltage ratings | Confirmed | Prevents damage and danger |
 
@@ -96,7 +101,7 @@ For the 2-group Aurelia MCD machine, **EV1** and **EV2** are the main group sole
 
 ## 2A. PDF Cross-Check Findings
 
-These rows show data that was found in the PDFs after checking `doc/PDF/MD` and `tmp/pdfs`. A row marked "Found" means the part name/code or manual message exists in the PDFs. It does **not** mean the board connector, pin, live voltage, or safe test point is already known.
+These rows show data that was found in the PDFs after checking `docs/references/transcripts` and `tmp/pdfs`. A row marked "Found" means the part name/code or manual message exists in the PDFs. It does **not** mean the board connector, pin, live voltage, or safe test point is already known.
 
 | Area | PDF-Confirmed Data | Source | Status After PDF Check | Remaining Work |
 |---|---|---|---|---|
@@ -189,7 +194,11 @@ These are the things you still need to create, measure, or collect before buildi
 | Missing Data | Simulation software | Visual/logic simulation of the Aurelia 2GR prototype | Python, C#, web app, or other platform | High | Not implemented yet | To be implemented | Main software output |
 | Missing Data | AI knowledge base | Machine data, board data, wiring, parts, errors, test logs, rules | Markdown / JSON / database | High | Converted Markdown PDFs and this table are a starting source; final structured KB still must be created | To be created | AI assistant data source |
 | Missing Data | Test report generator | Expected vs actual behavior and fault suggestions | Logs + AI processing | Medium | Not implemented yet | To be implemented | Final project evaluation output |
-| Missing Data | Final documentation | Report, system architecture, test cases, wiring diagrams | Project writing | Medium | Helper docs exist, but final submission report and verified wiring diagrams still must be written | To be created | Graduation submission |
+| Missing Data | Board emulator and physical adapter | Generated source, generation record, separate execution hardware and adapter | Semester 1 plan | To be implemented |
+| Independent validation report | Separate real-board recordings, event/timing comparison and mismatches | Semester 1 plan | To be created |
+| Virtual interface | Software interface and fully virtual Aurelia loop | Semester 2 plan | To be implemented |
+| Another-board demonstration | Board-specific dataset, signal profile, environment and validation | Semester 2 plan | To be implemented |
+| Final documentation | Report, system architecture, test cases, wiring diagrams | Project writing | Medium | Helper docs exist, but final submission report and verified wiring diagrams still must be written | To be created | Graduation submission |
 
 ---
 
@@ -284,11 +293,3 @@ These are not fully verified yet. They are initial rules that must be validated 
 | Wiring diagrams | Board-to-interface and interface-to-computer diagrams | To create | To be created |
 | Test report generator | Expected vs actual behavior and fault suggestions | Planned | To be implemented |
 | Final documentation | Project report, wiring diagrams, architecture, test cases | Helper Markdown exists; final verified report and diagrams still to create | To be created |
-
-
-
-
-
-
-
-

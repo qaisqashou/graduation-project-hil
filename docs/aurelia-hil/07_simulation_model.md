@@ -1,6 +1,20 @@
-﻿# Simulation Model
+# Simulation Model
 
 The simulation replaces the complete physical espresso machine while the real `04900714` control board remains connected through the protected interface. No real pump, solenoid valves, heater, boiler, flowmeters, level probe, pressure sensor, temperature sensor, touchpad, buttons, or water path is required for the HIL prototype.
+
+
+## Controller, Interface and Machine Model Boundaries
+
+Under the [two-semester scope](../project/TWO_SEMESTER_SCOPE.md), the machine model below remains separate from the generated board emulator. The emulator maps sensor/button inputs to controller outputs; the machine model reacts to those outputs and produces feedback.
+
+| Mode | Controller | Interface | Environment |
+|---|---|---|---|
+| `real_hil` | Real board | Physical protected Arduino interface | Virtual espresso machine |
+| `emulator_physical` | Generated emulator on separate hardware | Suitable I/O adapter and physical interface | Same virtual espresso machine |
+| `emulator_virtual` | Generated emulator | Software interface model | Matching virtual machine |
+
+The first two modes are semester 1 deliverables. The third belongs to semester 2. Reuse scenario IDs, initial-state/configuration definitions and logging semantics. Model logical conversions, active levels, protocol messages and relevant delays in the virtual interface. It provides no physical isolation. A second board requires its own signal profile and, where necessary, a different machine model.
+
 
 ## Core State Variables
 
@@ -99,5 +113,3 @@ The simulation is good enough for the first demo when it can:
 7. Export logs that the AI assistant can read.
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
-
-

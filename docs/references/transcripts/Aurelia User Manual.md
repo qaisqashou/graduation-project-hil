@@ -1,6 +1,6 @@
-# Aurelia User Manual (other one)
+# Aurelia User Manual
 
-Source PDF: `doc/PDF/Aurelia User Manual (other one).pdf`
+Source PDF: `docs/references/manuals/Aurelia User Manual.pdf`
 Output generated: 2026-07-03
 Primary converter: MarkItDown
 Selected converter: pymupdf4llm fallback

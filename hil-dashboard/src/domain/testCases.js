@@ -1,6 +1,6 @@
 /**
  * HIL Demo Test Cases
- * Source: PROJECT_OVERVIEW.md, 10_test_scenarios_and_fault_injection.md
+ * Source: docs/project/PROJECT_OVERVIEW.md, 10_test_scenarios_and_fault_injection.md
  *
  * Each test case has:
  *   id            - unique test identifier

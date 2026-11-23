@@ -7,7 +7,7 @@
 | Brand | Nuova Simonelli | Confirmed | User context and PDFs |
 | Machine family | Aurelia | Confirmed | User manual, spec sheet, parts books |
 | Project version | Aurelia MCD | Confirmed | MCD spare-parts book |
-| MCD parts book version | 09-2019 | Found | [nuova-simonelli-aurelia-mcd-71691.pdf](../PDF/nuova-simonelli-aurelia-mcd-71691.pdf) |
+| MCD parts book version | 09-2019 | Found | [nuova-simonelli-aurelia-mcd-71691.pdf](../references/manuals/nuova-simonelli-aurelia-mcd-71691.pdf) |
 | Group count for project | 2 group | User-confirmed | Current project scope |
 | Control-board code under test | `04900714` | Physically confirmed from board sticker photos | User-provided photos dated 2026-08-26, previous screenshot, and Aurelia 2008 parts book |
 | Project method | Hardware-in-the-loop testing | Confirmed project concept | Existing project document |
@@ -19,7 +19,7 @@
 
 | Specification | Value | Status | Source |
 |---|---|---|---|
-| Electrical supply | 220 V, voltage range 208-240 V | Found | [Aurelia 2 group Spec Sheet.pdf](../PDF/Aurelia%202%20group%20Spec%20Sheet.pdf) |
+| Electrical supply | 220 V, voltage range 208-240 V | Found | [Aurelia 2 group Spec Sheet.pdf](../references/manuals/Aurelia%202%20group%20Spec%20Sheet.pdf) |
 | Power | 4500 W | Found | Spec sheet and user manual |
 | Current draw | 21 A | Found | Spec sheet |
 | Receptacle | NEMA L6-30 twist | Found | Spec sheet |
@@ -30,7 +30,7 @@
 | Counter space | 31 in width, 22 in depth, 21 in height | Found | Spec sheet |
 | Machine weight | 195 lb | Found | Spec sheet |
 | Shipping size and weight | 34 in width, 25 in depth, 27 in height, 205 lb | Found | Spec sheet |
-| User manual net weight | 74 kg / 136 lb for 2 groups | Found, verify formatting | [Aurelia User Manual.pdf](../PDF/Aurelia%20User%20Manual.pdf) |
+| User manual net weight | 74 kg / 136 lb for 2 groups | Found, verify formatting | [Aurelia User Manual.pdf](../references/manuals/Aurelia%20User%20Manual.pdf) |
 | User manual gross weight | 80 kg / 176 lb for 2 groups | Found, verify formatting | User manual |
 
 ## Project Assumptions

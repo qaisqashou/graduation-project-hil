@@ -14,7 +14,20 @@ build/
 # Local tooling and temporary work
 .codex/
 .agents/
+# Local Claude Code links to installed skill packages and their shared references
+/.claude/skills/systematic-debugging/
+/.claude/skills/arduino-cli-skill/
+/.claude/skills/webapp-testing/
+/.claude/docs/
 tmp/
+
+# Generated diagram assets and presentation drafts
+/output/
+
+# Local presentation export, university template and Office lock files
+/docs/presentations/ECB-HIL-AI_First_Presentation.pdf
+/docs/presentations/GTU_graduate_project_presentation_template.pptx
+~$*
 
 # Logs
 *.log
@@ -23,13 +36,14 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Local wiring exports and raster copies; commit editable/text diagram sources
-/Circuit_Connections.drawio
-/Circuit_Connections.drawio.pdf
-/doc/PDF/conections.pdf
-/doc/PDF/archive/
-/doc/aurelia-hil/archive/
-/doc/aurelia-hil/*_wiring.png
+# Local Drawio wiring files, exports and raster copies
+/docs/aurelia-hil/drawings/Circuit_Connections.drawio
+/docs/aurelia-hil/drawings/Circuit_Connections.drawio.xml
+/docs/aurelia-hil/drawings/Circuit_Connections.drawio.pdf
+/docs/aurelia-hil/drawings/conections.pdf
+/docs/references/manuals/archive/
+/docs/aurelia-hil/archive/
+/docs/aurelia-hil/*_wiring.png
 
 # OS/editor files
 .DS_Store

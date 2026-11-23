@@ -1,6 +1,6 @@
 # 732676111-Simonelli-Group-Part-Price-List-2023
 
-Source PDF: `doc/PDF/732676111-Simonelli-Group-Part-Price-List-2023.pdf`
+Source PDF: `docs/references/manuals/732676111-Simonelli-Group-Part-Price-List-2023.pdf`
 Output generated: 2026-07-03
 Primary converter: MarkItDown
 Selected converter: pymupdf4llm fallback

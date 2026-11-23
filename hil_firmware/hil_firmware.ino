@@ -3,7 +3,7 @@
 // ==============================================================================
 // ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards
 // Arduino Mega HIL Firmware (Ready for Real Board G1_BREW_001 Test)
-// Canonical connections: doc/aurelia-hil/20_current_wiring_map.md
+// Canonical connections: docs/aurelia-hil/20_current_wiring_map.md
 // PC817 CH1 OUT/G -> board P26/P25; CH2 OUT/G -> P23/P22.
 // Output topology/jumpers and pulse acceptance still require bench verification.
 // ==============================================================================
@@ -69,9 +69,14 @@ unsigned long lastFlow1Toggle = 0;
 unsigned long lastFlow2Toggle = 0;
 bool flow1State = false;
 bool flow2State = false;
-const unsigned long FLOW_TOGGLE_MS = 27; // 18.5 Hz = 54ms total period -> toggle every 27ms
+// TEMPORARY DIAGNOSTIC: both flow channels toggle every 2 seconds (0.25 Hz).
+// Telemetry still reports the requested nominal 18.5 Hz, not this test frequency.
+// Restore 27 ms (approximately 18.5 Hz) after checking IN/G and OUT/G in DC volts.
+const unsigned long FLOW_TOGGLE_MS = 2000;
 
 // --- Button Press Timers (Non-blocking, one per relay) ---
+// This 250 ms timer only releases the button contact; it does not end water flow.
+// Brew durations are controlled by the dashboard (brewControl.js), not this timer.
 // Each relay is timed on its own so presses on different buttons can overlap
 // (e.g. an automatic G1 Stop while a G2 button is being pressed).
 const int BTN_PINS[] = {
@@ -263,6 +268,7 @@ void loop() {
   // =========================================================
   // 2. Generate Non-Blocking Flowmeter Pulses
   // =========================================================
+  // No duration cutoff here: pulses continue until set_flow1/set_flow2 changes from "good".
   if (current_flow1_state == "good" && (currentMillis - lastFlow1Toggle >= FLOW_TOGGLE_MS)) {
     lastFlow1Toggle = currentMillis;
     flow1State = !flow1State;

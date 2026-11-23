@@ -4,6 +4,18 @@
 
 The AI assistant should not answer from vague memory. It should answer from structured project data, measured signals, source PDFs, and test logs.
 
+
+## Two AI Roles and Generation Evidence
+
+Both roles belong to semester 1: troubleshooting and board-emulation code generation. Semester 2 reuses them with a virtual interface and another board. See the [shared scope](../project/TWO_SEMESTER_SCOPE.md).
+
+For code generation, store board identity/revision, signal direction/type/active state, initial conditions, timestamped input/output traces, scenario/fault definitions and source confidence. Keep model/prompt versions, generated code, manual edits and execution configuration. Label generated outputs as simulated, never measured.
+
+Split complete recordings into generation/tuning and independent validation sets. Do not expose the reserved final set to the generator or use it for repeated tuning. Evaluate state transitions, pulse counts where relevant, timeouts and output sequencing, with capture resolution documented. The AI-generated emulator must react to inputs; replaying a recorded output trace is not sufficient.
+
+Provide a per-board profile for another board. The profile and matching machine/environment model must be adapted and validated. The new generation pipeline is planned functionality, not an existing implemented capability.
+
+
 ## Knowledge Sources
 
 | Source | What It Provides | Trust Level |
@@ -43,7 +55,7 @@ knowledge_base/
     test_logs/
 ```
 
-This folder does not need to exist immediately. The files in `doc/aurelia-hil/` can be the starting point.
+This folder does not need to exist immediately. The files in `docs/aurelia-hil/` can be the starting point.
 
 ## Evidence Status Labels
 
@@ -113,4 +125,3 @@ Likely diagnosis:
 | 4 | Board flowmeter input damaged | Test known-good pulse source after wiring is verified. |
 
 Confidence stays medium until the flowmeter signal voltage and pulse format are measured.
-

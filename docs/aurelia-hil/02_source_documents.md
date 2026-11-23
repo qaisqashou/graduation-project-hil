@@ -4,13 +4,13 @@
 
 | PDF | Main Use In Project | Reliability For HIL |
 |---|---|---|
-| [nuova-simonelli-aurelia-mcd-71691.pdf](../PDF/nuova-simonelli-aurelia-mcd-71691.pdf) | MCD 09-2019 spare-parts book, major part codes, 2GR/3GR model distinctions. | High for part names and part numbers; low for PCB pinout. |
-| [aurelia electrical.pdf](../PDF/aurelia%20electrical.pdf) | Electrical symbol legend for Aurelia S, Plus, and V diagrams. | High for signal code meanings; medium for exact project model because it is family-level. |
-| [Aurelia User Manual.pdf](../PDF/Aurelia%20User%20Manual.pdf) | Operation, programming, boiler fill, pressure/pump adjustment, machine function messages. | High for behavior and alarm logic; not enough for connector pinout. |
-| [Aurelia User Manual (other one).pdf](../PDF/Aurelia%20User%20Manual%20%28other%20one%29.pdf) | Duplicate copy of the user manual. | Same as main user manual; useful backup only. |
-| [Aurelia 2 group Spec Sheet.pdf](../PDF/Aurelia%202%20group%20Spec%20Sheet.pdf) | Site requirements, power, water, size, weight. | High for installation specs. |
-| [Aurelia 2008-02-12.pdf](../PDF/Aurelia%202008-02-12.pdf) | Older Aurelia spare-parts book and selected `04900714` board-family evidence. | High for the `04900714` part identity; low for PCB pinout. |
-| [732676111-Simonelli-Group-Part-Price-List-2023.pdf](../PDF/732676111-Simonelli-Group-Part-Price-List-2023.pdf) | Broad price list with many Simonelli parts, including related board variants. | Medium for cross-checking part codes; noisy because it covers many machines and includes related variants such as `.T`. |
+| [nuova-simonelli-aurelia-mcd-71691.pdf](../references/manuals/nuova-simonelli-aurelia-mcd-71691.pdf) | MCD 09-2019 spare-parts book, major part codes, 2GR/3GR model distinctions. | High for part names and part numbers; low for PCB pinout. |
+| [aurelia electrical.pdf](../references/manuals/aurelia%20electrical.pdf) | Electrical symbol legend for Aurelia S, Plus, and V diagrams. | High for signal code meanings; medium for exact project model because it is family-level. |
+| [Aurelia User Manual.pdf](../references/manuals/Aurelia%20User%20Manual.pdf) | Operation, programming, boiler fill, pressure/pump adjustment, machine function messages. | High for behavior and alarm logic; not enough for connector pinout. |
+| [Aurelia User Manual (other one).pdf](../references/manuals/Aurelia%20User%20Manual%20%28other%20one%29.pdf) | Duplicate copy of the user manual. | Same as main user manual; useful backup only. |
+| [Aurelia 2 group Spec Sheet.pdf](../references/manuals/Aurelia%202%20group%20Spec%20Sheet.pdf) | Site requirements, power, water, size, weight. | High for installation specs. |
+| [Aurelia 2008-02-12.pdf](../references/manuals/Aurelia%202008-02-12.pdf) | Older Aurelia spare-parts book and selected `04900714` board-family evidence. | High for the `04900714` part identity; low for PCB pinout. |
+| [732676111-Simonelli-Group-Part-Price-List-2023.pdf](../references/manuals/732676111-Simonelli-Group-Part-Price-List-2023.pdf) | Broad price list with many Simonelli parts, including related board variants. | Medium for cross-checking part codes; noisy because it covers many machines and includes related variants such as `.T`. |
 
 ## Important Facts Extracted
 

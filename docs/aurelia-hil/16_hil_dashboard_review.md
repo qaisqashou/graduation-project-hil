@@ -12,7 +12,7 @@ Reviewed app: [`hil-dashboard/`](../../hil-dashboard/)
 
 Reference docs used:
 
-- [`PROJECT_OVERVIEW.md`](../../PROJECT_OVERVIEW.md)
+- [`docs/project/PROJECT_OVERVIEW.md`](../project/PROJECT_OVERVIEW.md)
 - [`README.md`](README.md)
 - [`05_signal_mapping_and_measurement.md`](05_signal_mapping_and_measurement.md)
 - [`06_hil_interface_and_safety.md`](06_hil_interface_and_safety.md)
@@ -144,7 +144,7 @@ The project docs make tests the center of the system. The first demo set should 
 - `LEVEL_STUCK_LOW_001`
 - `HEATER_NO_RISE_001`
 
-These are listed in [`PROJECT_OVERVIEW.md`](../../PROJECT_OVERVIEW.md) and [`10_test_scenarios_and_fault_injection.md`](10_test_scenarios_and_fault_injection.md).
+These are listed in [`docs/project/PROJECT_OVERVIEW.md`](../project/PROJECT_OVERVIEW.md) and [`10_test_scenarios_and_fault_injection.md`](10_test_scenarios_and_fault_injection.md).
 
 Current issue:
 
@@ -355,7 +355,7 @@ This should be fixed before teammates use the dashboard.
 
 ## Comparison With The Older Simulator
 
-The older [`nuova-simonelli-react-simulator/`](../../nuova-simonelli-react-simulator/) is explicitly documented as a temporary prototype. It has richer interactive machine behavior: power, heating, water level, group brewing, flow amounts, pump state, and brew timing.
+The older [`prototypes/simulator-original/`](../../prototypes/simulator-original/) is explicitly documented as a temporary prototype. It has richer interactive machine behavior: power, heating, water level, group brewing, flow amounts, pump state, and brew timing.
 
 The new `hil-dashboard` is better as a HIL control-room concept because it names real board signals. But it currently has less actual simulation logic than the older prototype.
 

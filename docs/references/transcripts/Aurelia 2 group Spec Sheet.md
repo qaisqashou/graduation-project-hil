@@ -1,6 +1,6 @@
 # Aurelia 2 group Spec Sheet
 
-Source PDF: `doc/PDF/Aurelia 2 group Spec Sheet.pdf`
+Source PDF: `docs/references/manuals/Aurelia 2 group Spec Sheet.pdf`
 Output generated: 2026-07-03
 Primary converter: MarkItDown
 Selected converter: pymupdf4llm fallback

@@ -4,7 +4,7 @@ Dashboard for the Nuova Simonelli Aurelia control-board case study.
 
 **Hardware-in-the-Loop (HIL) test and evidence dashboard for the graduation project.**
 
-Current/original wiring authority: [Canonical HIL wiring map](../doc/aurelia-hil/20_current_wiring_map.md). Historical measurement pairs in older notes do not replace this map.
+Current/original wiring authority: [Canonical HIL wiring map](../docs/aurelia-hil/20_current_wiring_map.md). Historical measurement pairs in older notes do not replace this map.
 
 A React + Vite + Tailwind web application that serves as the control room for the HIL test bench connected to a Nuova Simonelli Aurelia espresso machine control board.
 
@@ -67,6 +67,13 @@ The PC817 input pairs use Arduino D5/D6 and input GND, without a separate VCC fe
 | **Simulation** | Virtual machine state: temperature, pressure, flow rates, pressure switch. Fault injection. |
 | **Logs** | Test evidence log table. Export JSON or CSV for analysis. |
 | **AI Diagnostics** | Rule-based diagnosis: mismatch analysis, likely causes, evidence labels, safety warnings. |
+
+On the Interactive page, **Group 1, Button 1 (Single) runs for 3 minutes (180 seconds)**,
+counted from detection of the group valve and pump turning on. Stop can end it early.
+Group 2 Single remains 4 seconds; Double and Long remain 8 and 12 seconds.
+The Arduino's 250 ms button relay pulse only emulates a momentary press. The dashboard
+controls the delivery timer. If the real board closes its valve or stops its pump earlier,
+the dashboard stops the emulated flow too; this setting does not reprogram the board's stored dose.
 
 ---
 

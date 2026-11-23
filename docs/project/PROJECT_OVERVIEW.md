@@ -1,6 +1,8 @@
 # ECB-HIL-AI Project Overview and Scope
 
-> Wiring authority: [Canonical HIL wiring map](doc/aurelia-hil/20_current_wiring_map.md). Use this map for current relay channel numbering, PC817 signal-to-ground connections and external 5 V power; earlier architecture descriptions are background.
+> Wiring authority: [Canonical HIL wiring map](../aurelia-hil/20_current_wiring_map.md). Use this map for current relay channel numbering, PC817 signal-to-ground connections and external 5 V power; earlier architecture descriptions are background.
+
+> Scope updated 13 October 2026: [Two-semester scope, schedule and acceptance targets](TWO_SEMESTER_SCOPE.md). The new emulator and virtual-interface capabilities below are planned work.
 
 ## Project Title
 
@@ -40,6 +42,8 @@ Our project keeps only the **real control board** and replaces the rest of the e
 - A software simulation of the espresso machine.
 - A web or dashboard interface.
 - An AI troubleshooting assistant that reads project data and test logs.
+- AI-generated board-emulation code validated against measured behavior.
+- A physical emulator adapter in semester 1, followed by a virtual interface and another-board demonstration in semester 2.
 
 This approach is called **Hardware-in-the-Loop (HIL)**. The real hardware stays in the test loop, but the dangerous or unavailable physical machine parts are simulated.
 
@@ -79,6 +83,8 @@ The main objective is to develop an **AI-assisted HIL platform** that can:
 5. Record expected and actual behavior.
 6. Detect mismatches or failures.
 7. Use AI to help explain possible causes and troubleshooting steps.
+8. Generate runnable code for selected board behaviors and test it through the physical safe interface.
+9. Virtualize the interface and apply the generation/validation method to another board using its own data.
 
 ## Target Hardware
 
@@ -91,27 +97,33 @@ Part number: 04900714 / 8NS00714
 
 The project focuses on **2-group espresso machine behavior** for the first prototype, even though the selected board may support more groups.
 
-Only the main control board is real hardware in the HIL rig. The rest of the machine is simulated or emulated.
+The main control board is the only original espresso-machine component required for the HIL loop. Arduino, protected circuits and the host are physical test equipment. The machine components are simulated or emulated. A generated board emulator is an alternative test subject, not another machine model.
 
-## High-Level Architecture
+## Two-Semester Scope and Architecture
+
+| Semester | Scope |
+|---|---|
+| 1 | Original real-board HIL system, fault tests, logs and AI troubleshooting, plus AI-generated board emulation connected through a physical I/O adapter |
+| 2 | Virtual interface, fully virtual testing and demonstration on one additional board with its own data and matching environment |
 
 ```text
-AI Troubleshooting Assistant
-        |
-Software simulation and test logger
-        |
-PC / Raspberry Pi / laptop
-        |
-USB / serial communication
-        |
-Arduino or ESP32
-        |
-Protected interface circuits
-        |
-Real Nuova Simonelli control board
+Semester 1:
+Real board OR emulator on separate hardware + suitable I/O adapter
+                   <-> Physical safe interface (Arduino + protected circuits)
+                   <-> Virtual espresso machine / dashboard / logger
+
+Semester 2:
+Generated board emulator <-> Virtual interface <-> Matching virtual machine / dashboard
+
+Measured board traces + documents -> AI code generation -> Emulator -> Independent tests
+Test logs + documents -> AI troubleshooting -> Explanation to tester
 ```
 
-The protected interface circuits are very important. They separate the low-voltage Arduino/ESP32 side from dangerous or unknown board signals.
+The board emulator reproduces selected controller decisions and timing; it does not recover original firmware. The virtual interface models signal mappings, messages and relevant delays, not physical electrical isolation.
+
+Software alone cannot replace board-side electrical signals. Specify both directions of the physical adapter and its tested boundary. Low-voltage GPIO is not a direct substitute for an AC detector input. Report any bypassed hardware stage. The HIL Arduino and emulator execution device have separate roles.
+
+See the [shared scope](TWO_SEMESTER_SCOPE.md) for required deliverables, data separation, timing comparisons, the first-semester schedule and proposed success targets. Start with Group 1 and extend measured coverage; current bench firmware still restricts button commands to Group 1 button 1.
 
 ## Main System Parts
 
@@ -184,7 +196,7 @@ Examples:
 The current React simulator is in:
 
 ```text
-nuova-simonelli-react-simulator/
+prototypes/simulator-original/
 ```
 
 ### 5. Test Logger
@@ -223,6 +235,12 @@ The AI should help answer questions like:
 - What safe check should be done next?
 - Is this fact measured, from a PDF, or still only an assumption?
 
+### 7. AI Board Emulator and Virtual Interface
+
+In semester 1, generate runnable code from board signal definitions and measured traces. Retain prompts, versions and manual corrections, execute the emulator on separate hardware and connect it to the physical interface through a suitable adapter. Compare event sequences and timing using independent recordings.
+
+In semester 2, implement the virtual interface and reuse the tests without the physical rig. Adapt another board using its own signal profile, measured data and matching environment. These are planned deliverables, not completed features.
+
 ## First Prototype Scope
 
 The first prototype must be realistic and safe. It should focus on a small number of useful signals instead of trying to emulate the entire espresso machine.
@@ -255,6 +273,15 @@ The first prototype should include:
 - Test logging.
 - AI troubleshooting explanation based on logs and project rules.
 
+### Additional Semester 1 Deliverables
+
+- AI-generated emulator for selected brew, flow and level behaviors.
+- Separate execution hardware and documented physical I/O adapter.
+- Event traces and a generation/tuning versus validation data split.
+- Independent comparisons with real-board sequences and predeclared timing limits.
+
+The first working brew loop is an intermediate milestone, not the complete semester 1 deliverable. The virtual interface and another-board demonstration belong to semester 2.
+
 ### Not Included In The First Prototype
 
 These are outside the first prototype unless the supervisor asks for them later:
@@ -284,6 +311,8 @@ Example Group 1 brew demo:
 7. The board receives the pulses and continues or stops brewing normally.
 8. The test logger records expected behavior and actual behavior.
 9. The AI assistant explains the result.
+
+After the real-board loop works, repeat normal and fault scenarios with the generated emulator through the physical adapter. Show independent comparison results and AI evidence.
 
 The first demo test set should include:
 
@@ -377,9 +406,18 @@ Rules:
 - Warn when evidence is incomplete.
 - Never suggest unsafe wiring.
 
+### Board Emulation and Semester 2 Tasks
+
+- Capture timestamped transitions and initial state with measured capture resolution.
+- Define the board input/output contract and generate emulator code from representative traces.
+- Review generated code, record manual edits and implement the physical adapter.
+- Reserve independent validation runs and freeze code/tolerances before evaluation.
+- Model the virtual interface's logical behavior in semester 2.
+- Adapt one additional board with suitable data and a matching environment model.
+
 ### Documentation Tasks
 
-- Keep `doc/aurelia-hil/` updated.
+- Keep `docs/aurelia-hil/` updated.
 - Create final system architecture diagram.
 - Create final signal map.
 - Create final test scenario table.
@@ -410,6 +448,10 @@ By the end of the project, the team should deliver:
 - Test logs for normal and fault scenarios.
 - AI troubleshooting assistant or AI-assisted diagnosis workflow.
 - Knowledge base built from manuals, measurements, and logs.
+- Runnable board emulator, generation records and physical adapter documentation (semester 1).
+- Independent real-board/emulator comparison report (semester 1).
+- Virtual interface and fully virtual Aurelia test loop (semester 2).
+- Another-board demonstration and reusable generation/validation workflow (semester 2).
 - Final report.
 - Final presentation.
 - Demo video or live demonstration.
@@ -418,13 +460,13 @@ By the end of the project, the team should deliver:
 
 Start with these files:
 
-1. `PROJECT_OVERVIEW.md`
-2. `doc/aurelia-hil/README.md`
-3. `doc/aurelia-hil/12_revised_requirements_specifications.md`
-4. `doc/aurelia-hil/15_arduino_connection.md`
-5. `doc/aurelia-hil/10_test_scenarios_and_fault_injection.md`
-6. `doc/aurelia-hil/08_ai_knowledge_base.md`
-7. `nuova-simonelli-react-simulator/README.md`
+1. `docs/project/PROJECT_OVERVIEW.md`
+2. `docs/aurelia-hil/README.md`
+3. `docs/aurelia-hil/12_revised_requirements_specifications.md`
+4. `docs/aurelia-hil/15_arduino_connection.md`
+5. `docs/aurelia-hil/10_test_scenarios_and_fault_injection.md`
+6. `docs/aurelia-hil/08_ai_knowledge_base.md`
+7. `prototypes/simulator-original/README.md`
 
 Use the PDFs and extracted PDF Markdown files as references, but confirm critical hardware facts from real measurements and board photos.
 
@@ -438,6 +480,9 @@ The project is successful if it can show:
 - Test logs showing expected versus actual behavior.
 - AI explanation based on project evidence.
 - Clear documentation that another engineer can follow safely.
+- Generated board-emulation code connected through the physical interface and checked on independent recordings.
+- A fully virtual loop and another-board demonstration in semester 2.
+
+Use the [proposed acceptance targets](TWO_SEMESTER_SCOPE.md#proposed-semester-1-acceptance-targets) for measurable criteria. The existing basic HIL demo alone does not complete the expanded first-semester scope.
 
 The most important point is not to emulate every single espresso machine detail. The most important point is to prove a reusable method for safe board testing, simulation, logging, and AI-assisted troubleshooting.
-

@@ -2,6 +2,21 @@
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
+
+## Expanded Emulator Validation Scope
+
+The scenarios below first establish real-board behavior, then test the generated emulator through the physical interface in semester 1. Semester 2 repeats applicable scenarios through the virtual interface and adds board-specific tests for another board. See the [shared scope](../project/TWO_SEMESTER_SCOPE.md).
+
+1. Capture the real board's identity, initial conditions, input events, output transitions, faults and timestamps. Record capture resolution and software/configuration versions.
+2. Reserve complete runs for final validation before generation/tuning. Use actual event timestamps or counters when periodic telemetry cannot capture the behavior.
+3. Freeze code, test cases, expected sequences and per-signal timing limits before evaluating the reserved recordings.
+4. For each scenario, compare the real board and emulator under matched inputs and initial state. Record missing/unexpected transitions, timing error and pass/fail. Do not rely only on matching idle samples.
+5. Use at least ten independent runs per required scenario for the proposed 9/10 target. Keep coverage limits and every mismatch in the report. Use fresh reserved data after tuning changes.
+6. Label the mode `real_hil`, `emulator_physical` or `emulator_virtual`, and record adapter stages that were bypassed. Logical agreement is not electrical validation.
+
+Suggested additional test IDs: `EMU_GENERATE_001` (runnable code and provenance), `EMU_PHYSICAL_001` (bidirectional adapter connection), `EMU_COMPARE_001` (independent sequences/timing), `VIRTUAL_INTERFACE_001` (semester 2 contract), and `SECOND_BOARD_001` (semester 2 adaptation). These are planned test definitions, not executed results.
+
+
 ## Normal Behavior Tests
 
 | Test ID | Scenario | Setup | Expected Board Outputs | Simulated Feedback | Pass Criteria |
@@ -386,5 +401,3 @@ Use simple labels:
 | Fail | Expected behavior did not occur and evidence is clear. |
 | Needs review | Data is incomplete, noisy, or signal mapping is uncertain. |
 | Unsafe to test | Required isolation or measurement is missing. |
-
-

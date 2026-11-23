@@ -1,6 +1,6 @@
 # aurelia electrical
 
-Source PDF: `doc/PDF/aurelia electrical.pdf`
+Source PDF: `docs/references/manuals/aurelia electrical.pdf`
 Output generated: 2026-07-03
 Primary converter: MarkItDown
 Selected converter: pymupdf4llm fallback

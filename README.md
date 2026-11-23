@@ -2,27 +2,27 @@
 
 Graduation project for a safe Hardware-in-the-Loop testing and troubleshooting platform for the Nuova Simonelli Aurelia espresso machine control board.
 
-The project combines:
+The project spans **two semesters**. Semester 1 includes the physical HIL rig, machine simulation, logs and AI troubleshooting, plus AI-generated board-emulation code connected through a physical adapter. Semester 2 adds a virtual interface and demonstrates the method on another board using its own data and environment model. These additions are planned deliverables.
 
-- Project research and requirements documentation.
-- Reference photos and technical PDFs.
-- A React/Vite espresso machine simulator prototype for early testing only.
-- Hardware interface and testing notes for the HIL system.
+## Where to find things
 
-## Main Documents
+| Area | Contents |
+|---|---|
+| [Project planning](docs/project/) | Start with the [project overview](docs/project/PROJECT_OVERVIEW.md) and [two-semester scope](docs/project/TWO_SEMESTER_SCOPE.md). The proposal and meeting notes are in the same folder. |
+| [HIL dashboard](hil-dashboard/README.md) | The React application for serial communication with the Arduino, machine controls, test scenarios and logs. |
+| [Arduino firmware](hil_firmware/hil_firmware.ino) | The Mega sketch that drives the relay and flow signals and reads the detector inputs. |
+| [Aurelia hardware and testing](docs/aurelia-hil/README.md) | The [selected wiring map](docs/aurelia-hil/20_current_wiring_map.md), [connection audit](docs/aurelia-hil/CIRCUIT_CONNECTIONS.md), Quartus drawings, measurements and test scenarios. |
+| [Reference materials](docs/references/) | Original manufacturer manuals, searchable transcripts and bench photos. |
+| [Presentations](docs/presentations/) | The editable project presentation. The PDF export and university template are local files. |
+| [Simulator prototypes](prototypes/) | Two standalone demos, each with its own run instructions. [Original](prototypes/simulator-original/README.md) · [Revised](prototypes/simulator-revised/README.md) |
 
-- `PROJECT_OVERVIEW.md` explains the full project scope for new teammates.
-- `doc/aurelia-hil/README.md` links the detailed HIL documentation.
-- [Canonical wiring map](doc/aurelia-hil/20_current_wiring_map.md) defines the current/original relay, detector, PC817 and power connections.
-- `nuova-simonelli-react-simulator/README.md` explains how to run the simulator prototype.
+Generated diagram and presentation drafts go in `output/`. Temporary analyses and extracted video frames go in `tmp/`. Git ignores both directories.
 
-## Run The Simulator
-
-The current frontend is a temporary prototype/demo. It is included to show the project idea and test interactions, but it is not the final frontend that will be used in the finished system.
+## Run the HIL dashboard
 
 ```bash
-cd nuova-simonelli-react-simulator
-npm install
+cd hil-dashboard
+npm ci
 npm run dev
 ```
 
