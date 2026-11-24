@@ -1,8 +1,15 @@
-#include <ArduinoJson.h> 
+#include <ArduinoJson.h>
+#include "FlowPulse.h"
+
+#if ARDUINOJSON_VERSION_MAJOR >= 7
+using HilJsonDocument = JsonDocument;
+#else
+using HilJsonDocument = StaticJsonDocument<512>;
+#endif
 
 // ==============================================================================
 // ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards
-// Arduino Mega HIL Firmware (Ready for Real Board G1_BREW_001 Test)
+// Arduino Mega HIL firmware for the G1_BREW_001 test
 // Canonical connections: docs/aurelia-hil/20_current_wiring_map.md
 // PC817 CH1 OUT/G -> board P26/P25; CH2 OUT/G -> P23/P22.
 // Output topology/jumpers and pulse acceptance still require bench verification.
@@ -21,7 +28,6 @@ const bool RELAY_OFF = HIGH;
 const int PIN_OPTO_FLOW_G1    = 5; // PC817 Channel 1
 const int PIN_OPTO_FLOW_G2    = 6; // PC817 Channel 2
 
-const bool OPTO_ON = HIGH;
 const bool OPTO_OFF = LOW;
 
 // --- Button Relay Pins ---
@@ -54,25 +60,13 @@ const int PIN_SENSE_HEATER = 27; // SO6 <- L6/N6 (Heater Demand, optional - not 
 int pm = 0, ev1 = 0, ev2 = 0, evl = 0, evhw = 0, heater = 0;
 String current_temp_state = "cold";
 String current_lp_state = "low";
-String current_flow1_state = "no_flow";
-String current_flow2_state = "no_flow";
-float flow1_hz = 0.0, flow2_hz = 0.0;
+FlowPulse flow1(PIN_OPTO_FLOW_G1);
+FlowPulse flow2(PIN_OPTO_FLOW_G2);
 
 // Default physics assumptions for unmonitored sensors
 String pressure_switch = "unknown";
 float pressure_bar = 0.0;
 float temp_c = 20.0;
-String fault = "none";
-
-// --- Flowmeter Pulse Timers (Non-blocking) ---
-unsigned long lastFlow1Toggle = 0;
-unsigned long lastFlow2Toggle = 0;
-bool flow1State = false;
-bool flow2State = false;
-// TEMPORARY DIAGNOSTIC: both flow channels toggle every 2 seconds (0.25 Hz).
-// Telemetry still reports the requested nominal 18.5 Hz, not this test frequency.
-// Restore 27 ms (approximately 18.5 Hz) after checking IN/G and OUT/G in DC volts.
-const unsigned long FLOW_TOGGLE_MS = 2000;
 
 // --- Button Press Timers (Non-blocking, one per relay) ---
 // This 250 ms timer only releases the button contact; it does not end water flow.
@@ -173,7 +167,7 @@ void loop() {
   // 1. Process Commands from Dashboard
   // =========================================================
   if (readCommandLine()) {
-    DynamicJsonDocument doc(512);
+    HilJsonDocument doc;
     if (!deserializeJson(doc, commandBuffer)) {
       String cmd = doc["cmd"].as<String>();
       String value = doc["value"].as<String>();
@@ -201,17 +195,16 @@ void loop() {
           digitalWrite(PIN_RELAY_LP_FULL, RELAY_OFF);
         }
       }
-      // Flowmeter 1 Control (Optocoupler 1)
-      else if (cmd == "set_flow1") {
-        current_flow1_state = value;
-        flow1_hz = (value == "good") ? 18.5 : 0.0;
-        if (value != "good") digitalWrite(PIN_OPTO_FLOW_G1, OPTO_OFF);
+      else if (cmd == "set_flow1" || cmd == "set_flow2") {
+        FlowPulse& flow = cmd == "set_flow1" ? flow1 : flow2;
+        FlowPulse::Mode mode = FlowPulse::Off;
+        if (value == "good") mode = FlowPulse::Brew;
+        else if (value == "meter_test") mode = FlowPulse::Meter;
+        flow.select(mode, currentMillis);
       }
-      // Flowmeter 2 Control (Optocoupler 2)
-      else if (cmd == "set_flow2") {
-        current_flow2_state = value;
-        flow2_hz = (value == "good") ? 18.5 : 0.0;
-        if (value != "good") digitalWrite(PIN_OPTO_FLOW_G2, OPTO_OFF);
+      else if (cmd == "flow_keepalive") {
+        flow1.keepAlive(currentMillis);
+        flow2.keepAlive(currentMillis);
       }
       // Button Press Control (Non-Blocking)
       else if (cmd == "btn_press") {
@@ -266,23 +259,7 @@ void loop() {
   }
 
   // =========================================================
-  // 2. Generate Non-Blocking Flowmeter Pulses
-  // =========================================================
-  // No duration cutoff here: pulses continue until set_flow1/set_flow2 changes from "good".
-  if (current_flow1_state == "good" && (currentMillis - lastFlow1Toggle >= FLOW_TOGGLE_MS)) {
-    lastFlow1Toggle = currentMillis;
-    flow1State = !flow1State;
-    digitalWrite(PIN_OPTO_FLOW_G1, flow1State ? OPTO_ON : OPTO_OFF);
-  }
-  
-  if (current_flow2_state == "good" && (currentMillis - lastFlow2Toggle >= FLOW_TOGGLE_MS)) {
-    lastFlow2Toggle = currentMillis;
-    flow2State = !flow2State;
-    digitalWrite(PIN_OPTO_FLOW_G2, flow2State ? OPTO_ON : OPTO_OFF);
-  }
-
-  // =========================================================
-  // 3. Read Real Hardware Outputs
+  // 2. Read real board outputs before updating either flow channel.
   // =========================================================
   pm     = (digitalRead(PIN_SENSE_PM) == LOW) ? 1 : 0;
   ev1    = (digitalRead(PIN_SENSE_EV1) == LOW) ? 1 : 0;
@@ -291,13 +268,16 @@ void loop() {
   evhw   = (digitalRead(PIN_SENSE_EVHW) == LOW) ? 1 : 0;
   heater = (digitalRead(PIN_SENSE_HEATER) == LOW) ? 1 : 0;
 
+  flow1.update(currentMillis, pm && ev1);
+  flow2.update(currentMillis, pm && ev2);
+
   // =========================================================
   // 4. Send Telemetry
   // =========================================================
   if (currentMillis - lastTelemetryTime >= TELEMETRY_INTERVAL) {
     lastTelemetryTime = currentMillis;
 
-    DynamicJsonDocument txDoc(512);
+    HilJsonDocument txDoc;
     txDoc["t_ms"] = currentMillis;
     txDoc["pm"] = pm;
     txDoc["ev1"] = ev1;
@@ -306,12 +286,14 @@ void loop() {
     txDoc["evhw"] = evhw;
     txDoc["heater"] = heater;
     txDoc["lp"] = current_lp_state; 
-    txDoc["flow1_hz"] = flow1_hz;
-    txDoc["flow2_hz"] = flow2_hz;
+    txDoc["flow1_hz"] = flow1.frequency();
+    txDoc["flow2_hz"] = flow2.frequency();
+    txDoc["flow1_mode"] = flow1.modeName();
+    txDoc["flow2_mode"] = flow2.modeName();
     txDoc["temp_c"] = current_temp_state == "hot" ? 92.0 : 20.0;
     txDoc["pressure_switch"] = pressure_switch;
     txDoc["pressure_bar"] = pressure_bar;
-    txDoc["fault"] = fault;
+    txDoc["fault"] = "unknown"; // No alarm input is wired from the Aurelia.
     
     serializeJson(txDoc, Serial);
     Serial.println();
