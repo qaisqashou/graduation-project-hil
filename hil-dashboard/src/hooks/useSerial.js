@@ -7,17 +7,19 @@ import { parseTelemetry } from '../domain/serialProtocol';
  * @param {function} onMessage           - called with { type: 'TELEMETRY'|'RAW', data }
  * @param {function} onConnectionChange  - called with the new state string: 'CONNECTING'|'CONNECTED'|'DISCONNECTED'|'ERROR'
  */
-export const useSerial = (onMessage, onConnectionChange) => {
+export const useSerial = (onMessage, onConnectionChange, observer) => {
   const [connectionState, setConnectionState] = useState('DISCONNECTED');
   const portRef         = useRef(null);
   const readerRef       = useRef(null);
   const keepReadingRef  = useRef(false);
   const reconnectTimer  = useRef(null);
+  const writeId = useRef(0);
 
   const updateState = useCallback((state) => {
+    observer?.observe('link', { state });
     setConnectionState(state);
     onConnectionChange?.(state);
-  }, [onConnectionChange]);
+  }, [onConnectionChange, observer]);
 
   // ── Connect ──────────────────────────────────────────────────────────────────
   const connect = useCallback(async () => {
@@ -58,10 +60,14 @@ export const useSerial = (onMessage, onConnectionChange) => {
   // back-to-back (e.g. flow off + Stop press) would otherwise drop the second one.
   const writeQueueRef = useRef(Promise.resolve());
 
-  const sendCommand = useCallback((commandStr) => {
+  const sendCommand = useCallback((commandStr, source = 'dashboard') => {
+    const port = portRef.current;
+    const connection = observer?.connection;
+    const evidence = { id: ++writeId.current, line: commandStr, source };
+    observer?.observe('tx.request', evidence, connection);
     const write = async () => {
-      const port = portRef.current;
-      if (!port?.writable) {
+      if (port !== portRef.current || !port?.writable) {
+        observer?.observe('tx.failed', { ...evidence, reason: 'port unavailable or replaced' }, connection);
         console.warn('[useSerial] Cannot send: not connected.', commandStr.trim());
         return;
       }
@@ -69,7 +75,9 @@ export const useSerial = (onMessage, onConnectionChange) => {
       try {
         writer = port.writable.getWriter();
         await writer.write(new TextEncoder().encode(commandStr));
+        observer?.observe('tx.written', evidence, connection);
       } catch (err) {
+        observer?.observe('tx.failed', { ...evidence, reason: err.name }, connection);
         console.error('[useSerial] Write error:', err, commandStr.trim());
       } finally {
         writer?.releaseLock();
@@ -77,7 +85,7 @@ export const useSerial = (onMessage, onConnectionChange) => {
     };
     writeQueueRef.current = writeQueueRef.current.then(write, write);
     return writeQueueRef.current;
-  }, []);
+  }, [observer]);
 
   // ── Internal read loop ────────────────────────────────────────────────────────
   const readLoop = useCallback(async (port) => {
@@ -102,6 +110,7 @@ export const useSerial = (onMessage, onConnectionChange) => {
             if (!trimmed) continue;
 
             const telemetry = parseTelemetry(trimmed);
+            observer?.observe(telemetry ? 'rx.telemetry' : 'rx.invalid', { line });
             if (telemetry) {
               onMessage?.({ type: 'TELEMETRY', data: telemetry });
             } else {
@@ -127,7 +136,7 @@ export const useSerial = (onMessage, onConnectionChange) => {
         await pipePromise;
       }
     }
-  }, [onMessage, updateState]);
+  }, [onMessage, updateState, observer]);
 
   return { connectionState, connect, disconnect, sendCommand };
 };

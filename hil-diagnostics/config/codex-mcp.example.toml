@@ -1,0 +1,6 @@
+[mcp_servers.aurelia_hil]
+command = "node"
+# Replace with the absolute path of this checkout.
+args = ["/absolute/path/to/graduation project/hil-diagnostics/src/mcp.mjs"]
+startup_timeout_sec = 20
+tool_timeout_sec = 5

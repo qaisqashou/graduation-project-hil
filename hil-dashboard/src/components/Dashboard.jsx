@@ -4,7 +4,7 @@ import {
   Power, RotateCcw, FlaskConical, Play, Link, Unlink, Wand2, Gauge,
 } from 'lucide-react';
 import { useHil } from '../context/HilContext';
-import { CMD, buildSensorCommand, flowStateToHz } from '../domain/serialProtocol';
+import { CMD, buildSensorCommand, flowLabel } from '../domain/serialProtocol';
 
 // ─── Small reusable components ────────────────────────────────────────────────
 
@@ -30,7 +30,7 @@ const OutputCard = ({ label, icon: Icon, isActive, activeColor, inactiveColor = 
 // ─── Main Dashboard (Overview) ────────────────────────────────────────────────
 
 const Dashboard = () => {
-  const { hilState, dispatch, connectionState, connect, disconnect, sendCommand } = useHil();
+  const { hilState, dispatch, connectionState, connect, disconnect, sendCommand, setFlow } = useHil();
   const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-GB'));
   const [selectedSensor, setSelectedSensor] = useState(null);
 
@@ -50,27 +50,21 @@ const Dashboard = () => {
     const cur = simulatedInputs.temperature;
     const next = states[(states.indexOf(cur) + 1) % states.length];
     dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { temperature: next } });
-    sendCommand(buildSensorCommand(CMD.SET_TEMP, next));
+    sendCommand(buildSensorCommand(CMD.SET_TEMP, next), 'overview');
   };
 
   const cycleG1Flow = () => {
-    const isGood = simulatedInputs.flow1Hz > 0;
-    const next = isGood ? 'no_flow' : 'good';
-    dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { flow1Hz: flowStateToHz(next) } });
-    sendCommand(buildSensorCommand(CMD.SET_FLOW1, next));
+    setFlow('g1', simulatedInputs.flow1Mode === 'no_flow' ? 'good' : 'no_flow', 'overview');
   };
 
   const cycleG2Flow = () => {
-    const isGood = simulatedInputs.flow2Hz > 0;
-    const next = isGood ? 'no_flow' : 'good';
-    dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { flow2Hz: flowStateToHz(next) } });
-    sendCommand(buildSensorCommand(CMD.SET_FLOW2, next));
+    setFlow('g2', simulatedInputs.flow2Mode === 'no_flow' ? 'good' : 'no_flow', 'overview');
   };
 
   const toggleLevel = () => {
     const next = simulatedInputs.lp === 'full' ? 'low' : 'full';
     dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { lp: next } });
-    sendCommand(buildSensorCommand(CMD.SET_LP, next));
+    sendCommand(buildSensorCommand(CMD.SET_LP, next), 'overview');
   };
 
   // ── Pressure switch display ────────────────────────────────────────────────
@@ -274,7 +268,7 @@ const Dashboard = () => {
               simulatedInputs.flow1Hz > 0 ? 'bg-blue-400/10 text-blue-400 border-blue-400/20' : 'bg-gray-800/50 text-gray-400 border-gray-700/50'
             }`}>
               <span className={`w-2 h-2 rounded-full ${simulatedInputs.flow1Hz > 0 ? 'bg-blue-400' : 'bg-gray-500'}`} />
-              {simulatedInputs.flow1Hz > 0 ? 'GOOD FLOW' : 'NO FLOW'}
+              {flowLabel(simulatedInputs.flow1Hz)}{simulatedInputs.flow1Hz === 0 && simulatedInputs.flow1Mode === 'good' && ' (armed)'}
             </div>
           </div>
 
@@ -289,7 +283,7 @@ const Dashboard = () => {
               simulatedInputs.flow2Hz > 0 ? 'bg-blue-400/10 text-blue-400 border-blue-400/20' : 'bg-gray-800/50 text-gray-400 border-gray-700/50'
             }`}>
               <span className={`w-2 h-2 rounded-full ${simulatedInputs.flow2Hz > 0 ? 'bg-blue-400' : 'bg-gray-500'}`} />
-              {simulatedInputs.flow2Hz > 0 ? 'GOOD FLOW' : 'NO FLOW'}
+              {flowLabel(simulatedInputs.flow2Hz)}{simulatedInputs.flow2Hz === 0 && simulatedInputs.flow2Mode === 'good' && ' (armed)'}
             </div>
           </div>
 

@@ -116,9 +116,8 @@ red-stripe side according to the source document. Shared matrix/common lines
 are explicitly joined on sheet 4, and their common pins are not assumed to
 be ground. Use isolated COM/NO closures only, with NC terminals unused.
 
-The intended action is a momentary press followed by release. Wiring all
-channels does not enable all commands: firmware currently sets
-`G1_BUTTON1_ONLY = true` for the bench test. That restriction is unchanged.
+The intended action is a momentary press followed by release. Firmware sets
+`G1_BUTTON1_ONLY = false` so Group 1 Single and Stop are available during the timed test.
 Check command handling and serial-loss behavior separately from this drawing.
 
 ## Regeneration

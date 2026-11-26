@@ -1,6 +1,6 @@
 import { AlignVerticalSpaceAround, Fan, Thermometer, Beaker, Waves, Gauge, ArrowRight, ArrowLeft, AlertTriangle, CheckCircle, HelpCircle } from 'lucide-react';
 import { useHil } from '../context/HilContext';
-import { TEMP_COLD_KOHM, TEMP_HOT_KOHM } from '../domain/serialProtocol';
+import { TEMP_COLD_KOHM, TEMP_HOT_KOHM, flowLabel } from '../domain/serialProtocol';
 
 // ─── Evidence status badge ────────────────────────────────────────────────────
 const EvidenceBadge = ({ status }) => {
@@ -65,7 +65,6 @@ const LiveSignals = () => {
 
   const valveLabel = (v) => v === 1 ? 'OPEN' : 'CLOSED';
   const onOffLabel = (v) => v === 1 ? 'ON' : 'OFF';
-  const flowLabel = (hz) => hz > 0 ? `GOOD (${hz} Hz)` : 'NO FLOW (0 Hz)';
 
   const boardOutputSignals = [
     {

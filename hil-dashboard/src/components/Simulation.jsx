@@ -1,6 +1,6 @@
 import { Settings2, Gauge, Zap, RotateCcw, AlertTriangle } from 'lucide-react';
 import { useHil } from '../context/HilContext';
-import { CMD, TEMP_COLD_KOHM, TEMP_HOT_KOHM, buildSensorCommand, flowStateToHz } from '../domain/serialProtocol';
+import { CMD, TEMP_COLD_KOHM, TEMP_HOT_KOHM, buildSensorCommand, flowLabel } from '../domain/serialProtocol';
 
 // ─── Gauge bar ────────────────────────────────────────────────────────────────
 const GaugeBar = ({ label, value, max, unit, color = 'bg-hilOrange', warnThreshold }) => {
@@ -66,28 +66,18 @@ const PressureSwitchCard = ({ state }) => {
 
 // ─── Simulation page ──────────────────────────────────────────────────────────
 const Simulation = () => {
-  const { hilState, dispatch, sendCommand } = useHil();
+  const { hilState, dispatch, sendCommand, setFlow } = useHil();
   const { simulatedInputs, simulation, boardOutputs } = hilState;
 
   // ── Control handlers ──────────────────────────────────────────────────────
   const setTemperature = (val) => {
     dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { temperature: val } });
-    sendCommand(buildSensorCommand(CMD.SET_TEMP, val));
-  };
-
-  const setG1Flow = (val) => {
-    dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { flow1Hz: flowStateToHz(val) } });
-    sendCommand(buildSensorCommand(CMD.SET_FLOW1, val));
-  };
-
-  const setG2Flow = (val) => {
-    dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { flow2Hz: flowStateToHz(val) } });
-    sendCommand(buildSensorCommand(CMD.SET_FLOW2, val));
+    sendCommand(buildSensorCommand(CMD.SET_TEMP, val), 'simulation');
   };
 
   const setLevel = (val) => {
     dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { lp: val } });
-    sendCommand(buildSensorCommand(CMD.SET_LP, val));
+    sendCommand(buildSensorCommand(CMD.SET_LP, val), 'simulation');
   };
 
   const setFaultMode = (val) => {
@@ -99,12 +89,12 @@ const Simulation = () => {
   };
 
   const resetSimulation = () => {
-    dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { temperature: 'cold', lp: 'low', flow1Hz: 0, flow2Hz: 0 } });
+    dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { temperature: 'cold', lp: 'low' } });
     dispatch({ type: 'SET_SIMULATION', payload: { faultMode: 'none', boilerTempC: 20, boilerPressureBar: 0, machineState: 'standby', pressureSwitchState: 'unknown' } });
-    sendCommand(buildSensorCommand(CMD.SET_TEMP, 'cold'));
-    sendCommand(buildSensorCommand(CMD.SET_LP, 'low'));
-    sendCommand(buildSensorCommand(CMD.SET_FLOW1, 'no_flow'));
-    sendCommand(buildSensorCommand(CMD.SET_FLOW2, 'no_flow'));
+    sendCommand(buildSensorCommand(CMD.SET_TEMP, 'cold'), 'simulation');
+    sendCommand(buildSensorCommand(CMD.SET_LP, 'low'), 'simulation');
+    setFlow('g1', 'no_flow', 'simulation');
+    setFlow('g2', 'no_flow', 'simulation');
   };
 
   const hasFault = simulation.faultMode !== 'none';
@@ -204,8 +194,8 @@ const Simulation = () => {
                   { value: 'no_flow', label: 'No Flow', activeClass: 'bg-gray-700 text-gray-200 border-gray-600' },
                   { value: 'good',    label: `Good (18.5 Hz)`, activeClass: 'bg-blue-400/20 text-blue-400 border-blue-400/40' },
                 ]}
-                current={simulatedInputs.flow1Hz > 0 ? 'good' : 'no_flow'}
-                onChange={setG1Flow}
+                current={simulatedInputs.flow1Mode}
+                onChange={(mode) => setFlow('g1', mode, 'simulation')}
               />
 
               {/* G2 Flow */}
@@ -215,8 +205,8 @@ const Simulation = () => {
                   { value: 'no_flow', label: 'No Flow', activeClass: 'bg-gray-700 text-gray-200 border-gray-600' },
                   { value: 'good',    label: `Good (18.5 Hz)`, activeClass: 'bg-blue-400/20 text-blue-400 border-blue-400/40' },
                 ]}
-                current={simulatedInputs.flow2Hz > 0 ? 'good' : 'no_flow'}
-                onChange={setG2Flow}
+                current={simulatedInputs.flow2Mode}
+                onChange={(mode) => setFlow('g2', mode, 'simulation')}
               />
 
               {/* Water level */}
@@ -294,15 +284,13 @@ const Simulation = () => {
                 <div>
                   <p className="text-xs font-bold text-gray-400 tracking-wider mb-1">G1 FLOW PULSE RATE</p>
                   <p className={`text-xl font-bold ${simulatedInputs.flow1Hz > 0 ? 'text-blue-400' : 'text-gray-500'}`}>
-                    {simulatedInputs.flow1Hz} Hz
-                    <span className="text-xs ml-2 text-gray-500">{simulatedInputs.flow1Hz > 0 ? '(GOOD)' : '(NO FLOW)'}</span>
+                    {flowLabel(simulatedInputs.flow1Hz)}
                   </p>
                 </div>
                 <div>
                   <p className="text-xs font-bold text-gray-400 tracking-wider mb-1">G2 FLOW PULSE RATE</p>
                   <p className={`text-xl font-bold ${simulatedInputs.flow2Hz > 0 ? 'text-blue-400' : 'text-gray-500'}`}>
-                    {simulatedInputs.flow2Hz} Hz
-                    <span className="text-xs ml-2 text-gray-500">{simulatedInputs.flow2Hz > 0 ? '(GOOD)' : '(NO FLOW)'}</span>
+                    {flowLabel(simulatedInputs.flow2Hz)}
                   </p>
                 </div>
               </div>

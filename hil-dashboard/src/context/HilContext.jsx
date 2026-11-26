@@ -1,9 +1,10 @@
 import { createContext, useContext, useReducer, useEffect, useCallback, useRef } from 'react';
 import { useSerial } from '../hooks/useSerial';
-import { CMD, buildSensorCommand, FLOW_GOOD_HZ, FLOW_NONE_HZ } from '../domain/serialProtocol';
+import { liveMirror } from '../diagnostics/liveMirror';
+import { CMD, buildSensorCommand } from '../domain/serialProtocol';
 import {
   getGroupButton, GROUPS, STOP_BUTTON_INDEX,
-  VALVE_OPEN_TIMEOUT_MS, VALVE_CLOSE_TIMEOUT_MS, failedBrewChecks,
+  TELEMETRY_STALE_MS, VALVE_OPEN_TIMEOUT_MS, VALVE_CLOSE_TIMEOUT_MS, failedBrewChecks,
 } from '../domain/brewControl';
 
 // Virtual boiler level (%). LP switches to FULL at LEVEL_FULL_PCT and back to LOW at LEVEL_LOW_PCT.
@@ -20,6 +21,7 @@ const initialState = {
     serial: 'disconnected',  // 'disconnected'|'connecting'|'connected'|'error'
     board: 'unknown',        // 'unknown'|'connected'|'offline'
     firmwareVersion: null,
+    reportsFlowModes: false,
     lastTelemetryAt: null,   // Date.now() of the last telemetry line
   },
   boardOutputs: {
@@ -34,8 +36,10 @@ const initialState = {
   simulatedInputs: {
     lp: 'low',           // 'low'|'full'  (water level probe)
     temperature: 'cold', // 'cold'|'hot'|'missing'  (NTC emulation)
-    flow1Hz: 0,          // 0 = no_flow, 18.5 = good flow  (G1 optocoupler)
-    flow2Hz: 0,          // G2 optocoupler
+    flow1Hz: null,       // Active generator rates reported by the Mega
+    flow2Hz: null,
+    flow1Mode: 'no_flow',
+    flow2Mode: 'no_flow',
   },
   simulation: {
     machineState: 'standby', // 'standby'|'filling'|'heating'|'g1_brewing'|'g2_brewing'|'fault'
@@ -196,6 +200,14 @@ function applyPhysicsTick(state) {
 
 export const HilContext = createContext(null);
 
+function suppressBrewPulses(group, simulation, activeTest) {
+  if (simulation.faultMode === GROUPS[group].noFlowFault) return true;
+  if (activeTest.result !== 'running') return false;
+  const signal = group === 'g1' ? 'flow1' : 'flow2';
+  const step = activeTest.steps.slice(0, activeTest.stepIndex + 1).findLast(step => step.signal === signal);
+  return step?.isFault === true && step.value === 'no_flow';
+}
+
 /**
  * HilProvider wraps the entire app.
  * Provides hilState, dispatch, and serial connection helpers to all pages.
@@ -213,13 +225,20 @@ export function HilProvider({ children }) {
       if (d.ev2      !== null) boardUpdate.ev2      = d.ev2;
       if (d.evl      !== null) boardUpdate.evl      = d.evl;
       if (d.heater   !== null) boardUpdate.heater   = d.heater;
-      if (d.evhw     !== null) boardUpdate.evhw     = d.evhw;
+      boardUpdate.evhw = d.evhw;
       if (d.pressureSwitch !== null) boardUpdate.pressureSwitchTelemetry = d.pressureSwitch;
 
       if (Object.keys(boardUpdate).length > 0) {
         dispatch({ type: 'SET_BOARD_OUTPUTS', payload: boardUpdate });
       }
-      dispatch({ type: 'SET_CONNECTION', payload: { board: 'connected', lastTelemetryAt: Date.now() } });
+      const flow = { flow1Hz: d.flow1Hz, flow2Hz: d.flow2Hz };
+      if (d.flow1Mode !== null) flow.flow1Mode = d.flow1Mode;
+      if (d.flow2Mode !== null) flow.flow2Mode = d.flow2Mode;
+      dispatch({ type: 'SET_SIMULATED_INPUTS', payload: flow });
+      dispatch({ type: 'SET_CONNECTION', payload: {
+        board: 'connected', lastTelemetryAt: Date.now(),
+        reportsFlowModes: d.flow1Mode !== null && d.flow2Mode !== null,
+      } });
     }
   }, []);
 
@@ -227,14 +246,36 @@ export function HilProvider({ children }) {
   const handleConnectionChange = useCallback((serialState) => {
     dispatch({ type: 'SET_CONNECTION', payload: { serial: serialState.toLowerCase() } });
     if (serialState !== 'CONNECTED') {
-      dispatch({ type: 'SET_CONNECTION', payload: { board: 'unknown' } });
+      dispatch({ type: 'SET_CONNECTION', payload: { board: 'unknown', lastTelemetryAt: null, reportsFlowModes: false } });
+      dispatch({ type: 'SET_SIMULATED_INPUTS', payload: {
+        flow1Hz: null, flow2Hz: null, flow1Mode: 'no_flow', flow2Mode: 'no_flow',
+      } });
     }
   }, []);
 
   const { connectionState, connect, disconnect, sendCommand } = useSerial(
     handleSerialMessage,
     handleConnectionChange,
+    liveMirror,
   );
+
+  const { id: scenario, stepIndex, result } = hilState.activeTest;
+  const g1 = hilState.dose.g1?.phase ?? null;
+  const g2 = hilState.dose.g2?.phase ?? null;
+  const fault = hilState.simulation.faultMode;
+  const stepFault = hilState.activeTest.steps[stepIndex]?.isFault === true;
+  useEffect(() => {
+    liveMirror.observe('context', { scenario, stepIndex, result, fault, stepFault, g1, g2 });
+  }, [scenario, stepIndex, result, fault, stepFault, g1, g2]);
+
+  const { serial, lastTelemetryAt } = hilState.connection;
+  const heartbeatPending = useRef(false);
+  useEffect(() => {
+    if (serial === 'connected' && lastTelemetryAt !== null && !heartbeatPending.current) {
+      heartbeatPending.current = true;
+      sendCommand(buildSensorCommand(CMD.FLOW_KEEPALIVE), 'heartbeat').finally(() => { heartbeatPending.current = false; });
+    }
+  }, [serial, lastTelemetryAt, sendCommand]);
 
   // ── Physics simulation tick every second ──
   useEffect(() => {
@@ -267,7 +308,7 @@ export function HilProvider({ children }) {
 
   const setLevelProbe = useCallback((value) => {
     dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { lp: value } });
-    sendCommand(buildSensorCommand(CMD.SET_LP, value));
+    sendCommand(buildSensorCommand(CMD.SET_LP, value), 'level controller');
   }, [sendCommand]);
 
   // ── Automatic level probe: board refill (EVL + PM) raises the virtual level until LP reads FULL ──
@@ -292,15 +333,17 @@ export function HilProvider({ children }) {
     dispatch({ type: 'SET_DOSE', payload: { group, session } });
   }, []);
 
-  const setFlow = useCallback((group, on) => {
+  const setFlow = useCallback((group, mode, source = 'dose controller') => {
     const g = GROUPS[group];
-    dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { [g.flowInput]: on ? FLOW_GOOD_HZ : FLOW_NONE_HZ } });
-    sendCommand(buildSensorCommand(g.flowCmd, on ? 'good' : 'no_flow'));
+    if (!stateRef.current.connection.reportsFlowModes) {
+      dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { [g.flowMode]: mode } });
+    }
+    sendCommand(buildSensorCommand(g.flowCmd, mode), source);
   }, [sendCommand]);
 
-  const sendButtonPress = useCallback((group, index) => {
+  const sendButtonPress = useCallback((group, index, source = 'interactive button') => {
     const cmdString = JSON.stringify({ cmd: 'btn_press', group, btn_index: index });
-    sendCommand(cmdString + '\n');
+    sendCommand(cmdString + '\n', source);
     return cmdString;
   }, [sendCommand]);
 
@@ -308,7 +351,7 @@ export function HilProvider({ children }) {
   const endDelivery = useCallback((group, reason) => {
     const s = doseRef.current[group];
     if (!s || s.phase === 'stopping') return;
-    if (s.phase === 'flowing' && !s.pulsesSuppressed) setFlow(group, false);
+    setFlow(group, 'no_flow');
     const now = Date.now();
     setDose(group, {
       ...s,
@@ -369,9 +412,14 @@ export function HilProvider({ children }) {
 
   useEffect(() => {
     const tick = () => {
-      const { boardOutputs, simulation, connection } = stateRef.current;
+      const { boardOutputs, simulation, simulatedInputs, connection, activeTest } = stateRef.current;
       const now = Date.now();
-      const connected = connection.serial === 'connected';
+      const connected = connection.serial === 'connected' && connection.lastTelemetryAt !== null
+        && now - connection.lastTelemetryAt <= TELEMETRY_STALE_MS;
+      if (!connected && connection.serial === 'connected' && connection.board === 'connected') {
+        dispatch({ type: 'SET_CONNECTION', payload: { board: 'offline' } });
+        dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { flow1Hz: null, flow2Hz: null } });
+      }
 
       // ── Pump watchdog ──
       const anyValveOpen = boardOutputs.ev1 === 1 || boardOutputs.ev2 === 1
@@ -393,15 +441,15 @@ export function HilProvider({ children }) {
         const valveOpen = boardOutputs[g.valve] === 1;
         const pumpOn = boardOutputs.pm === 1;
         const outputs = `${valve}=${valveOpen ? 'ON' : 'OFF'}, PM=${pumpOn ? 'ON' : 'OFF'}`;
-        if (!valveOpen) valveMustCloseRef.current[group] = false;
+        if (connected && !valveOpen) valveMustCloseRef.current[group] = false;
 
         let s = doseRef.current[group];
         if (!s) {
           // Brew started outside the Interactive Machine (machine keypad, test runner):
           // water flows whenever the board opens the valve and runs the pump, so pulse the flowmeter.
           if (connected && valveOpen && pumpOn && !valveMustCloseRef.current[group]) {
-            const suppressed = simulation.faultMode === g.noFlowFault;
-            if (!suppressed) setFlow(group, true);
+            const suppressed = suppressBrewPulses(group, simulation, activeTest);
+            setFlow(group, suppressed ? 'no_flow' : 'good');
             setDose(group, {
               button: null,
               label: 'External',
@@ -419,17 +467,18 @@ export function HilProvider({ children }) {
         const testId = `${group.toUpperCase()}_${s.label.toUpperCase()}`;
 
         if (!connected) {
-          if (s.phase === 'flowing' && !s.pulsesSuppressed) setFlow(group, false);
+          if (connection.serial === 'connected') setFlow(group, 'no_flow');
+          valveMustCloseRef.current[group] = true;
           setDose(group, null);
-          addEventLog(testId, 'needs_review', 'Serial connection lost during delivery - dose aborted');
+          addEventLog(testId, 'needs_review', 'Lost live telemetry during delivery. Check the board and its display.');
           continue;
         }
 
         if (s.phase === 'waiting_valve') {
           // Water only flows when the board opens the group valve AND runs the pump.
           if (valveOpen && pumpOn) {
-            const suppressed = simulation.faultMode === g.noFlowFault;
-            if (!suppressed) setFlow(group, true);
+            const suppressed = suppressBrewPulses(group, simulation, activeTest);
+            setFlow(group, suppressed ? 'no_flow' : 'good');
             setDose(group, { ...s, phase: 'flowing', flowStartedAt: now, pulsesSuppressed: suppressed });
           } else if (now - s.pressedAt > VALVE_OPEN_TIMEOUT_MS) {
             setDose(group, null);
@@ -439,26 +488,44 @@ export function HilProvider({ children }) {
         } else if (s.phase === 'flowing') {
           if (!valveOpen || !pumpOn) {
             // Board ended the delivery itself (its own dose count, or an error).
-            if (!s.pulsesSuppressed) setFlow(group, false);
+            setFlow(group, 'no_flow');
+            valveMustCloseRef.current[group] = valveOpen;
             setDose(group, null);
-            addEventLog(testId, s.pulsesSuppressed ? 'needs_review' : 'pass',
-              `Board stopped delivery after ${((now - s.flowStartedAt) / 1000).toFixed(1)} s (${outputs})`);
-          } else if (s.mode === 'timed' && now - s.flowStartedAt >= s.flowMs) {
+            addEventLog(testId, 'needs_review',
+              `Board stopped delivery after ${((now - s.flowStartedAt) / 1000).toFixed(1)} s (${outputs}). Check the Aurelia display for dose completion or a flow alarm.`);
+            continue;
+          }
+          if (connection.lastTelemetryAt > s.flowStartedAt) {
+            const rate = simulatedInputs[g.flowInput];
+            const normalFlow = connection.reportsFlowModes && simulatedInputs[g.flowMode] === 'good' && rate > 0;
+            if (normalFlow && !s.flowObserved) {
+              s = { ...s, flowObserved: true };
+              setDose(group, s);
+            } else if (!normalFlow && s.flowObserved && !s.flowInterrupted) {
+              s = { ...s, flowInterrupted: true };
+              setDose(group, s);
+            }
+          }
+          if (s.mode === 'timed' && now - s.flowStartedAt >= s.flowMs) {
             // Dose time reached: stop pulses and press Stop so the board closes the valve.
             endDelivery(group, `${s.flowMs / 1000} s dose reached`);
-            sendButtonPress(group, STOP_BUTTON_INDEX);
+            sendButtonPress(group, STOP_BUTTON_INDEX, 'timed Stop');
           }
         } else if (s.phase === 'stopping') {
           const flowed = `${((s.flowedMs ?? 0) / 1000).toFixed(1)} s`;
-          if (!valveOpen) {
+          const otherGroupValve = group === 'g1' ? boardOutputs.ev2 : boardOutputs.ev1;
+          const sharedPumpInUse = otherGroupValve === 1 || boardOutputs.evl === 1 || boardOutputs.evhw === 1;
+          const freshStopSample = connection.lastTelemetryAt > s.stopRequestedAt;
+          if (freshStopSample && !valveOpen && (!pumpOn || sharedPumpInUse)) {
             setDose(group, null);
-            addEventLog(testId, s.pulsesSuppressed ? 'needs_review' : 'pass',
-              `${s.stopReason}: flowmeter ran ${flowed}${s.pulsesSuppressed ? ' (pulses suppressed by fault)' : ''}, ${valve} closed (${outputs})`);
+            const flowConfirmed = s.flowObserved && !s.flowInterrupted && !s.pulsesSuppressed && simulatedInputs[g.flowInput] === 0;
+            addEventLog(testId, flowConfirmed ? 'pass' : 'needs_review',
+              `${s.stopReason} after ${flowed}. ${valve} closed (${outputs}). ${flowConfirmed ? 'Mega reported brew pulses and then zero.' : 'Brew pulses and cutoff could not be confirmed.'} Check the Aurelia display for alarms.`);
           } else if (now - s.stopRequestedAt > VALVE_CLOSE_TIMEOUT_MS) {
             valveMustCloseRef.current[group] = true;
             setDose(group, null);
             addEventLog(testId, 'fail',
-              `${s.stopReason}: flowmeter stopped after ${flowed} but ${valve} still open ${VALVE_CLOSE_TIMEOUT_MS / 1000} s later (${outputs})`);
+              `${s.stopReason}. Expected ${valve} closed and PM off or serving another open valve within ${VALVE_CLOSE_TIMEOUT_MS / 1000} s (${outputs}).`);
           }
         }
       }
@@ -474,6 +541,7 @@ export function HilProvider({ children }) {
     connect,
     disconnect,
     sendCommand,
+    setFlow,
     pressGroupButton,
   };
 

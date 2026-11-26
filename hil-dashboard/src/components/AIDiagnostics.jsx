@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import LiveObservation from './LiveObservation';
 import { SquareTerminal, AlertTriangle, CheckCircle, XCircle, HelpCircle, ShieldAlert, Zap } from 'lucide-react';
 import { useHil } from '../context/HilContext';
 import { diagnose, EVIDENCE_TYPES, SAFETY_LEVELS } from '../domain/diagnosisRules';
@@ -108,6 +109,7 @@ const AIDiagnostics = () => {
       </div>
 
       {/* Source selector */}
+      <LiveObservation />
       <div className="flex gap-3">
         <button
           onClick={() => setSource('active')}

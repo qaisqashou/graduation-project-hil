@@ -5,7 +5,7 @@ import machineImage from '../assets/espresso-machine.png';
 
 const PHASE_LABELS = {
   waiting_valve: 'Waiting for valve + pump',
-  flowing: 'Flowmeter pulsing',
+  flowing: 'Valve and pump detected',
   stopping: 'Waiting for valve to close',
 };
 

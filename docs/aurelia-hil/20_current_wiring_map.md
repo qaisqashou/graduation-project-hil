@@ -102,7 +102,7 @@ The Arduino, relay logic, detector logic and PC817 **input** grounds share the s
 
 ## Firmware And Verification Status
 
-The digital pin constants in `hil_firmware/hil_firmware.ino` match this map. The physical resistor order is IN1 / relay 1 = hot (5 kOhm) / D3 and IN2 / relay 2 = cold (150 kOhm) / D2. Firmware comments follow that assignment. Button inputs IN4-IN14 use D30-D40. The existing `G1_BUTTON1_ONLY = true` bench restriction remains in place; documenting all connections does not enable every button command.
+The digital pin constants in `hil_firmware/hil_firmware.ino` match this map. The physical resistor order is IN1 / relay 1 = hot (5 kOhm) / D3 and IN2 / relay 2 = cold (150 kOhm) / D2. Button inputs IN4–IN14 use D30–D40. The sketch sets `G1_BUTTON1_ONLY = false`, so Group 1 Single (D30 / IN4) and Stop (D34 / IN8) are both available for the timed brew test. Group 1 brew pulses on D5 require the pump detector on D26 and EV1 detector on D22. EVL on D24 identifies boiler refill.
 
 Check the actual module ratings, shared logic-ground continuity, relay resistance states, PC817 isolation/jumpers and pulse acceptance before considering the design electrically validated. Original PDFs, measurement logs and the user's source drawing are supporting evidence rather than rewritten records of bench results.
 

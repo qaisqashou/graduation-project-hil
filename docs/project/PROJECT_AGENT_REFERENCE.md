@@ -23,13 +23,13 @@ The serial-connected application lives in `hil-dashboard/`. The two `prototypes/
 
 | Topic | Reviewed evidence | Implication for future assistants |
 |---|---|---|
-| Button restriction | Firmware has `G1_BUTTON1_ONLY = false`; several documents still describe a Group 1 button 1 restriction | Do not assume that restriction is enforced |
-| Flow frequency | `FLOW_TOGGLE_MS = 2000` produces approximately **0.25 Hz** full cycles, while telemetry/dashboard constants report **18.5 Hz** for good flow | Nominal telemetry is not measured output frequency; do not silently remove a diagnostic setting |
+| Button restriction | Firmware sets `G1_BUTTON1_ONLY = false` | Group 1 Single and Stop are both enabled |
+| Flow frequency (updated 23 November 2026) | `good` uses a 27 ms half-period (about 18.52 Hz). The separate `meter_test` uses a 2 s half-period (0.25 Hz) for 12 s | The Mega reports its active generator rate. Verify the isolated signal and pulse acceptance on the bench |
 | Heater | Selected map leaves D27 unwired; sketch reads it with a pull-up and may report zero | An unwired input is not a verified heater-OFF measurement |
 | G1 duration | `getGroupButton('g1', 0)` overrides Single to **180 seconds** | Preserve the deliberate override unless the task changes it |
 | AI | `diagnosisRules.js` implements local rules | Do not describe an LLM/API/knowledge-retrieval service as completed |
 | Acceptance criteria | Shared scope says 80% evidence-linked explanations; root presentation/PDF says 75%; notes and an output variant say 80% | Record the conflict and source; do not invent agreement or approval |
-| Validation | Frontend build passed, lint failed; native blueprint validation lacked an input file; no firmware/bench validation performed | A successful build does not establish HIL correctness |
+| Validation | Firmware and dashboard builds pass. The Group 1 pulse and Stop sequence passed software simulation. Dashboard lint still fails and native blueprint validation lacked an input file | Board-side voltage and dose acceptance still require bench verification |
 
 ## 3. Authority and evidence
 
@@ -180,11 +180,11 @@ Current behavior:
 
 Known limitations to investigate when relevant:
 
-1. `parseTelemetry` lacks strict schema validation; unrelated JSON objects can refresh connection status with null fields.
+1. `parseTelemetry` requires MCU uptime and valid PM, EV1, EV2 and EVL bits. Some optional fields still receive limited validation.
 2. Outputs initialize to zero and can retain old values after partial messages/disconnect. Unknown, stale and measured OFF need distinct handling.
-3. Commands update requested state optimistically, without firmware ACK; incoming input fields are not reconciled into confirmed state.
-4. Freshness gates brew start, but running delivery logic largely checks serial connection. A connected yet silent port is a different failure mode.
-5. TestRunner does not automatically apply `selectedTest.faultMode` on start; explicit fault steps do. Automatic flow/refill can interfere with no-flow/stuck-level tests. Inspect the actual steps before trusting results.
+3. Temperature and LP commands update requested state without a firmware ACK. Current firmware reports the selected flow mode and active generator rate.
+4. Stale telemetry during delivery ends the dashboard session with Needs Review. The Mega independently times out normal flow requests.
+5. TestRunner applies explicit fault steps. Automatic group flow respects the current test's no-flow injection. Inspect the level fault steps separately for refill tests.
 6. Logs are held in React state and exported manually, not persisted in a database or recorded as a complete high-resolution event stream.
 7. Some comments are stale: context comments deny automatic level recovery while the code implements refill and LP automation.
 
@@ -204,18 +204,19 @@ Sources: sketch, `serialProtocol.js`, `useSerial.js` and context. Transport is *
 |---|---|
 | `set_temp` | `cold`, `hot`, `missing` |
 | `set_lp` | `full`, `low` |
-| `set_flow1`, `set_flow2` | `good`, `no_flow` |
+| `set_flow1`, `set_flow2` | `good`, `no_flow`, `meter_test` |
+| `flow_keepalive` | No value. Renews an existing normal flow request for 3 seconds |
 | `btn_press` | Group `g1`, `g2`, `hw`; index 0–4 for group buttons; hot-water branch ignores index |
 
-Firmware uses a 512-byte buffer, consumes at most 64 bytes per loop and discards oversized lines until newline. Invalid JSON is ignored. Value validation is permissive: unrecognized temperature selects open, LP selects open, and flow selects off. There is no ACK, structured error, protocol version, session handshake or serial-loss watchdog.
+Firmware uses a 512-byte buffer, consumes at most 64 bytes per loop and discards oversized lines until newline. Invalid JSON is ignored. Unrecognized temperature selects open, LP selects open, and flow selects off. The watchdog covers normal flow only. The protocol has no ACK or session handshake.
 
-Telemetry arrives about every 500 ms and contains `t_ms`, `pm`, `ev1`, `ev2`, `evl`, `heater`, `evhw`, `lp`, `flow1_hz`, `flow2_hz`, `temp_c`, `pressure_switch`, `pressure_bar`, `fault`. The parser maps snake_case to camelCase.
+Telemetry arrives about every 500 ms and contains `t_ms`, `pm`, `ev1`, `ev2`, `evl`, `heater`, `evhw`, `lp`, `flow1_hz`, `flow2_hz`, `flow1_mode`, `flow2_mode`, `temp_c`, `pressure_switch`, `pressure_bar`, `fault`. The parser maps snake_case to camelCase.
 
 - `t_ms` is MCU uptime, not wall-clock time.
 - Detector bits normalize active-low input to `1 = active`.
 - LP and flow describe emulation/requested state, not independent sensor measurements.
 - Temperature is state-derived: hot gives 92, otherwise 20, including missing.
-- Pressure switch is unknown, pressure is placeholder zero, fault is placeholder none.
+- Pressure switch and board fault are unknown. Pressure is a placeholder zero.
 - Unwired heater state needs separate availability handling.
 
 Protocol changes must update firmware, parser/builders, state mapping, components, scenario definitions and documentation together. Preserve units, direction, polarity and unknown-state semantics.
@@ -248,7 +249,7 @@ Sketch behavior to preserve or explicitly revise:
 - Relay inactive levels are preloaded before output mode; startup is cold, level low, no flow, buttons released.
 - Temperature switching is break-before-make.
 - Buttons use independent 250 ms release timers. An already-active button ignores a repeat; distinct buttons can overlap. Relay release does not stop a brew.
-- Flow output is non-blocking and HIGH-active on the PC817 input. It currently uses slow diagnostic toggling, is not gated by PM/EV in the sketch, and has no disconnect cutoff.
+- Flow output is non-blocking and HIGH-active on the PC817 input. Normal pulses require PM and the matching group valve. The slow meter check runs independently of the detectors and stops automatically.
 - A browser's attempted stop after disconnect cannot replace an MCU watchdog.
 
 Project-established electrical constraints:
@@ -310,8 +311,9 @@ For the revised demo, use `prototypes/simulator-revised/`. Each prototype declar
 | Dashboard lint | Failed: 12 errors, 1 warning; includes unused declarations, `Date.now` render purity, hook declaration/dependency issues, empty catches and context/export organization |
 | Generated drawing consistency | Read-only regeneration matched four BDFs, four preview SVGs and two wiring SVGs after line-ending normalization |
 | Native blueprint validator | ENOENT: required `aurelia_hil_blueprint.v` missing |
-| Firmware compile | Not run; arduino-cli absent from PATH; ArduinoJson version not pinned by sketch |
-| Browser/serial/bench testing | Not performed; no firmware upload or powered hardware interaction |
+| Firmware compile | Updated 23 November 2026. The Mega 2560 build passed with Arduino AVR Boards 1.8.8 and ArduinoJson 7.4.3 |
+| Flow and Stop simulation | Updated 23 November 2026. AVR simulation of the compiled sketch produced 18.53 Hz on G1 and 0.25 Hz in meter mode. A dashboard test with simulated Web Serial streams exercised the 180 s dose, Stop, lost telemetry and early board shutdown |
+| Powered bench testing | The software checks used simulated detector inputs and serial data. Physical signal levels and board acceptance remain unverified |
 
 Do not fix unrelated lint issues during instruction-document work. Later code work should compare with the current baseline instead of treating every failure as newly introduced.
 

@@ -1,0 +1,21 @@
+{
+  "name": "aurelia-hil-diagnostics",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node src/collector.mjs",
+    "test": "node --test test/*.test.mjs ../hil-dashboard/src/diagnostics/liveMirror.test.js",
+    "test:browser": "node --test test/dashboard-serial.spec.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}

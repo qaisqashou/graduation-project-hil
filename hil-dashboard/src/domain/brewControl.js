@@ -29,8 +29,8 @@ export function getGroupButton(group, index) {
 export const STOP_BUTTON_INDEX = 4;
 
 export const GROUPS = {
-  g1: { label: 'Group 1', valve: 'ev1', flowCmd: 'set_flow1', flowInput: 'flow1Hz', noFlowFault: 'no_flow_g1' },
-  g2: { label: 'Group 2', valve: 'ev2', flowCmd: 'set_flow2', flowInput: 'flow2Hz', noFlowFault: 'no_flow_g2' },
+  g1: { label: 'Group 1', valve: 'ev1', flowCmd: 'set_flow1', flowInput: 'flow1Hz', flowMode: 'flow1Mode', noFlowFault: 'no_flow_g1' },
+  g2: { label: 'Group 2', valve: 'ev2', flowCmd: 'set_flow2', flowInput: 'flow2Hz', flowMode: 'flow2Mode', noFlowFault: 'no_flow_g2' },
 };
 
 // Telemetry older than this is treated as "board not reporting".

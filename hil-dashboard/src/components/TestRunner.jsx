@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Play, CheckCircle, XCircle, AlertTriangle, Clock, ChevronRight, SkipForward, Square, RotateCcw, Zap } from 'lucide-react';
 import { useHil } from '../context/HilContext';
 import { TEST_CASES } from '../domain/testCases';
-import { CMD, buildSensorCommand, flowStateToHz } from '../domain/serialProtocol';
+import { CMD, buildSensorCommand } from '../domain/serialProtocol';
 
 // ─── Result badge ─────────────────────────────────────────────────────────────
 const ResultBadge = ({ result }) => {
@@ -26,7 +26,7 @@ const ResultBadge = ({ result }) => {
 
 // ─── TestRunner page ──────────────────────────────────────────────────────────
 const TestRunner = () => {
-  const { hilState, dispatch, sendCommand } = useHil();
+  const { hilState, dispatch, sendCommand, setFlow } = useHil();
   const [selectedTestId, setSelectedTestId] = useState(TEST_CASES[0].id);
 
   const { activeTest, boardOutputs, simulatedInputs } = hilState;
@@ -38,16 +38,14 @@ const TestRunner = () => {
 
     if (step.signal === 'temperature') {
       dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { temperature: step.value } });
-      sendCommand(buildSensorCommand(CMD.SET_TEMP, step.value));
+      sendCommand(buildSensorCommand(CMD.SET_TEMP, step.value), 'test runner');
     } else if (step.signal === 'lp') {
       dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { lp: step.value } });
-      sendCommand(buildSensorCommand(CMD.SET_LP, step.value));
+      sendCommand(buildSensorCommand(CMD.SET_LP, step.value), 'test runner');
     } else if (step.signal === 'flow1') {
-      dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { flow1Hz: flowStateToHz(step.value) } });
-      sendCommand(buildSensorCommand(CMD.SET_FLOW1, step.value));
+      setFlow('g1', step.value, 'test runner');
     } else if (step.signal === 'flow2') {
-      dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { flow2Hz: flowStateToHz(step.value) } });
-      sendCommand(buildSensorCommand(CMD.SET_FLOW2, step.value));
+      setFlow('g2', step.value, 'test runner');
     } else if (step.signal === 'faultMode') {
       dispatch({ type: 'SET_SIMULATION', payload: { faultMode: step.value } });
     }

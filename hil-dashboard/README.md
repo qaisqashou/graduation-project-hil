@@ -1,5 +1,7 @@
 # ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards
 
+For live read-only Codex observation, start the local collector, pair the bench dashboard under **AI Diagnostics → Live hardware observation**, and use the registered `aurelia_hil` MCP tools. The [Phase 1 operator report](../AI_HARDWARE_INTEGRATION_PHASE_1_REPORT.md) contains the PowerShell startup commands, evidence limits, mock results and supervised physical checklist.
+
 Dashboard for the Nuova Simonelli Aurelia control-board case study.
 
 **Hardware-in-the-Loop (HIL) test and evidence dashboard for the graduation project.**
@@ -73,7 +75,9 @@ counted from detection of the group valve and pump turning on. Stop can end it e
 Group 2 Single remains 4 seconds; Double and Long remain 8 and 12 seconds.
 The Arduino's 250 ms button relay pulse only emulates a momentary press. The dashboard
 controls the delivery timer. If the real board closes its valve or stops its pump earlier,
-the dashboard stops the emulated flow too; this setting does not reprogram the board's stored dose.
+the dashboard records **Needs Review**. Check the Aurelia display to distinguish a completed
+stored dose from a doser alarm. A **Pass** after a requested Stop covers only the observed
+generator and detector response. The HIL has no alarm input.
 
 ---
 
@@ -82,7 +86,7 @@ the dashboard stops the emulated flow too; this setting does not reprogram the b
 ### Incoming from Arduino Mega (telemetry, newline-delimited JSON)
 
 ```json
-{"t_ms":12345,"pm":1,"ev1":1,"ev2":0,"evl":0,"heater":0,"pressure_switch":"heating_demand","lp":"normal","flow1_hz":18.5,"flow2_hz":0,"pressure_bar":1.2,"temp_c":92.0,"fault":"none"}
+{"t_ms":12345,"pm":1,"ev1":1,"ev2":0,"evl":0,"evhw":0,"heater":0,"pressure_switch":"unknown","lp":"full","flow1_hz":18.5185,"flow2_hz":0,"flow1_mode":"good","flow2_mode":"no_flow","pressure_bar":0,"temp_c":92,"fault":"unknown"}
 ```
 
 ### Outgoing commands to Arduino Mega
@@ -92,14 +96,21 @@ the dashboard stops the emulated flow too; this setting does not reprogram the b
 {"cmd":"set_lp","value":"full"}
 {"cmd":"set_flow1","value":"good"}
 {"cmd":"set_flow2","value":"no_flow"}
+{"cmd":"flow_keepalive"}
 {"cmd":"btn_press","group":"g1","btn_index":0}
 ```
 
-Valid command values:
+Valid command values
+
 - `set_temp`: `"cold"` | `"hot"` | `"missing"`
 - `set_lp`: `"full"` | `"low"`
-- `set_flow1` / `set_flow2`: `"good"` | `"no_flow"` (good = 18.5 Hz pulses)
+- `set_flow1` and `set_flow2` accept `good`, `no_flow` and `meter_test`. Normal flow arms the channel. The Mega generates pulses with a 27 ms half-period (about 18.52 Hz) while PM and the matching group valve are active. Once either turns off during delivery, a new command is required to restart.
+- The dashboard sends `flow_keepalive` on receipt of telemetry. A normal channel disarms after 3 seconds without a keepalive or a new command for that channel. This stops the emulated pulses. The Aurelia controls the pump and valves.
 - `btn_press`: `"group": "g1" | "g2" | "hw"`, `"btn_index": 0-4`
+
+For a slow Group 1 meter check, use Serial Monitor at 115200 baud with newline enabled and the dashboard port closed. Send `{"cmd":"set_flow1","value":"meter_test"}`. D5 alternates every 2 seconds for 12 seconds regardless of the detector inputs. Send `{"cmd":"set_flow1","value":"no_flow"}` to end the check early. Use normal mode for the brew test.
+
+The reported Hz is the nominal rate of the active Mega generator. The PC817 board-side voltage and the pulses counted by the Aurelia still require bench verification.
 
 ---
 

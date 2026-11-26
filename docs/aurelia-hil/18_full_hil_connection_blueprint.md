@@ -753,7 +753,7 @@ Hot Water button: 1 relay channel
 Total button channels: 11 (IN4-IN14)
 ```
 
-All 14 relay assignments are documented, but the firmware still restricts bench button commands with `G1_BUTTON1_ONLY = true`. Wiring documentation does not enable the other commands or establish completed bench tests.
+All 14 relay assignments are documented. The sketch sets `G1_BUTTON1_ONLY = false` so the timed Group 1 test can press both Single and Stop. Physical operation requires bench verification.
 
 ## Do Not Connect In This Version
 

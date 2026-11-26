@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "aurelia_hil": {
+      "command": "node",
+      "args": ["hil-diagnostics/src/mcp.mjs"]
+    }
+  }
+}
