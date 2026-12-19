@@ -3,13 +3,14 @@ import { useSerial } from '../hooks/useSerial';
 import { CMD, buildSensorCommand, FLOW_GOOD_HZ, FLOW_NONE_HZ } from '../domain/serialProtocol';
 import {
   getGroupButton, GROUPS, STOP_BUTTON_INDEX,
-  VALVE_OPEN_TIMEOUT_MS, VALVE_CLOSE_TIMEOUT_MS, failedBrewChecks,
+  TELEMETRY_STALE_MS, VALVE_OPEN_TIMEOUT_MS, VALVE_CLOSE_TIMEOUT_MS, failedBrewChecks,
 } from '../domain/brewControl';
 
 // Virtual boiler level (%). LP switches to FULL at LEVEL_FULL_PCT and back to LOW at LEVEL_LOW_PCT.
 const LEVEL_FULL_PCT = 86;
 const LEVEL_LOW_PCT = 20;
 const DOSE_TICK_MS = 100;
+const FLOW_KEEPALIVE_MS = 1000; // The Mega expires brew flow after 3 seconds.
 // Pump ON with every valve closed for this long is logged as abnormal.
 const PUMP_ALONE_MS = 2000;
 
@@ -227,7 +228,7 @@ export function HilProvider({ children }) {
   const handleConnectionChange = useCallback((serialState) => {
     dispatch({ type: 'SET_CONNECTION', payload: { serial: serialState.toLowerCase() } });
     if (serialState !== 'CONNECTED') {
-      dispatch({ type: 'SET_CONNECTION', payload: { board: 'unknown' } });
+      dispatch({ type: 'SET_CONNECTION', payload: { board: 'unknown', lastTelemetryAt: null } });
     }
   }, []);
 
@@ -326,6 +327,8 @@ export function HilProvider({ children }) {
   const pressGroupButton = useCallback((group, index) => {
     const button = getGroupButton(group, index);
     const session = doseRef.current[group];
+    const state = stateRef.current;
+    const now = Date.now();
 
     // Stop is always accepted.
     if (button.mode === 'stop') {
@@ -341,7 +344,21 @@ export function HilProvider({ children }) {
       return { accepted: true, command, reasons: [] };
     }
 
-    const failed = failedBrewChecks({ ...stateRef.current, dose: doseRef.current }, group, Date.now());
+    if (button.mode === 'board' && session?.button === index && session.phase === 'flowing') {
+      const { serial, lastTelemetryAt } = state.connection;
+      if (serial !== 'connected' || lastTelemetryAt === null || now - lastTelemetryAt > TELEMETRY_STALE_MS) {
+        return { accepted: false, command: null, reasons: ['Waiting for live board telemetry'] };
+      }
+      if (state.boardOutputs[GROUPS[group].valve] !== 1) {
+        return { accepted: false, command: null, reasons: ['Group valve is already closed'] };
+      }
+
+      const command = sendButtonPress(group, STOP_BUTTON_INDEX);
+      endDelivery(group, `${button.label} pressed again`);
+      return { accepted: true, command, reasons: [] };
+    }
+
+    const failed = failedBrewChecks({ ...state, dose: doseRef.current }, group, now);
     if (failed.length > 0) {
       return { accepted: false, command: null, reasons: failed.map((c) => c.label) };
     }
@@ -353,7 +370,7 @@ export function HilProvider({ children }) {
       mode: button.mode,
       flowMs: button.flowMs ?? null,
       phase: 'waiting_valve',
-      pressedAt: Date.now(),
+      pressedAt: now,
       flowStartedAt: null,
       stopRequestedAt: null,
       pulsesSuppressed: false,
@@ -368,10 +385,15 @@ export function HilProvider({ children }) {
   const pumpAloneRef = useRef({ since: null, logged: false });
 
   useEffect(() => {
+    let lastFlowKeepaliveAt = null;
+    let flowKeepalivePending = false;
     const tick = () => {
-      const { boardOutputs, simulation, connection } = stateRef.current;
+      const { boardOutputs, simulatedInputs, simulation, connection } = stateRef.current;
       const now = Date.now();
       const connected = connection.serial === 'connected';
+      const telemetryLive = connection.lastTelemetryAt !== null
+        && now - connection.lastTelemetryAt <= TELEMETRY_STALE_MS;
+      let keepFlowAlive = false;
 
       // ── Pump watchdog ──
       const anyValveOpen = boardOutputs.ev1 === 1 || boardOutputs.ev2 === 1
@@ -393,13 +415,15 @@ export function HilProvider({ children }) {
         const valveOpen = boardOutputs[g.valve] === 1;
         const pumpOn = boardOutputs.pm === 1;
         const outputs = `${valve}=${valveOpen ? 'ON' : 'OFF'}, PM=${pumpOn ? 'ON' : 'OFF'}`;
-        if (!valveOpen) valveMustCloseRef.current[group] = false;
+        if (connected && telemetryLive && boardOutputs[g.valve] === 0) {
+          valveMustCloseRef.current[group] = false;
+        }
 
-        let s = doseRef.current[group];
+        const s = doseRef.current[group];
         if (!s) {
           // Brew started outside the Interactive Machine (machine keypad, test runner):
           // water flows whenever the board opens the valve and runs the pump, so pulse the flowmeter.
-          if (connected && valveOpen && pumpOn && !valveMustCloseRef.current[group]) {
+          if (connected && telemetryLive && valveOpen && pumpOn && !valveMustCloseRef.current[group]) {
             const suppressed = simulation.faultMode === g.noFlowFault;
             if (!suppressed) setFlow(group, true);
             setDose(group, {
@@ -418,10 +442,12 @@ export function HilProvider({ children }) {
         }
         const testId = `${group.toUpperCase()}_${s.label.toUpperCase()}`;
 
-        if (!connected) {
+        if (!connected || !telemetryLive) {
           if (s.phase === 'flowing' && !s.pulsesSuppressed) setFlow(group, false);
+          valveMustCloseRef.current[group] = true;
           setDose(group, null);
-          addEventLog(testId, 'needs_review', 'Serial connection lost during delivery - dose aborted');
+          const reason = connected ? 'Board telemetry stopped' : 'Serial connection lost';
+          addEventLog(testId, 'needs_review', `${reason} during delivery. Flow emulation stopped.`);
           continue;
         }
 
@@ -441,12 +467,20 @@ export function HilProvider({ children }) {
             // Board ended the delivery itself (its own dose count, or an error).
             if (!s.pulsesSuppressed) setFlow(group, false);
             setDose(group, null);
-            addEventLog(testId, s.pulsesSuppressed ? 'needs_review' : 'pass',
-              `Board stopped delivery after ${((now - s.flowStartedAt) / 1000).toFixed(1)} s (${outputs})`);
+            const boardDose = s.mode === 'board';
+            const result = s.pulsesSuppressed || boardDose ? 'needs_review' : 'pass';
+            const displayCheck = boardDose ? '. Check the Aurelia display for a delivery error.' : '';
+            addEventLog(testId, result,
+              `Board stopped delivery after ${((now - s.flowStartedAt) / 1000).toFixed(1)} s (${outputs})${displayCheck}`);
           } else if (s.mode === 'timed' && now - s.flowStartedAt >= s.flowMs) {
             // Dose time reached: stop pulses and press Stop so the board closes the valve.
             endDelivery(group, `${s.flowMs / 1000} s dose reached`);
             sendButtonPress(group, STOP_BUTTON_INDEX);
+          } else if (!s.pulsesSuppressed && simulation.faultMode === g.noFlowFault) {
+            setFlow(group, false);
+            setDose(group, { ...s, pulsesSuppressed: true });
+          } else if (!s.pulsesSuppressed && simulatedInputs[g.flowInput] > 0) {
+            keepFlowAlive = true;
           }
         } else if (s.phase === 'stopping') {
           const flowed = `${((s.flowedMs ?? 0) / 1000).toFixed(1)} s`;
@@ -462,10 +496,19 @@ export function HilProvider({ children }) {
           }
         }
       }
+
+      if (keepFlowAlive && !flowKeepalivePending
+          && (lastFlowKeepaliveAt === null || now - lastFlowKeepaliveAt >= FLOW_KEEPALIVE_MS)) {
+        lastFlowKeepaliveAt = now;
+        flowKeepalivePending = true;
+        sendCommand(buildSensorCommand(CMD.FLOW_KEEPALIVE)).finally(() => {
+          flowKeepalivePending = false;
+        });
+      }
     };
     const interval = setInterval(tick, DOSE_TICK_MS);
     return () => clearInterval(interval);
-  }, [setFlow, setDose, endDelivery, sendButtonPress, addEventLog]);
+  }, [setFlow, setDose, endDelivery, sendButtonPress, sendCommand, addEventLog]);
 
   const contextValue = {
     hilState,

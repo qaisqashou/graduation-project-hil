@@ -11,6 +11,7 @@
  *   {"cmd":"set_lp","value":"full"}
  *   {"cmd":"set_flow1","value":"good"}
  *   {"cmd":"set_flow2","value":"no_flow"}
+ *   {"cmd":"flow_keepalive"}
  */
 
 // Good flow pulse rate (optocoupler pulses via PC817)
@@ -30,6 +31,7 @@ export const CMD = {
   SET_LP:    'set_lp',     // values: 'full' | 'low'
   SET_FLOW1: 'set_flow1',  // values: 'good' | 'no_flow'
   SET_FLOW2: 'set_flow2',  // values: 'good' | 'no_flow'
+  FLOW_KEEPALIVE: 'flow_keepalive', // renews brew channels already armed by the Mega
 };
 
 /**
@@ -63,7 +65,7 @@ export function parseTelemetry(line) {
 /**
  * Build a newline-terminated sensor command string to send to the Arduino Mega.
  * @param {string} cmd  - one of CMD.SET_TEMP, CMD.SET_LP, etc.
- * @param {string} value - the command value
+ * @param {string} [value] - the command value, when required
  */
 export function buildSensorCommand(cmd, value) {
   return JSON.stringify({ cmd, value }) + '\n';

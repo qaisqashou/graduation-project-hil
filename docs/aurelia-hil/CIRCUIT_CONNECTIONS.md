@@ -1,5 +1,7 @@
 # Circuit Connections
 
+> **Drawing history.** The PC817 labels below describe the source drawing. The operator replaced the Group 1 interface with an LCA710. See the [current map](20_current_wiring_map.md#flowmeter-interface) and [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result).
+
 ## 1. Circuit Overview
 
 The diagram shows the Aurelia HIL interface. An Arduino Mega 2560 sends relay-control and flowmeter-emulation signals. The relay contacts connect to the Aurelia temperature inputs, level inputs and button header. The PC817 module connects the flowmeter signals to the Aurelia sensor inputs. An AC detector routes five board output indications back to the Arduino. A box marked `power supply 5V 2A` feeds the detector logic header and the relay module's screw-terminal power input.

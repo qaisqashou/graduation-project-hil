@@ -236,7 +236,7 @@ This is what the virtual coffee machine should simulate.
 | Temperature feedback | Emulate TP temperature feedback only if the board expects it | Optional for first prototype | Optional | Useful if the board reads TP |
 | Hot water / mixer valve | Read or emulate EVHW behavior if included | Optional for first prototype | Optional | Optional hot-water function |
 | Cup-warmer output | Read EVC command if included | Optional for first prototype | Optional | Optional output testing |
-| Flowmeter pulses | Generate pulses when virtual water is flowing | Planned | To be implemented | Tests dosing logic |
+| Flowmeter pulses | Generate pulses when virtual water is flowing | Implemented | G1 normal flow reported, G2 pending | Tests dosing logic |
 | Alarm/error behavior | Show machine fault state | Planned | To be implemented | Supports troubleshooting |
 | Fault injection | Simulate missing pulses, stuck level feedback, command mismatch, heater/pressure fault | Planned | To be created | Demonstrates AI diagnosis |
 | Dashboard | Show board commands, emulated feedback, virtual boiler level, virtual flow, and alarms | Planned | To be implemented | User interface |
@@ -268,7 +268,7 @@ These are not fully verified yet. They are initial rules that must be validated 
 | Test Scenario | Expected Behavior | Status Details | Standard Status | Purpose |
 |---|---|---|---|---|
 | Power-on test | Board powers up and display/status becomes active | Manual/display parts found; HIL procedure still to create | To be created | Basic board health test |
-| Group 1 brew test | Press group 1 -> EV1 and PM become active -> flowmeter 04900027 pulses sent | Manual brew behavior and parts found; implementation still needed | To be created | Tests group 1 output and feedback |
+| Group 1 brew test | Single with simulated water flow | LCA710 and dashboard keepalive | Operator reports automatic closure in about 5 s with no display error | [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result) |
 | Group 2 brew test | Press group 2 -> EV2 and PM become active -> flowmeter 04900027 pulses sent | Manual brew behavior and parts found; implementation still needed | To be created | Tests group 2 output and feedback |
 | Boiler low level test | Simulate LP low level -> board activates PM pump and EVL level valve | Manual LEVEL ERROR and level parts found; implementation still needed | To be created | Tests level control |
 | Boiler full level test | Simulate LP full level -> board stops fill behavior | Planned | To be created | Tests level stop condition |

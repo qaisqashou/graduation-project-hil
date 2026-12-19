@@ -1,5 +1,7 @@
 # HIL Dashboard Review Report
 
+> This review describes an earlier dashboard revision. For the working Group 1 dose and flow renewal, see the [dashboard guide](../../hil-dashboard/README.md) and [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result).
+
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
 > Current wiring authority: [20_current_wiring_map.md](20_current_wiring_map.md), adopted 2026-10-11. Its single 16-channel relay numbering, external supply and PC817 signal-to-ground wiring supersede earlier proposals. Historical machine measurements remain evidence, not emulator connection instructions.
@@ -355,7 +357,7 @@ This should be fixed before teammates use the dashboard.
 
 ## Comparison With The Older Simulator
 
-The older [`prototypes/simulator-original/`](../../prototypes/simulator-original/) is explicitly documented as a temporary prototype. It has richer interactive machine behavior: power, heating, water level, group brewing, flow amounts, pump state, and brew timing.
+The older [`other-projects/prototypes/simulator-original/`](../../other-projects/prototypes/simulator-original/) is explicitly documented as a temporary prototype. It has richer interactive machine behavior: power, heating, water level, group brewing, flow amounts, pump state, and brew timing.
 
 The new `hil-dashboard` is better as a HIL control-room concept because it names real board signals. But it currently has less actual simulation logic than the older prototype.
 

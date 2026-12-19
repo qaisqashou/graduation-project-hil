@@ -60,7 +60,7 @@ These are signals that the HIL system generates to simulate sensors, user action
 |---|---|---|
 | IN-01 | The HIL system shall generate only board-input signals whose voltage, polarity, current, and timing have been measured or verified. | Unknown inputs are not connected. They are first measured with proper tools and isolation. |
 | IN-02 | The HIL system shall emulate simple switch or button inputs using isolated contact-style circuits. | Use relay contacts, optocoupler transistor outputs, or a dedicated button-emulator circuit after identifying active state and pull-up voltage. |
-| IN-03 | The HIL system shall emulate flowmeter feedback using pulse signals that match the board input requirements. | Use an isolated open-collector or optocoupler pulse generator. Pulse voltage, polarity, and frequency range must be measured before final connection. |
+| IN-03 | The HIL system shall emulate flowmeter feedback using pulse signals that match the board input requirements. | Use an isolated pulse generator. Group 1 uses the LCA710. Pulse voltage, polarity, and frequency range must be measured before final connection. |
 | IN-04 | The HIL system shall emulate boiler level feedback only after identifying the level-probe behavior expected by the board. | Use relay/contact emulation, resistor network, or conductivity-style emulator only if the board input can be safely reproduced with off-the-shelf parts. |
 | IN-05 | The HIL system shall emulate pressure or temperature feedback only if the expected sensor type and safe electrical range are known. | Use relay contact for pressostat-style signals, resistor network for resistance sensors, or a DAC/filtered PWM module for low-voltage analog signals. |
 | IN-06 | The first prototype shall exclude board inputs that require direct high-voltage, high-current, or undocumented analog behavior. | These signals remain in the documentation as future work until they can be reduced to a safe interface circuit. |
@@ -94,7 +94,7 @@ The first working prototype should demonstrate one complete safe loop before exp
 |---|---|---|---|
 | Group 1 button/touch input | Input to board | Included if contact behavior is verified | Can usually be emulated with isolated contact closure. |
 | Group 2 button/touch input | Input to board | Included if contact behavior is verified | Same method as Group 1 after mapping. |
-| Flowmeter 1 pulses | Input to board | Included after pulse format measurement | Arduino Mega can generate pulses through optocoupler/open-collector interface. |
+| Flowmeter 1 pulses | Input to board | Operator reports normal delivery | Mega D5 drives the LCA710. See the [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result). |
 | Flowmeter 2 pulses | Input to board | Included after pulse format measurement | Same method as Flowmeter 1. |
 | `LP` level probe | Input to board | Conditional included | Must identify whether the board expects contact, resistance, conductivity, AC excitation, or another behavior. |
 | Pressostat / pressure feedback | Input to board | Conditional included | Include if it is contact-style or low-voltage analog that can be emulated safely. |

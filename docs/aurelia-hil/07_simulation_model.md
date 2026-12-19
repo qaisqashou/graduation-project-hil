@@ -44,7 +44,7 @@ The first two modes are semester 1 deliverables. The third belongs to semester 2
 | Valve command active but pump command inactive | No virtual flow; log output mismatch. |
 | Pump command active but no group valve command active | Possible fill, hot water, or abnormal state depending on `EVL` and other outputs. |
 | Virtual flow active | Generate flowmeter pulses at configured rate. |
-| Board stops valve/pump command | Stop flowmeter pulses and record completed dose. |
+| Board stops valve/pump command | Stop pulses and record elapsed time. For G1 Single check the physical display before confirming success. |
 
 ## Boiler Level Behavior
 

@@ -2,7 +2,7 @@
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
-> Current wiring authority: [20_current_wiring_map.md](20_current_wiring_map.md), adopted 2026-10-11. Its single 16-channel relay numbering, external supply and PC817 signal-to-ground wiring supersede earlier proposals. Historical machine measurements remain evidence, not emulator connection instructions.
+> See the [current wiring map](20_current_wiring_map.md) for the LCA710 interface and the [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result) for the latest run.
 
 This file describes how the Arduino Mega should connect to the `04900714` board through safe interface circuits.
 
@@ -441,6 +441,22 @@ Normal flow = regular pulses
 Slow flow = slower pulses, optional
 ```
 
+### Current flow interface
+
+The Group 1 bench uses an LCA710 solid-state relay. The [flow interface map](20_current_wiring_map.md#flowmeter-interface) gives the signal and reference for each side. The original PC817 drawings predate this change.
+
+| Group | Mega output relative to Mega GND | Aurelia Inputs pair | Brew condition |
+|---|---|---|---|
+| 1 | D5 | 26 DOS1 and 25 GND1 | PM and EV1 active |
+| 2 | D6 | 23 DOS2 and 22 GND2 | PM and EV2 active |
+
+The dashboard sends `set_flow1` or `set_flow2` with `good` when the pump and group valve are active. The Mega alternates 27 ms HIGH and 27 ms LOW, about 18.5 Hz. The dashboard renews active flow with `flow_keepalive` about once per second. Pulses stop on `no_flow`, loss of the active water path or three seconds without renewal. The separate `meter_test` command toggles every two seconds for 12 seconds without requiring the pump or valve.
+
+The operator reports that Group 1 Single completed in about five seconds with no display error. Group 2 confirmation is pending. See the [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result).
+
+<details>
+<summary>Historical PC817 design and test sketch, superseded for Group 1</summary>
+
 ### Components Needed
 
 | Component | Quantity | Purpose |
@@ -606,12 +622,14 @@ Group 2 pressed + DOS2 pulses:
 Board should see waterflow pulses.
 ```
 
+</details>
+
 ### Safety Notes
 
 ```text
 Do not connect Arduino pins directly to DOS1 or DOS2.
 Do not connect Arduino ground directly to GND1, GND2, or pin 27.
-Use the optocoupler output as an isolated switch only.
+Use the isolated output as a switch only.
 Start with slow pulse tests before high-frequency testing.
 Keep flowmeter simulation separate from 230 VAC output sensing.
 ```
@@ -815,14 +833,14 @@ Temperature: 2 channels
 Total used: 14 relay channels
 ```
 
-### PC817 Flowmeter Pulse Outputs
+### Flowmeter pulse outputs
 
-These channels simulate the two flowmeters. Use PC817 optocoupler channels, not mechanical relays.
+The Group 1 LCA710 switches the signal to its own board reference.
 
 | HIL Function | Interface | Board Connection |
 |---|---|---|
-| Group 1 flowmeter pulses | PC817 OUT1 / output G | Pin 26 DOS1 / pin 25 GND1 |
-| Group 2 flowmeter pulses | PC817 OUT2 / output G | Pin 23 DOS2 / pin 22 GND2 |
+| Group 1 flowmeter pulses | D5 / LCA710 | Inputs pin 26 DOS1 / pin 25 GND1 |
+| Group 2 flowmeter pulses | D6 / interface pending confirmation | Inputs pin 23 DOS2 / pin 22 GND2 |
 
 Known flowmeter references:
 
@@ -870,7 +888,7 @@ Confirm the module behavior before final code.
 
 ### Arduino-Side Power
 
-Use the selected external supply for the relay and detector. The PC817 uses IN/G pairs driven by D5/D6, with no separate VCC feed.
+Use the selected external supply for the relay and detector. D5 and D6 drive the logic side of the flow interfaces.
 
 | Connection | Destination |
 |---|---|
@@ -881,9 +899,9 @@ Use the selected external supply for the relay and detector. The PC817 uses IN/G
 | External +5 V | Detector right VCC |
 | External negative / 0 V | Detector right GND |
 | Detector left GND | Arduino GND |
-| Arduino GND | Both PC817 input G terminals |
+| Arduino GND | Flow driver logic references |
 | Arduino USB | USB host / Raspberry Pi for power and serial |
 
-Keep relay contacts, PC817 outputs and detector high-voltage terminals isolated from Arduino power. The external +5 V rail is not connected to the USB-powered Arduino 5V pin.
+Keep relay contacts, isolated flow outputs and detector high-voltage terminals isolated from Arduino power. The external +5 V rail is not connected to the USB-powered Arduino 5V pin.
 
 Selected supply: **5 V, 2 A**. Confirm the maximum simultaneous relay-board and detector current stays within its rating; this documentation change does not establish the load budget.

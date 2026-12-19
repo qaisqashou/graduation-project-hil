@@ -2,7 +2,7 @@
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
-Current/original wiring authority: [20_current_wiring_map.md](../20_current_wiring_map.md), adopted 2026-10-11. These sheets follow one 16-channel relay board, the selected PC817 OUT/G pairs and the shared external 5 V / 2 A supply.
+The sheets show the original PC817 module. The [current flow map](../20_current_wiring_map.md#flowmeter-interface) records the LCA710 now used for Group 1.
 
 Open **aurelia_hil_blueprint.qpf** in Quartus Prime Lite 25.1, then double-click
 **aurelia_hil_blueprint.bdf** in the Project Navigator's Files tab. Use the
@@ -116,9 +116,8 @@ red-stripe side according to the source document. Shared matrix/common lines
 are explicitly joined on sheet 4, and their common pins are not assumed to
 be ground. Use isolated COM/NO closures only, with NC terminals unused.
 
-The intended action is a momentary press followed by release. Wiring all
-channels does not enable all commands: firmware currently sets
-`G1_BUTTON1_ONLY = true` for the bench test. That restriction is unchanged.
+The Mega issues momentary presses. The current sketch sets
+`G1_BUTTON1_ONLY = false` and accepts both groups and hot water.
 Check command handling and serial-loss behavior separately from this drawing.
 
 ## Regeneration

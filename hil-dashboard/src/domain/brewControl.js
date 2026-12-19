@@ -18,11 +18,11 @@ export const GROUP_BUTTONS = [
   { index: 4, label: 'Stop',   mode: 'stop' },              // always accepted, ends any delivery
 ];
 
-// Group 1, Button 1 uses a three-minute delivery; other buttons keep their defaults.
+// Group 1, Button 1 tests whether the Aurelia completes its programmed dose.
 export function getGroupButton(group, index) {
   const button = GROUP_BUTTONS[index];
   return group === 'g1' && index === 0
-    ? { ...button, flowMs: 180000 }
+    ? { index, label: button.label, mode: 'board' }
     : button;
 }
 

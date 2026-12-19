@@ -67,7 +67,7 @@ The HIL rig uses the `04900714` main control board as the only real espresso-mac
 | Board Input Type | Possible Emulation | Verification Needed |
 |---|---|---|
 | Simple switch input | Dry relay contact or optocoupler transistor. | Active state, pull-up voltage, current. |
-| Flowmeter pulse input | Isolated open-collector pulse output or optocoupler. | Supply voltage, expected pulse rate, pulse polarity. |
+| Flowmeter pulse input | Group 1 uses an isolated LCA710 switch. | Supply voltage, expected pulse rate, pulse polarity. |
 | Level probe | Relay/resistor/conductivity emulator. | Probe excitation type and wet/dry behavior expected by the board. |
 | Pressostat switch | Dry relay contact. | Normally open/closed state and voltage. |
 | Pressure transducer | DAC, filtered PWM, or sensor emulator circuit. | Voltage range, impedance, transfer curve. |
@@ -80,7 +80,7 @@ The project will use an Arduino Mega as the HIL interface controller.
 
 | Selected Board | Reason | Cautions |
 |---|---|---|
-| Arduino Mega | Many GPIO pins, simple 5 V logic, enough channels for relays, PC817 pulse outputs, and isolated AC detector inputs. | Needs isolation and may need level shifting; it is not protected by itself. |
+| Arduino Mega | Many GPIO pins, simple 5 V logic, enough channels for relays, isolated flow outputs, and isolated AC detector inputs. | Needs isolation and may need level shifting; it is not protected by itself. |
 
 The Arduino Mega acts only as the protected interface between the real control board and the dashboard/simulation software. It must not be connected directly to unknown board pins or any 208-240 V / 230 V circuit.
 

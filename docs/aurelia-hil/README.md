@@ -1,5 +1,7 @@
 # ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards
 
+**Group 1 Single - 17 December 2026.** The operator reports normal simulated water flow through the LCA710 interface and automatic closure after about five seconds. The Aurelia display stayed clear of doser and delivery errors. [Bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result)
+
 This folder separates the project data into focused Markdown files. The original combined table remains available at [Aurelia_MCD_Project_Data_Table.md](Aurelia_MCD_Project_Data_Table.md), but this folder is intended to be easier to review, update, and use during implementation.
 
 Current/original wiring authority: [20_current_wiring_map.md](20_current_wiring_map.md). Use its selected connections when implementing or reviewing the rig.
@@ -33,9 +35,9 @@ See the [two-semester scope](../project/TWO_SEMESTER_SCOPE.md). Semester 1 retai
 | [15_arduino_connection.md](15_arduino_connection.md) | Arduino Mega interface guide, starting with the relay-based temperature sensor emulator. |
 | [16_hil_dashboard_review.md](16_hil_dashboard_review.md) | Review of the current HIL dashboard and recommended changes. |
 | [17_dashboard_sensor_presentation.md](17_dashboard_sensor_presentation.md) | How the dashboard should present temperature, water level, water flow, pressure-switch status, and read-only board outputs. |
-| [18_full_hil_connection_blueprint.md](18_full_hil_connection_blueprint.md) | End-to-end wiring blueprint for the board, Raspberry Pi 5, Arduino Mega, relay module, PC817 module, AC detectors, and sensor emulators. |
+| [18_full_hil_connection_blueprint.md](18_full_hil_connection_blueprint.md) | End-to-end wiring blueprint for the board, Raspberry Pi 5, Arduino Mega, relay module, isolated flow interface, AC detectors, and sensor emulators. |
 | [19_hil_dashboard_followup_review.md](19_hil_dashboard_followup_review.md) | Follow-up review of the implemented dashboard, reproduced behavior bugs, requirement coverage, and remaining work. |
-| [20_current_wiring_map.md](20_current_wiring_map.md) | Canonical single 16-channel relay map, detector inputs/outputs, PC817 IN/G and OUT/G pairs, external 5 V power and pending hardware verification. |
+| [20_current_wiring_map.md](20_current_wiring_map.md) | Canonical single 16-channel relay map, detector inputs/outputs, flowmeter connections, external 5 V power and pending hardware verification. |
 
 ## Current High-Priority Truths
 
@@ -45,7 +47,7 @@ See the [two-semester scope](../project/TWO_SEMESTER_SCOPE.md). Semester 1 retai
 | Machine source | MCD spare-parts book version 09-2019, older Aurelia Plus parts data, user screenshot, Aurelia manuals, and electrical diagrams. |
 | Control board | Physical board sticker photos dated 2026-08-26 confirm board code `04900714`; screenshot and older Aurelia parts data identify it as an Aurelia Plus 3/4GR main electronic unit. Key 2-group HIL pins are now measured and documented. |
 | Physical HIL hardware | The `04900714` board is the only original machine component required for the test loop; Arduino, interface circuits and the host are physical test equipment. The pump, valves, heater, flowmeters, level probe, pressure feedback, temperature feedback, buttons, and machine behavior are simulated or emulated through protected interface circuits. |
-| Current wiring scope | Document 20 includes five AC detector channels, two PC817 channels and 14 relay channels on one board (temperature, level and 11 buttons). Firmware currently limits bench button commands to Group 1 button 1; steam/service controls remain outside this map. |
+| Current wiring scope | Five detector inputs, two flow outputs and 14 relay channels. The Mega accepts both groups and hot water. Group 1 uses the LCA710. |
 | Out of first prototype scope | Display emulation, service/programming buttons, extra optional function buttons, and dead-battery behavior. The real display may stay connected only as a visual diagnostic output. |
 | Professor-feedback scope | Include only board inputs and outputs that can be generated, sensed, isolated, and logged using practical off-the-shelf controllers and interface components. |
 | Safety rule | Never connect 208-240 V or 230 V machine wiring directly to Arduino Mega, Raspberry Pi, USB, or a laptop. Use isolation and measure first. |
@@ -56,7 +58,7 @@ See the [two-semester scope](../project/TWO_SEMESTER_SCOPE.md). Semester 1 retai
 1. Create the connector map from board photos before powering anything.
 2. Measure low-voltage rails and identify isolated safe test points.
 3. Measure each board output and input electrical behavior with no real machine loads or sensors connected.
-4. Build one simulated loop first: emulate Group 1 button input, read isolated `EV1` and pump outputs, then generate flowmeter pulses.
+4. Repeat the working Group 1 loop and capture the valve, pump, pulse telemetry and display together.
 5. Add boiler level, fill valve, and heater/pressure emulation after the first brew loop is stable.
 6. Feed measurement results into the AI knowledge base and troubleshooting rules.
 7. Generate the board emulator and test it through a documented physical adapter in semester 1.

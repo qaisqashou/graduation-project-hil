@@ -45,6 +45,7 @@ function GroupStatus({ group, hilState, now }) {
           <span>
             <span className="text-gray-500">Button:</span> {session.label}
             {session.mode === 'timed' && ` (${session.flowMs / 1000} s)`}
+            {session.mode === 'board' && session.phase === 'flowing' && ' (press again to stop)'}
             {session.mode === 'manual' && ' (press again to stop)'}
             {session.mode === 'external' && ' (started outside dashboard, flows while valve + pump on)'}
           </span>
@@ -173,9 +174,8 @@ const InteractiveMachine = () => {
         <p className="text-gray-400 text-sm">
           A physical representation of the Nuova Simonelli. Click the group buttons to send hardware commands.
           The water flow and digital display are driven directly by the Arduino's returned telemetry (EV1, EV2, PM).
-          A group only starts when the machine is ready; the flowmeter pulses while the valve and pump are on
-          (Group 1 Button 1 / Single: 3 min; Group 2 Single: 4 s; Double: 8 s; Long: 12 s;
-          Manual until pressed again; Stop ends delivery early).
+          Group 1 Single runs the Aurelia’s programmed dose. Press Single again while it’s brewing to stop it.
+          Group 2 Single runs for 4 s. Double and Long run for 8 s and 12 s.
         </p>
       </div>
 

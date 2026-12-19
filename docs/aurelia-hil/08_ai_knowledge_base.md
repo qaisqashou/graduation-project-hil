@@ -1,5 +1,7 @@
 # AI Knowledge Base
 
+**Group 1 baseline.** The [latest operator report](10_test_scenarios_and_fault_injection.md#group-1-bench-result) describes normal simulated flow and automatic closure without a display alarm. Treat historical doser errors as earlier observations or fault examples. The Mega reports its generator rate. Only the operator can confirm the display message on this bench.
+
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
 The AI assistant should not answer from vague memory. It should answer from structured project data, measured signals, source PDFs, and test logs.

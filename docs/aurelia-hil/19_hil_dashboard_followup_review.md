@@ -1,5 +1,7 @@
 # HIL Dashboard Follow-Up Review
 
+> This review describes an earlier dashboard revision. For the working Group 1 dose and flow renewal, see the [dashboard guide](../../hil-dashboard/README.md) and [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result).
+
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
 Last reviewed: 2026-10-03, Asia/Amman

@@ -1,5 +1,7 @@
 ﻿# Troubleshooting Rules
 
+**Normal Group 1 flow is working.** The operator reports automatic closure with no display alarm. Use the following fault rules if a symptom returns or during intentional no-flow testing. See the [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result).
+
 These rules combine manual behavior with project HIL logic. Treat them as working rules until physical measurements and real tests confirm them.
 
 ## Manual-Based Function Messages
@@ -7,7 +9,8 @@ These rules combine manual behavior with project HIL logic. Treat them as workin
 | Message / Symptom | Manual Cause Summary | Manual Effect Summary | HIL Evidence To Check | AI Rule |
 |---|---|---|---|---|
 | Diagnosis of error | Faults inside control unit EPROM during diagnosis. | Machine will not heat and functions are blocked. | Startup state, display message, no normal output activity. | Suspect control unit memory/firmware or board fault; power-cycle only after safe checks. |
-| Doser error | Delivery reaches 120 seconds and the doser does not send expected commands. Manual also mentions no doser commands within first 3 seconds from delivery onset. | Relative display/key flashes; delivery may hit maximum time. | `EV1`/`EV2`, pump active, but flowmeter pulses missing or invalid. | Check flowmeter, pulse wiring, water path, pump, group valve, and board input. |
+| Doser error | Expected feedback missing in the first three seconds. | Delivery may continue to the time limit. | Check EV1 or EV2, PM and the first flow command. | Check for an injected no-flow fault and whether pulses reach the selected input. |
+| Delivery error | Programmed dose incomplete at 120 seconds. | The group indicator and continuous key flash. | Compare the flow rate and keepalives throughout delivery. | If pulses stop after about three seconds, check dashboard renewal and telemetry freshness. |
 | Level error | Water level is not restored after the manual timeout conditions. | Pump/heater/functions may be stopped depending on version. | `LP` remains low; `EVL` and pump behavior; timeout. | Check level probe, level valve, pump, water supply, and level-emulator wiring. |
 | Pressure error / high temperature | Manual describes machine temperature higher than 130 C. | Display flashes and heater/resistor is deactivated; safety thermostat may need qualified service. | Heater command, pressure/temp feedback, thermostat state. | Check heater control, pressure/temperature feedback, safety thermostat, relay/contactor. |
 | Fine grinding | Delivery time is much longer than set values. | Display/key indication, dose timing abnormal. | Flow pulses too slow during brew. | In HIL, simulate low flow rate and verify AI explains slow flow/grind equivalent. |

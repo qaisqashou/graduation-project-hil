@@ -37,8 +37,8 @@ These are signals the HIL system sends back to the real board. No real sensors a
 
 | Board Input | Simulated Source | Expected Role | What To Measure First | Possible Emulator Method |
 |---|---|---|---|---|
-| Flowmeter 1 | Virtual Group 1 flowmeter | Sends pulses during Group 1 virtual flow. | Board input supply voltage, pulse voltage, pulse polarity, pulses per volume. | Optocoupler or isolated open-collector pulse generator. |
-| Flowmeter 2 | Virtual Group 2 flowmeter | Sends pulses during Group 2 virtual flow. | Same as flowmeter 1. | Same as flowmeter 1. |
+| Flowmeter 1 | Virtual Group 1 flowmeter | Sends pulses during Group 1 virtual flow. | Board input supply voltage, pulse voltage, pulse polarity, pulses per volume. | LCA710 on D5. [Normal delivery reported](10_test_scenarios_and_fault_injection.md#group-1-bench-result). |
+| Flowmeter 2 | Virtual Group 2 flowmeter | Sends pulses during Group 2 virtual flow. | Same as flowmeter 1. | D6 output, installed driver unconfirmed. |
 | `LP` | Virtual boiler level probe | Tells board low/full water level. | Probe excitation type, resistance/conductivity expectation, AC/DC signal, normal wet/dry state. | Relay/contact emulation, resistor network, or conductivity emulator after measurement. |
 | `P` or pressure transducer | Virtual boiler pressure feedback | Controls heating and pressure fault behavior. | Switch vs analog, voltage, connector, normal range. | Relay contact for pressostat or DAC/resistor circuit for analog transducer. |
 | `TP` | Virtual temperature probe | Optional temperature feedback if board expects it. | Whether board expects TP, sensor type, resistance or voltage curve. | Resistor network, digital potentiometer, filtered PWM, or DAC after identification. |

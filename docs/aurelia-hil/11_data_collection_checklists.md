@@ -1,5 +1,7 @@
 ﻿# Data Collection Checklists
 
+**Group 1 follow-up.** The [operator reported a successful LCA710 brew](10_test_scenarios_and_fault_injection.md#group-1-bench-result). Capture the next run with the display, EV1, PM and flow telemetry synchronized. Keep the original voltage readings below with their recorded probe pairs.
+
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
 Use this file during lab work. Do not rely on memory for connector names, voltage, or timing.

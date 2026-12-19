@@ -1,5 +1,23 @@
 # Test Scenarios And Fault Injection
 
+## Group 1 bench result
+
+**G1_BREW_001 - Normal flow - Operator report updated 17 December 2026**
+
+The operator reports that Group 1 Single now runs with simulated water flow, ends automatically after about five seconds and returns without an error on the Aurelia display. Both the early doser alarm and the later delivery timeout are resolved in this run.
+
+| Bench configuration | Observed result |
+|---|---|
+| Earlier PC817 setup | The display showed `DOSER ERR. GR.1` shortly after delivery began. |
+| LCA710 before dashboard renewal | The early alarm cleared. The display showed a delivery error at about 120 seconds. |
+| LCA710 with the current dashboard | The operator saw normal flow and automatic closure at about five seconds, with no error displayed. |
+
+The [dashboard](../../hil-dashboard/src/context/HilContext.jsx) requests flow when EV1 and PM are active and renews it about once per second. The [Mega](../../hil_firmware/FlowPulse.h) generates nominal 18.5 Hz pulses and expires brew flow after three seconds without renewal. The earlier missing renewal explains how pulses could stop early. The earlier run has no synchronized trace confirming that sequence.
+
+The Aurelia controls the programmed dose. Five seconds is the observed duration for this run. The operator read the display directly. The Mega has no alarm input, so the dashboard records automatic completion as `needs_review`. Exact pulse count, delivered volume, Group 2 performance and early closure by a second press require separate evidence.
+
+For a repeat run, select Group 1 Single with normal flow and let the board finish. Record EV1, PM, `flow1_hz`, elapsed time and the display. Check that EV1 closes automatically before the 120-second limit and the display stays clear. Use `G1_NO_FLOW_001` separately to test missing feedback.
+
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
 

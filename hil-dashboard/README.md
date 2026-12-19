@@ -1,5 +1,7 @@
 # ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards
 
+**Group 1 Single - 17 December 2026.** The operator reports normal simulated water flow through the LCA710 interface and automatic closure after about five seconds. The Aurelia display stayed clear of doser and delivery errors. [Bench result](../docs/aurelia-hil/10_test_scenarios_and_fault_injection.md#group-1-bench-result)
+
 Dashboard for the Nuova Simonelli Aurelia control-board case study.
 
 **Hardware-in-the-Loop (HIL) test and evidence dashboard for the graduation project.**
@@ -45,14 +47,14 @@ Arduino Mega (HIL hardware)
     │
     ├── Temperature relay → NTC pins (pin 18 - pin 15)
     ├── Level relay → LP dry contact (pin 13 - pin 14)
-    ├── G1 optocoupler (PC817) → OUT1/G to pin 26 DOS1 / pin 25 GND1
-    ├── G2 optocoupler (PC817) → OUT2/G to pin 23 DOS2 / pin 22 GND2
+    ├── G1 flow (D5, LCA710) → Aurelia Inputs 26 DOS1 / 25 GND1
+    ├── G2 flow (D6, proposed) → Aurelia Inputs 23 DOS2 / 22 GND2
     └── Isolated AC detectors → EV1, EV2, EVL, PM, Heater state
 ```
 
 The selected temperature contacts are IN1/D3/hot/5 kOhm and IN2/D2/cold/150 kOhm. Dashboard labels and resistor reference constants follow these values. IN3/D4 handles level; IN4-IN14/D30-D40 handle the buttons.
 
-The PC817 input pairs use Arduino D5/D6 and input GND, without a separate VCC feed. Pin 27 is unused by the emulator. Verify output topology, jumpers and board pulse-to-ground acceptance before powered connection. The selected external 5 V / 2 A supply powers the single 16-channel relay board and detector logic; Arduino remains USB-powered with a shared logic ground. Detector N1-N5 connect to AC Neutral, separately from this logic ground.
+The [flow interface map](../docs/aurelia-hil/20_current_wiring_map.md#flowmeter-interface) distinguishes the current Group 1 setup from older PC817 drawings. The selected external 5 V / 2 A supply powers the single 16-channel relay board and detector logic; Arduino remains USB-powered with a shared logic ground. Detector N1-N5 connect to AC Neutral, separately from this logic ground.
 
 ---
 
@@ -68,12 +70,12 @@ The PC817 input pairs use Arduino D5/D6 and input GND, without a separate VCC fe
 | **Logs** | Test evidence log table. Export JSON or CSV for analysis. |
 | **AI Diagnostics** | Rule-based diagnosis: mismatch analysis, likely causes, evidence labels, safety warnings. |
 
-On the Interactive page, **Group 1, Button 1 (Single) runs for 3 minutes (180 seconds)**,
-counted from detection of the group valve and pump turning on. Stop can end it early.
-Group 2 Single remains 4 seconds; Double and Long remain 8 and 12 seconds.
-The Arduino's 250 ms button relay pulse only emulates a momentary press. The dashboard
-controls the delivery timer. If the real board closes its valve or stops its pump earlier,
-the dashboard stops the emulated flow too; this setting does not reprogram the board's stored dose.
+On the Interactive page, **Group 1, Button 1 (Single)** tests the Aurelia's programmed dose.
+The Aurelia controls when the dose ends. Press Single again while the valve is open, or press Stop, to end it early.
+For this dose, check the Aurelia display to distinguish normal completion from its 120-second delivery error.
+Group 2 Single is timed at 4 seconds. Double and Long are timed at 8 and 12 seconds.
+The dashboard renews flow about once per second while the pump and group valve are on and telemetry is live.
+The Mega stops brew pulses after 3 seconds without a renewal or sooner when the water path closes.
 
 ---
 
@@ -92,6 +94,7 @@ the dashboard stops the emulated flow too; this setting does not reprogram the b
 {"cmd":"set_lp","value":"full"}
 {"cmd":"set_flow1","value":"good"}
 {"cmd":"set_flow2","value":"no_flow"}
+{"cmd":"flow_keepalive"}
 {"cmd":"btn_press","group":"g1","btn_index":0}
 ```
 
@@ -99,6 +102,7 @@ Valid command values:
 - `set_temp`: `"cold"` | `"hot"` | `"missing"`
 - `set_lp`: `"full"` | `"low"`
 - `set_flow1` / `set_flow2`: `"good"` | `"no_flow"` (good = 18.5 Hz pulses)
+- `flow_keepalive` renews channels already armed for brew flow.
 - `btn_press`: `"group": "g1" | "g2" | "hw"`, `"btn_index": 0-4`
 
 ---
@@ -116,7 +120,7 @@ Valid command values:
 The Arduino Mega firmware translates dashboard commands into:
 - Relay switching for temperature (resistor selection)
 - Relay switching for water level (dry contact)
-- Optocoupler pulse generation for flow
+- Isolated pulse generation for flow
 
 ---
 
@@ -142,7 +146,7 @@ The Arduino Mega firmware translates dashboard commands into:
 | Board output monitoring (EV1/EV2/EVL/PM/Heater) | **Real** — via serial telemetry (requires firmware) |
 | Temperature sensor emulation | **Real** — relay command sent |
 | Water level emulation | **Real** — relay command sent |
-| Flow emulation | **Real** — optocoupler pulse command sent |
+| Flow emulation | **Real** — isolated pulse command sent |
 | Pressure switch state | **Computed** — from virtual boiler temperature |
 | Virtual boiler physics | **Simulation** — temperature/pressure computed client-side |
 | Test logs and export | **Real** — stored in React state, export to JSON/CSV |

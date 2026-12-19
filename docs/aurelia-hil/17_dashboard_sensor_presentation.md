@@ -2,7 +2,7 @@
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
-> Current wiring authority: [20_current_wiring_map.md](20_current_wiring_map.md), adopted 2026-10-11. Its single 16-channel relay numbering, external supply and PC817 signal-to-ground wiring supersede earlier proposals. Historical machine measurements remain evidence, not emulator connection instructions.
+> See the [current wiring map](20_current_wiring_map.md) for the LCA710 interface and the [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result) for the latest run.
 
 This file defines how the current HIL dashboard should present the simulated sensor inputs. It is the UI-facing companion to [`15_arduino_connection.md`](15_arduino_connection.md).
 
@@ -151,45 +151,20 @@ For the first dashboard version, use only two states:
 
 Do not include `Low Flow` in the first version. Add it later only after measuring what pulse rate the board treats as too slow.
 
-### Dashboard Commands
+### Flow commands and feedback
 
-```text
-flow_g1 = good
-flow_g1 = no_flow
+The Group 1 bench uses an LCA710 solid-state relay. The [flow interface map](20_current_wiring_map.md#flowmeter-interface) gives the signal and reference for each side. The original PC817 drawings predate this change.
 
-flow_g2 = good
-flow_g2 = no_flow
-```
+| Group | Mega output relative to Mega GND | Aurelia Inputs pair | Brew condition |
+|---|---|---|---|
+| 1 | D5 | 26 DOS1 and 25 GND1 | PM and EV1 active |
+| 2 | D6 | 23 DOS2 and 22 GND2 | PM and EV2 active |
 
-### Arduino / Hardware Action
+The dashboard sends `set_flow1` or `set_flow2` with `good` when the pump and group valve are active. The Mega alternates 27 ms HIGH and 27 ms LOW, about 18.5 Hz. The dashboard renews active flow with `flow_keepalive` about once per second. Pulses stop on `no_flow`, loss of the active water path or three seconds without renewal. The separate `meter_test` command toggles every two seconds for 12 seconds without requiring the pump or valve.
 
-Use two PC817 optocoupler channels:
+The operator reports that Group 1 Single completed in about five seconds with no display error. Group 2 confirmation is pending. See the [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result).
 
-| Dashboard State | PC817 Action | Board Sees |
-|---|---|---|
-| `Good Flow` | Generate pulses | Flowmeter activity |
-| `No Flow` | Stop pulses | Missing/no waterflow |
-
-### Wiring Summary
-
-```text
-Group 1:
-PC817 OUT1 -> board pin 26 DOS1; output G -> pin 25 GND1
-
-Group 2:
-PC817 OUT2 -> board pin 23 DOS2; output G -> pin 22 GND2
-```
-
-Arduino-side example:
-
-```text
-Arduino D5 -> PC817 IN1 for Group 1 pulses
-Arduino D6 -> PC817 IN2 for Group 2 pulses
-Arduino GND -> both PC817 input G terminals
-No separate PC817 VCC feed; board pin 27 unused by emulator
-```
-
-Verify PC817 OUT/G topology, jumpers and board pulse-to-ground acceptance before powering this selected circuit.
+The flow card shows requested flow. Check the physical display for alarms.
 
 Expected board behavior:
 
@@ -200,7 +175,7 @@ Expected board behavior:
 | Group 2 running + `Good Flow` | Board sees Group 2 flow pulses. |
 | Group 2 running + `No Flow` | Board should eventually show `DOSER ERR. GR.2`. |
 
-Do not use mechanical relays for flow pulses. Use PC817 optocouplers or another suitable isolated pulse interface.
+Use isolated solid-state switching for flow pulses.
 
 ## Read-Only Solenoid And Pump Cards
 
@@ -342,15 +317,12 @@ The read-only board-output area should show:
 
 ## Minimal Serial State
 
-The dashboard can send one combined state message to Arduino Mega:
+Send one JSON command per line. During a brew, send the keepalive about once a second while flow is requested and the water path is active.
 
-```json
-{
-  "temperature": "cold",
-  "level": "full",
-  "flow_g1": "good",
-  "flow_g2": "no_flow"
-}
+```jsonl
+{"cmd":"set_flow1","value":"good"}
+{"cmd":"flow_keepalive"}
+{"cmd":"set_flow1","value":"no_flow"}
 ```
 
 The Arduino Mega can report telemetry back to the dashboard:

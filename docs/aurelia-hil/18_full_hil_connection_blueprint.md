@@ -2,7 +2,7 @@
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
-> Current wiring authority: [20_current_wiring_map.md](20_current_wiring_map.md), adopted 2026-10-11. Its single 16-channel relay numbering, external supply and PC817 signal-to-ground wiring supersede earlier proposals. Historical machine measurements remain evidence, not emulator connection instructions.
+> See the [current wiring map](20_current_wiring_map.md) for the LCA710 interface and the [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result) for the latest run.
 
 This file is the full connection blueprint for the first practical HIL build.
 
@@ -63,7 +63,7 @@ Raspberry Pi 5, 4 GB RAM
 Arduino Mega
   - Reads dashboard commands
   - Controls relay module inputs
-  - Controls PC817 pulse inputs
+  - Controls flow driver pulse inputs
   - Reads isolated AC detector outputs
   - Reports telemetry back to Raspberry Pi
           |
@@ -71,9 +71,9 @@ Arduino Mega
           |                     |
           |                     +-- relay contact side -> board sensor/contact pins
           |
-          +------------------ PC817 input side
+          +------------------ flow driver input side
           |                     |
-          |                     +-- isolated PC817 output side -> board flowmeter pins
+          |                     +-- isolated flow driver output side -> board flowmeter pins
           |
           +------------------ AC detector logic side
                                 |
@@ -100,8 +100,8 @@ For every connection:
 |---|---:|---|
 | Relay module input side | Yes | Arduino controls relay coils/module inputs. |
 | Relay contact side | No | This side touches board pins only. |
-| PC817 input side | Yes | Arduino generates LED/input pulses. |
-| PC817 isolated output side | No | This side touches board flowmeter pins only. |
+| flow driver input side | Yes | Arduino generates LED/input pulses. |
+| flow driver isolated output side | No | This side touches board flowmeter pins only. |
 | AC detector logic output side | Yes | Arduino reads low-voltage detector output. |
 | AC detector high-voltage input side | No | This side touches board AC outputs only. |
 | Raspberry Pi USB side | Yes through USB serial | Only talks to Arduino Mega, not to board pins. |
@@ -116,11 +116,11 @@ Based on the current docs, the first build needs these blocks.
 | Arduino Mega | 1 | Real-time interface controller. |
 | USB cable, Raspberry Pi to Arduino Mega | 1 | Serial communication and possibly Arduino logic power. |
 | 16-channel 5 V relay module | 1; 14 channels used | IN1-IN2 temperature, IN3 level, IN4-IN14 buttons; IN15-IN16 spare. |
-| PC817 optocoupler module | 2 channels used | Group 1 and Group 2 flowmeter pulses. |
+| Isolated flow drivers | 2 channels mapped | Group 1 uses the LCA710. Confirm the Group 2 hardware separately. |
 | Rated 220/230 VAC detector / optocoupler input module | 5 channels required, 6 if pressure telemetry is added | Reads `EV1`, `EV2`, `EVL`, `EVHW`, `PM`, optional pressure/heating telemetry. |
 | Precision resistor `150 kOhm`, 1 percent preferred | 1 | Cold temperature sensor emulation. |
 | Precision resistor `5 kOhm`, 1 percent preferred | 1 | Hot temperature sensor emulation. |
-| External 5 V supply | 1, selected 5 V / 2 A; capacity to verify | Powers relay board and detector logic; PC817 input pairs are driven by Arduino D5/D6. |
+| External 5 V supply | 1, selected 5 V / 2 A; capacity to verify | Powers relay board and detector logic; flow driver inputs are driven by Arduino D5/D6. |
 | Terminal blocks / screw terminals | As needed | Safer connection than loose jumpers near the board. |
 | Labels / wire markers | As needed | Prevents pin mistakes. |
 | Enclosure / insulated mounting plate | 1 | Keeps high-voltage and low-voltage sections separated. |
@@ -132,8 +132,8 @@ Items to confirm from the exact modules you bought:
 |---|---|
 | Relay module active-low or active-high | Firmware must know whether `LOW` or `HIGH` turns a relay ON. |
 | Relay power and ground continuity | Selected board uses separate VCC/GND screw terminals; header 5V is unused and header GND joins Arduino GND. |
-| PC817 module active-low or active-high | Firmware must know whether `LOW` or `HIGH` turns the optocoupler ON. |
-| PC817 output terminal labels | Must identify the isolated transistor output before connecting to board pins. |
+| Flow input polarity | The Mega uses active HIGH for flow. |
+| Flow output terminals | Identify the isolated switch connections for the installed part. |
 | AC detector input rating | Must be rated for 220/230 VAC. |
 | AC detector output logic | Many modules output `LOW` when AC is present; firmware must normalize this. |
 | Raspberry Pi power supply | Raspberry Pi 5 should have a stable supply and should not power relay coils. |
@@ -184,10 +184,10 @@ Selected supply: **5 V, 2 A**, shared by the relay board and detector logic. Con
 | External +5 V | Detector right VCC |
 | External negative / 0 V | Detector right GND |
 | Detector left GND | Arduino GND |
-| Arduino GND | Both PC817 input G terminals |
+| Arduino GND | Flow driver logic references |
 | Arduino USB | USB host / Raspberry Pi for power and serial |
 
-Only the relay/detector logic side and PC817 input side share Arduino ground. Keep relay contacts, PC817 outputs and detector high-voltage inputs separate. Do not connect external +5 V to the USB-powered Mega 5V pin.
+Only the relay/detector logic side and flow driver input side share Arduino ground. Keep relay contacts, flow driver outputs and detector high-voltage inputs separate. Do not connect external +5 V to the USB-powered Mega 5V pin.
 
 ## Raspberry Pi To Arduino Mega Communication
 
@@ -203,10 +203,12 @@ Possible Linux device names:
 
 Use newline-delimited JSON.
 
-Dashboard -> Arduino Mega example:
+Send one JSON command per line. During a brew, send the keepalive about once a second while flow is requested and the water path is active.
 
-```json
-{"temperature":"cold","level":"full","flow_g1":"good","flow_g2":"no_flow"}
+```jsonl
+{"cmd":"set_flow1","value":"good"}
+{"cmd":"flow_keepalive"}
+{"cmd":"set_flow1","value":"no_flow"}
 ```
 
 Arduino Mega -> Dashboard example:
@@ -252,8 +254,8 @@ The current authority is document 20. The complete single-board relay mapping is
 | D2 | `TEMP_COLD_RELAY` | Relay CH2 IN | Connects `150 kOhm` cold resistor. |
 | D3 | `TEMP_HOT_RELAY` | Relay CH1 IN | Connects `5 kOhm` hot resistor. |
 | D4 | `LEVEL_FULL_RELAY` | Relay CH3 IN | Bridges `LP` to `GND` for level full. |
-| D5 | `FLOW_G1_OPTO` | PC817 CH1 IN | Generates Group 1 flowmeter pulses. |
-| D6 | `FLOW_G2_OPTO` | PC817 CH2 IN | Generates Group 2 flowmeter pulses. |
+| D5 | `FLOW_G1_OPTO` | LCA710 input | Generates Group 1 flowmeter pulses. |
+| D6 | `FLOW_G2_OPTO` | Group 2 driver input | Generates Group 2 flowmeter pulses. |
 
 ### Arduino Digital Inputs
 
@@ -404,84 +406,18 @@ Test before board connection:
 
 ## Water Flowmeter Wiring
 
-Purpose:
+The Group 1 bench uses an LCA710 solid-state relay. The [flow interface map](20_current_wiring_map.md#flowmeter-interface) gives the signal and reference for each side. The original flow driver drawings predate this change.
 
-```text
-Simulate Group 1 and Group 2 flowmeter pulses.
-```
+| Group | Mega output relative to Mega GND | Aurelia Inputs pair | Brew condition |
+|---|---|---|---|
+| 1 | D5 | 26 DOS1 and 25 GND1 | PM and EV1 active |
+| 2 | D6 | 23 DOS2 and 22 GND2 | PM and EV2 active |
 
-Use PC817 optocoupler channels, not mechanical relays.
+The dashboard sends `set_flow1` or `set_flow2` with `good` when the pump and group valve are active. The Mega alternates 27 ms HIGH and 27 ms LOW, about 18.5 Hz. The dashboard renews active flow with `flow_keepalive` about once per second. Pulses stop on `no_flow`, loss of the active water path or three seconds without renewal. The separate `meter_test` command toggles every two seconds for 12 seconds without requiring the pump or valve.
 
-Board pins:
+The operator reports that Group 1 Single completed in about five seconds with no display error. Group 2 confirmation is pending. See the [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result).
 
-```text
-Pin 27 = shared flowmeter supply / power line
-Pin 26 = DOS1 / Group 1 pulse line
-Pin 23 = DOS2 / Group 2 pulse line
-Pin 25 = GND1
-Pin 22 = GND2
-```
-
-PC817 isolated output side (selected pulse-to-ground design):
-
-```text
-PC817 OUT1 -> board pin 26 DOS1
-PC817 output G beside OUT1 -> board pin 25 GND1
-PC817 OUT2 -> board pin 23 DOS2
-PC817 output G beside OUT2 -> board pin 22 GND2
-Board pin 27 (+12 V) -> unused by this emulator
-```
-
-Verify isolated OUT/G collector/emitter topology, jumper settings and board pulse-to-ground acceptance before powered connection. This selected circuit replaces the earlier pin 27-to-signal proposal; it is not a record of completed bench verification.
-
-Arduino-side wiring:
-
-```text
-PC817 IN1 -> Arduino digital D5
-PC817 IN2 -> Arduino digital D6
-Both PC817 input G terminals -> Arduino GND
-No separate PC817 VCC feed; channels 3 and 4 unused
-```
-
-PC817 output G terminals remain isolated from Arduino/external-supply ground.
-
-Dashboard states:
-
-| Dashboard State | Arduino Action | Board Sees |
-|---|---|---|
-| `flow_g1 = good` | Pulse D5 / PC817 CH1 | Group 1 flow pulses |
-| `flow_g1 = no_flow` | Stop D5 pulses | No Group 1 flow |
-| `flow_g2 = good` | Pulse D6 / PC817 CH2 | Group 2 flow pulses |
-| `flow_g2 = no_flow` | Stop D6 pulses | No Group 2 flow |
-
-First firmware pulse behavior:
-
-```text
-Good flow = regular pulses
-No flow = no pulses
-Low flow = not included yet
-```
-
-Expected board behavior:
-
-| Scenario | Expected Board Response |
-|---|---|
-| Group 1 active + good flow | Board accepts Group 1 flow. |
-| Group 1 active + no flow | Board should eventually show `DOSER ERR. GR.1`. |
-| Group 2 active + good flow | Board accepts Group 2 flow. |
-| Group 2 active + no flow | Board should eventually show `DOSER ERR. GR.2`. |
-
-Test before board connection:
-
-```text
-1. Connect Arduino Mega to PC817 module input side only.
-2. Command Group 1 good flow.
-3. Confirm PC817 CH1 LED/output activity.
-4. Command Group 2 good flow.
-5. Confirm PC817 CH2 LED/output activity.
-6. Command no flow and confirm no pulses.
-7. Only then connect the isolated output side to board pins.
-```
+Keep the isolated outputs separate from logic ground. Inputs pin 27 is unused.
 
 ## Read-Only Solenoid And Pump Detection
 
@@ -640,7 +576,7 @@ Arduino Mega should:
 1. Read JSON commands from Raspberry Pi over USB serial.
 2. Switch temperature relays safely.
 3. Switch water-level relay safely.
-4. Generate or stop flowmeter pulses through PC817 channels.
+4. Generate or stop flowmeter pulses through isolated flow drivers.
 5. Read isolated AC detector outputs.
 6. Normalize active-low/active-high module behavior.
 7. Send telemetry JSON back to Raspberry Pi.
@@ -701,11 +637,11 @@ Use this order. Do not connect everything at once.
 5. Only then connect to board pins 13 and 14.
 ```
 
-### Stage 5: PC817 Flow Test
+### Stage 5: Isolated flow test
 
 ```text
-1. Keep PC817 output side disconnected from board.
-2. Generate Group 1 and Group 2 pulses.
+1. Keep flow driver output side disconnected from board.
+2. Use meter_test for each channel with the board disconnected.
 3. Confirm output behavior with safe test equipment.
 4. Only then connect to board flowmeter pins.
 ```
@@ -739,7 +675,7 @@ For the canonical connection map (document 20):
 | Block | Channels Used Now |
 |---|---:|
 | Relay outputs | 14 on one 16-channel board; IN15-IN16 spare |
-| PC817 pulse outputs | 2 |
+| flow driver pulse outputs | 2 |
 | AC detector inputs | 5 connected; CH6-CH8 unused |
 | Arduino digital outputs | 16: D2-D6 and D30-D40 |
 | Arduino digital inputs | 5: D22-D26; D27 unwired |
@@ -753,7 +689,7 @@ Hot Water button: 1 relay channel
 Total button channels: 11 (IN4-IN14)
 ```
 
-All 14 relay assignments are documented, but the firmware still restricts bench button commands with `G1_BUTTON1_ONLY = true`. Wiring documentation does not enable the other commands or establish completed bench tests.
+The sketch sets `G1_BUTTON1_ONLY = false` and accepts both groups and hot water. Verify each physical relay route independently.
 
 ## Do Not Connect In This Version
 
@@ -777,12 +713,12 @@ Before connecting to the `04900714` board:
 |---|---|
 | All board pins are labeled on physical wires. | |
 | Relay active-low/active-high behavior is known. | |
-| PC817 active-low/active-high behavior is known. | |
+| Flow driver polarity is known. | |
 | AC detector module is confirmed rated for 220/230 VAC. | |
 | AC detector output logic is known and normalized in firmware. | |
 | Temperature resistor relay output measures correctly. | |
 | Level relay contact measures correctly. | |
-| PC817 flow pulse output has been tested without the board. | |
+| Isolated pulse output has been tested without the board. | |
 | Raspberry Pi and Arduino serial messages work. | |
 | Emergency disconnect is reachable. | |
 | High-voltage and low-voltage wiring are physically separated. | |
@@ -796,7 +732,7 @@ The docs define the project wiring, but the exact bought module details still ne
 | Needed Data | Where To Get It |
 |---|---|
 | Relay module model and active-low/active-high behavior | Module label, seller page, or bench test |
-| PC817 module terminal labels and active logic | Module label, seller page, or bench test |
+| Flow driver terminal labels and active logic | Module label, seller page, or bench test |
 | AC detector module model, input rating, output logic | Module label, seller page, or bench test |
 | Raspberry Pi power supply rating | Power supply label |
 | Whether AC detector has enough channels | Count module channels |

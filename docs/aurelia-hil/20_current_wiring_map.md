@@ -2,9 +2,9 @@
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
-Adopted on 2026-10-11 from the user's terminal-by-terminal list. The temperature resistors were updated on 2026-11-23. This is the current connection map for the project and takes precedence over earlier wiring proposals. Documents 15 and 18, the Quartus diagrams, dashboard resistor references and current SVG guides follow this map. Arduino numbers below are **digital pins**, not analog pins.
+The 11 October 2026 map records the selected terminal pairs. Temperature resistor values were updated on 23 November. The Group 1 interface changed to an LCA710 after the original drawing. Arduino pin numbers below are digital pins.
 
-This records the selected design; it does not claim completed electrical bench verification. PC817 output topology, jumper settings and accepted pulse behavior still need confirmation. The external supply is the user's **5 V, 2 A** supply; its capacity must be checked against the maximum simultaneous relay and detector current.
+The operator reports a successful Group 1 delivery. Electrical characterization and Group 2 verification remain open. The external supply is rated 5 V, 2 A. Check capacity against simultaneous relay and detector demand.
 
 ## Single 16-Channel Relay Board
 
@@ -59,30 +59,16 @@ Confirm the detector accepts 5 V and the two header GND terminals share a rail. 
 
 Join detector **N1-N5 to machine Neutral (N)**. Machine Neutral is separate from Arduino GND and external supply 0 V. L6-L8/N6-N8 remain unused. Use a detector rated for the measured machine AC voltage.
 
-## PC817 Input Side
+## Flowmeter interface
 
-The pictured module has individual **IN/G pairs**, not a separate input VCC terminal.
+| Group | Mega output relative to Mega GND | Aurelia Inputs signal and reference | Evidence |
+|---|---|---|---|
+| 1 | D5, active HIGH | 26 DOS1 and 25 GND1 | LCA710 replaced the PC817. The operator reports a normal brew with no alarm. |
+| 2 | D6, active HIGH | 23 DOS2 and 22 GND2 | Selected pair. Installed interface and response still need confirmation. |
 
-| Arduino Mega | PC817 | Drawing wire color |
-|---|---|---|
-| D5 | IN1 | Orange |
-| D6 | IN2 | Purple |
-| GND | Input G beside IN1 and input G beside IN2 | Green |
+The pairs above follow the [connection audit](CIRCUIT_CONNECTIONS.md). Its PC817 OUT/G labels and wire colors describe the original drawing. The installed LCA710 lead routing and drive resistor value have yet to be recorded. The isolated output switches the signal to its own group reference. Keep both references separate from Mega GND and external supply 0 V. Inputs pin 27 (+12 V) is unused by the emulator.
 
-There is no separate external +5 V connection to this module in the selected wiring. D5/D6 drive its LED inputs through the module's existing circuitry. Channels 3 and 4 remain unused. Firmware currently uses HIGH = pulse ON; verify LED operation and sufficient drive on the purchased module.
-
-## PC817 Isolated Output Side
-
-| PC817 | Aurelia sensor connector | Drawing wire color |
-|---|---|---|
-| OUT1 | Pin 26 DOS1 | Pink |
-| Output G beside OUT1 | Pin 25 GND1 | Blue |
-| OUT2 | Pin 23 DOS2 | Dark green |
-| Output G beside OUT2 | Pin 22 GND2 | Dark red |
-
-**Pin 27 (+12 V) is not connected to the PC817 in this design.** Earlier pin 27-to-26/23 readings remain historical measurements, not emulator wiring instructions.
-
-This is the selected pulse-to-ground circuit. Before connecting powered hardware, verify that OUT/G expose an isolated collector/emitter path with the chosen jumper settings, and that the board accepts pulses to its own GND1/GND2 references. Module terminal labels alone do not prove that topology. Do not join either PC817 output G to Arduino GND or external supply 0 V.
+See the [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result) for the pulse timing and outcome.
 
 ## External Power And Common Logic Ground
 
@@ -95,19 +81,19 @@ This is the selected pulse-to-ground circuit. Before connecting powered hardware
 | External +5 V | Detector right VCC |
 | External negative / 0 V | Detector right GND |
 | Detector left GND | Arduino GND |
-| Arduino GND | Both PC817 input G terminals |
+| Arduino GND | Logic-side reference for the flow drivers |
 | Arduino USB | USB host / Raspberry Pi for power and serial |
 
-The Arduino, relay logic, detector logic and PC817 **input** grounds share the same reference. Keep external +5 V disconnected from the USB-powered Arduino 5V pin. Relay contacts, PC817 outputs and detector high-voltage terminals remain isolated from this logic ground.
+The Arduino, relay logic, detector logic and flow driver **input** grounds share the same reference. Keep external +5 V disconnected from the USB-powered Arduino 5V pin. Relay contacts, isolated flow outputs and detector high-voltage terminals remain isolated from this logic ground.
 
 ## Firmware And Verification Status
 
-The digital pin constants in `hil_firmware/hil_firmware.ino` match this map. The physical resistor order is IN1 / relay 1 = hot (5 kOhm) / D3 and IN2 / relay 2 = cold (150 kOhm) / D2. Firmware comments follow that assignment. Button inputs IN4-IN14 use D30-D40. The existing `G1_BUTTON1_ONLY = true` bench restriction remains in place; documenting all connections does not enable every button command.
+The digital pin constants in `hil_firmware/hil_firmware.ino` match this map. The physical resistor order is IN1 / relay 1 = hot (5 kOhm) / D3 and IN2 / relay 2 = cold (150 kOhm) / D2. Firmware comments follow that assignment. Button inputs IN4-IN14 use D30-D40. The sketch sets `G1_BUTTON1_ONLY = false`. Both groups and hot water are enabled in source.
 
-Check the actual module ratings, shared logic-ground continuity, relay resistance states, PC817 isolation/jumpers and pulse acceptance before considering the design electrically validated. Original PDFs, measurement logs and the user's source drawing are supporting evidence rather than rewritten records of bench results.
+Check the actual module ratings, shared logic-ground continuity, relay resistance states, flow driver isolation and pulse levels before considering the design electrically validated. Original PDFs, measurement logs and the user's source drawing are supporting evidence rather than rewritten records of bench results.
 
 ## File Synchronization
 
-Current wiring references use relay 1 / IN1 / D3 with the selected 5 kOhm resistor and relay 2 / IN2 / D2 with 150 kOhm. All 14 COM/NO assignments are explicit above; relay 11 COM and relay 12 COM both go to BTN20 pin 16. Detector N1-N5 go to AC Neutral, while relay/detector logic power comes from the separate external 5 V supply. PC817 signal/ground pairs remain 26/25 and 23/22.
+Current wiring references use relay 1 / IN1 / D3 with the selected 5 kOhm resistor and relay 2 / IN2 / D2 with 150 kOhm. All 14 COM/NO assignments are explicit above; relay 11 COM and relay 12 COM both go to BTN20 pin 16. Detector N1-N5 go to AC Neutral, while relay/detector logic power comes from the separate external 5 V supply. Aurelia Inputs signal/reference pairs are 26/25 and 23/22.
 
 Superseded drawing archives and redundant PNG copies were removed. Current PDF exports and the user's Drawio source stay local and are excluded from Git; the repository keeps the current Markdown, SVG and Quartus sources. Manufacturer PDFs, original machine measurements and dated dashboard reviews are source/history records, not alternative current wiring instructions.
