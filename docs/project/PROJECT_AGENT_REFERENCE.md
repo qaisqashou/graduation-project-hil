@@ -100,7 +100,7 @@ Paths below are relative to the repository root.
 | `hil-dashboard/src/components/Logs.jsx` | Evidence display and JSON/CSV export |
 | `hil-dashboard/src/components/AIDiagnostics.jsx` | Rule results and explanations |
 | `hil-dashboard/src/components/Sidebar.jsx` | Navigation and connection controls |
-| `hil-dashboard/src/index.css`, `src/App.css` | Styling |
+| `hil-dashboard/src/index.css` | Styling |
 | `hil-dashboard/src/assets/`, `public/` | Imagery, icons and starter assets; not hardware measurements |
 | `hil-dashboard/package.json`, `package-lock.json` | Scripts, declared and resolved dependencies |
 | `hil-dashboard/vite.config.js`, `eslint.config.js`, `postcss.config.js`, `tailwind.config.js`, `index.html` | Build, lint, styling and HTML configuration |
