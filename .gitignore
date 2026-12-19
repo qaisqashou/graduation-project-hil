@@ -6,6 +6,12 @@ dist/
 build/
 .vite/
 
+# Arduino binaries exported beside sketches
+*.ino.hex
+*.ino.with_bootloader.hex
+*.ino.elf
+*.ino.bin
+
 # Local environment files
 .env
 .env.*
@@ -14,17 +20,23 @@ build/
 # Local tooling and temporary work
 .codex/
 .agents/
+/.claude/settings.local.json
 # Local Claude Code links to installed skill packages and their shared references
 /.claude/skills/systematic-debugging/
 /.claude/skills/arduino-cli-skill/
 /.claude/skills/webapp-testing/
 /.claude/docs/
 tmp/
+/other-projects/local/
+/docs/aurelia-emulator/HANDOFF.md
+/docs/aurelia-emulator/HANDOFF_firmware.md
 
 # Generated diagram assets and presentation drafts
 /output/
 
-# Local presentation export, university template and Office lock files
+# Local presentation copies, video, export, university template and Office lock files
+/presntations/ECB-HIL-AI_First_Presentation.pptx
+/presntations/IMG_8979.MP4
 /docs/presentations/ECB-HIL-AI_First_Presentation.pdf
 /docs/presentations/GTU_graduate_project_presentation_template.pptx
 ~$*
@@ -50,4 +62,6 @@ pnpm-debug.log*
 Thumbs.db
 .idea/
 .vscode/
+# Let hil-dashboard/.gitignore allow shared extension recommendations
+!/hil-dashboard/.vscode/
 

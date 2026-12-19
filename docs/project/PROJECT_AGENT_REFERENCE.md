@@ -17,19 +17,19 @@ Keep these roles separate:
 - **Dashboard:** host application controlling tests, displaying signals, modeling the machine and exporting evidence.
 - **Diagnostics:** currently local deterministic rules, not an implemented LLM service.
 
-The serial-connected application lives in `hil-dashboard/`. The two `prototypes/` folders are separate local-state demonstrations, not the current serial HIL application.
+The serial-connected application lives in `hil-dashboard/`. The two `other-projects/prototypes/` folders are separate local-state demonstrations, not the current serial HIL application.
 
 ## 2. Critical findings to retain
 
 | Topic | Reviewed evidence | Implication for future assistants |
 |---|---|---|
-| Button restriction | Firmware has `G1_BUTTON1_ONLY = false`; several documents still describe a Group 1 button 1 restriction | Do not assume that restriction is enforced |
-| Flow frequency | `FLOW_TOGGLE_MS = 2000` produces approximately **0.25 Hz** full cycles, while telemetry/dashboard constants report **18.5 Hz** for good flow | Nominal telemetry is not measured output frequency; do not silently remove a diagnostic setting |
+| Button commands | The Mega sketch sets `G1_BUTTON1_ONLY = false` | Both groups and hot water are enabled in source |
+| Flow frequency | Brew uses 27 ms per half-cycle (about 18.5 Hz). Meter test uses 2 s per half-cycle (0.25 Hz). | Telemetry reports the generator setting. Board pulse count is unknown. |
 | Heater | Selected map leaves D27 unwired; sketch reads it with a pull-up and may report zero | An unwired input is not a verified heater-OFF measurement |
-| G1 duration | `getGroupButton('g1', 0)` overrides Single to **180 seconds** | Preserve the deliberate override unless the task changes it |
+| G1 duration | The Aurelia controls G1 Single | A second press during delivery sends Group 1 Stop |
 | AI | `diagnosisRules.js` implements local rules | Do not describe an LLM/API/knowledge-retrieval service as completed |
 | Acceptance criteria | Shared scope says 80% evidence-linked explanations; root presentation/PDF says 75%; notes and an output variant say 80% | Record the conflict and source; do not invent agreement or approval |
-| Validation | Frontend build passed, lint failed; native blueprint validation lacked an input file; no firmware/bench validation performed | A successful build does not establish HIL correctness |
+| Validation | [Group 1 Single](../aurelia-hil/10_test_scenarios_and_fault_injection.md#group-1-bench-result) finished normally in about five seconds with the LCA710, per operator report | Check the physical display for alarms during repeat runs |
 
 ## 3. Authority and evidence
 
@@ -103,8 +103,8 @@ Paths below are relative to the repository root.
 | `hil-dashboard/src/assets/`, `public/` | Imagery, icons and starter assets; not hardware measurements |
 | `hil-dashboard/package.json`, `package-lock.json` | Scripts, declared and resolved dependencies |
 | `hil-dashboard/vite.config.js`, `eslint.config.js`, `postcss.config.js`, `tailwind.config.js`, `index.html` | Build, lint, styling and HTML configuration |
-| `prototypes/simulator-original/` | Earlier local-state React demo with independent package, entry, App, CSS and assets |
-| `prototypes/simulator-revised/` | Separate revised local-state demo |
+| `other-projects/prototypes/simulator-original/` | Earlier local-state React demo with independent package, entry, App, CSS and assets |
+| `other-projects/prototypes/simulator-revised/` | Separate revised local-state demo |
 
 The dashboard uses JavaScript/JSX, React, Vite, Tailwind/PostCSS and lucide icons. There is no root monorepo runner. Prototype volume/dose assumptions are not HIL firmware requirements. The dashboard README lists `Interactive.jsx`, but the actual component is `InteractiveMachine.jsx`.
 
@@ -174,7 +174,7 @@ Current behavior:
 - Temperature and pressure are simple simulation values, not calibrated live measurements.
 - Brew checks require serial connection, telemetry no older than 2 seconds, LP full, requested temperature hot, no refill and an idle group.
 - Valve opening/closing timeouts are 3 seconds. Pump-only activity is logged after 2 seconds; this is not a physical interlock.
-- Indices 0–4 mean Single, Double, Long, Manual and Stop. G1 Single is 180 seconds; G2 Single is 4 seconds, Double 8, Long 12.
+- Indices 0–4 mean Single, Double, Long, Manual and Stop. The Aurelia controls G1 Single. Pressing it again during delivery sends Stop. G2 Single is 4 seconds, Double 8, Long 12.
 - Delivery timing starts after valve-plus-pump detection. It does not reprogram the board's stored dose. Early board shutdown stops emulated flow.
 - External valve-plus-pump activation can start flow automatically; fault injection must account for this automation.
 
@@ -183,7 +183,7 @@ Known limitations to investigate when relevant:
 1. `parseTelemetry` lacks strict schema validation; unrelated JSON objects can refresh connection status with null fields.
 2. Outputs initialize to zero and can retain old values after partial messages/disconnect. Unknown, stale and measured OFF need distinct handling.
 3. Commands update requested state optimistically, without firmware ACK; incoming input fields are not reconciled into confirmed state.
-4. Freshness gates brew start, but running delivery logic largely checks serial connection. A connected yet silent port is a different failure mode.
+4. Telemetry older than two seconds ends dashboard flow emulation. Check the display and physical valve state independently after a communication loss.
 5. TestRunner does not automatically apply `selectedTest.faultMode` on start; explicit fault steps do. Automatic flow/refill can interfere with no-flow/stuck-level tests. Inspect the actual steps before trusting results.
 6. Logs are held in React state and exported manually, not persisted in a database or recorded as a complete high-resolution event stream.
 7. Some comments are stale: context comments deny automatic level recovery while the code implements refill and LP automation.
@@ -204,12 +204,13 @@ Sources: sketch, `serialProtocol.js`, `useSerial.js` and context. Transport is *
 |---|---|
 | `set_temp` | `cold`, `hot`, `missing` |
 | `set_lp` | `full`, `low` |
-| `set_flow1`, `set_flow2` | `good`, `no_flow` |
+| `set_flow1`, `set_flow2` | `good`, `no_flow`, `meter_test` |
+| `flow_keepalive` | Renews armed brew channels without restarting them |
 | `btn_press` | Group `g1`, `g2`, `hw`; index 0–4 for group buttons; hot-water branch ignores index |
 
-Firmware uses a 512-byte buffer, consumes at most 64 bytes per loop and discards oversized lines until newline. Invalid JSON is ignored. Value validation is permissive: unrecognized temperature selects open, LP selects open, and flow selects off. There is no ACK, structured error, protocol version, session handshake or serial-loss watchdog.
+Firmware uses a 512-byte buffer, consumes at most 64 bytes per loop and discards oversized lines until newline. Invalid JSON is ignored. Value validation is permissive: unrecognized temperature selects open, LP selects open, and flow selects off. Brew flow has a three-second watchdog. The protocol lacks an ACK, structured error, version and session handshake.
 
-Telemetry arrives about every 500 ms and contains `t_ms`, `pm`, `ev1`, `ev2`, `evl`, `heater`, `evhw`, `lp`, `flow1_hz`, `flow2_hz`, `temp_c`, `pressure_switch`, `pressure_bar`, `fault`. The parser maps snake_case to camelCase.
+Telemetry arrives about every 500 ms and contains `t_ms`, `pm`, `ev1`, `ev2`, `evl`, `heater`, `evhw`, `lp`, `flow1_hz`, `flow2_hz`, `flow1_mode`, `flow2_mode`, `temp_c`, `pressure_switch`, `pressure_bar`, `fault`. The parser maps snake_case to camelCase.
 
 - `t_ms` is MCU uptime, not wall-clock time.
 - Detector bits normalize active-low input to `1 = active`.
@@ -229,8 +230,8 @@ This is a navigation summary of [document 20](../aurelia-hil/20_current_wiring_m
 | Hot | D3 / relay IN1 / 5 kOhm | P18–P15 sensor pair |
 | Cold | D2 / relay IN2 / 150 kOhm | P18–P15 sensor pair |
 | LP full | D4 / relay IN3 | P13–P14 contact |
-| G1 flow | D5 / PC817 input 1 | Isolated OUT1/G to P26 DOS1 / P25 GND1 |
-| G2 flow | D6 / PC817 input 2 | Isolated OUT2/G to P23 DOS2 / P22 GND2 |
+| G1 flow | D5 / LCA710 | Aurelia Inputs 26 DOS1 / 25 GND1 |
+| G2 flow | D6 / hardware unconfirmed | Aurelia Inputs 23 DOS2 / 22 GND2 |
 | G1 buttons | D30–D34 / IN4–IN8 | BTN20: 1–5, 12–5, 3–5, 2–5, 1–7 |
 | G2 buttons | D35–D39 / IN9–IN13 | BTN20: 1–16, 12–16, 16–3, 16–2, 1–18 |
 | Hot-water button | D40 / IN14 | BTN20: 13–17 |
@@ -248,14 +249,14 @@ Sketch behavior to preserve or explicitly revise:
 - Relay inactive levels are preloaded before output mode; startup is cold, level low, no flow, buttons released.
 - Temperature switching is break-before-make.
 - Buttons use independent 250 ms release timers. An already-active button ignores a repeat; distinct buttons can overlap. Relay release does not stop a brew.
-- Flow output is non-blocking and HIGH-active on the PC817 input. It currently uses slow diagnostic toggling, is not gated by PM/EV in the sketch, and has no disconnect cutoff.
+- Brew pulses require PM and the group valve. The dashboard sends `flow_keepalive` about once per second while flow is requested and telemetry is live. The Mega disarms on loss of the active water path or after three seconds without renewal.
 - A browser's attempted stop after disconnect cannot replace an MCU watchdog.
 
 Project-established electrical constraints:
 
 - No direct board mains/unknown-pin connection to Arduino, USB or the host. Outputs require the selected rated isolation interface.
 - External 5 V / 2 A powers relay screw VCC and detector logic VCC; Arduino remains USB-powered. Shared logic ground is not board ground or neutral. Do not casually bridge external power onto Mega 5 V.
-- PC817 input ground and isolated output G have different roles. Verify actual topology, jumpers and pulse acceptance.
+- Keep Mega logic ground isolated from the Aurelia flow references. The original PC817 drawing predates the Group 1 LCA710.
 - Never select both temperature resistors together. NTC resistance direction was observed; that does not calibrate the chosen hot threshold.
 - Historical unloaded 155–166 VAC readings do not establish active load drive. Keep measurement context.
 - Real high-power loads and pressurized water are outside the first prototype.
@@ -296,12 +297,12 @@ npm run preview
 For the earlier prototype, use its own directory and package:
 
 ```powershell
-Set-Location -LiteralPath '.\prototypes\simulator-original'
+Set-Location -LiteralPath '.\other-projects\prototypes\simulator-original'
 npm install
 npm run dev
 ```
 
-For the revised demo, use `prototypes/simulator-revised/`. Each prototype declares its available scripts in its own `package.json`.
+For the revised demo, use `other-projects/prototypes/simulator-revised/`. Each prototype declares its available scripts in its own `package.json`.
 
 | Check | Review result |
 |---|---|

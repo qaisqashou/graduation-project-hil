@@ -1,6 +1,8 @@
 # ECB-HIL-AI Project Overview and Scope
 
-> Wiring authority: [Canonical HIL wiring map](../aurelia-hil/20_current_wiring_map.md). Use this map for current relay channel numbering, PC817 signal-to-ground connections and external 5 V power; earlier architecture descriptions are background.
+**Group 1 Single - 17 December 2026.** The operator reports normal simulated water flow through the LCA710 interface and automatic closure after about five seconds. The Aurelia display stayed clear of doser and delivery errors. [Bench result](../aurelia-hil/10_test_scenarios_and_fault_injection.md#group-1-bench-result)
+
+> Wiring authority: [Canonical HIL wiring map](../aurelia-hil/20_current_wiring_map.md). Use this map for current relay channel numbering, flowmeter signal pairs and external 5 V power; earlier architecture descriptions are background.
 
 > Scope updated 13 October 2026: [Two-semester scope, schedule and acceptance targets](TWO_SEMESTER_SCOPE.md). The new emulator and virtual-interface capabilities below are planned work.
 
@@ -123,7 +125,7 @@ The board emulator reproduces selected controller decisions and timing; it does 
 
 Software alone cannot replace board-side electrical signals. Specify both directions of the physical adapter and its tested boundary. Low-voltage GPIO is not a direct substitute for an AC detector input. Report any bypassed hardware stage. The HIL Arduino and emulator execution device have separate roles.
 
-See the [shared scope](TWO_SEMESTER_SCOPE.md) for required deliverables, data separation, timing comparisons, the first-semester schedule and proposed success targets. Start with Group 1 and extend measured coverage; current bench firmware still restricts button commands to Group 1 button 1.
+See the [shared scope](TWO_SEMESTER_SCOPE.md) for required deliverables, data separation, timing comparisons, the first-semester schedule and proposed success targets. Start with Group 1 and extend measured coverage; the current Mega sketch supports both groups and hot water.
 
 ## Main System Parts
 
@@ -158,7 +160,7 @@ Examples of interface components:
 
 - Relay modules for button/contact simulation.
 - Relay contacts plus resistors for simple temperature states.
-- PC817 optocoupler modules for flowmeter pulses.
+- LCA710 isolated solid-state relay for Group 1 flowmeter pulses.
 - Rated 220/230 VAC input detector modules for AC output detection.
 - Resistor networks, DAC modules, or filtered PWM only if the signal type is measured and safe.
 
@@ -175,7 +177,7 @@ The Arduino/ESP32 acts as the real-time bridge between the board and the softwar
 It should:
 
 - Turn relays on and off to simulate button presses.
-- Generate flowmeter pulses using optocouplers.
+- Generate flowmeter pulses through isolated outputs.
 - Simulate level and temperature states through safe circuits.
 - Read isolated AC detector outputs for pump, valves, and heater demand.
 - Send signal states and events to the computer.
@@ -193,10 +195,10 @@ Examples:
 - If temperature is cold, the board should request heating.
 - If a fault is injected, the simulation changes feedback behavior and logs the result.
 
-The current React simulator is in:
+The serial dashboard is in `hil-dashboard/src/`. The original standalone simulator is in:
 
 ```text
-prototypes/simulator-original/
+other-projects/prototypes/simulator-original/
 ```
 
 ### 5. Test Logger
@@ -307,7 +309,7 @@ Example Group 1 brew demo:
 3. The real board activates `EV1` and `PM`.
 4. AC detector modules safely report those outputs to the Arduino.
 5. The software simulation enters Group 1 brewing mode.
-6. Arduino generates Group 1 flowmeter pulses through an optocoupler.
+6. Arduino generates Group 1 flowmeter pulses through the LCA710.
 7. The board receives the pulses and continues or stops brewing normally.
 8. The test logger records expected behavior and actual behavior.
 9. The AI assistant explains the result.
@@ -367,7 +369,7 @@ Rules:
 - Build relay interface for button simulation.
 - Build relay/resistor interface for temperature states.
 - Build relay interface for water level state.
-- Build PC817 optocoupler interface for flowmeter pulses.
+- Record the Group 1 LCA710 connections and verify Group 2 independently.
 - Build AC detector interface for `EV1`, `EV2`, `PM`, `EVL`, and heater demand.
 - Test each module alone before connecting it to the board.
 - Document final wiring with photos and tables.
@@ -466,7 +468,7 @@ Start with these files:
 4. `docs/aurelia-hil/15_arduino_connection.md`
 5. `docs/aurelia-hil/10_test_scenarios_and_fault_injection.md`
 6. `docs/aurelia-hil/08_ai_knowledge_base.md`
-7. `prototypes/simulator-original/README.md`
+7. `other-projects/prototypes/simulator-original/README.md`
 
 Use the PDFs and extracted PDF Markdown files as references, but confirm critical hardware facts from real measurements and board photos.
 

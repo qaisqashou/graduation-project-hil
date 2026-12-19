@@ -4,6 +4,8 @@ This graduation project tests a real Nuova Simonelli Aurelia Plus control board.
 
 ## Answering project questions
 
+Use the root `hil-dashboard/src/` and `hil_firmware/` as the working bench pair. Keep alternate sketches, demos and snapshots under `other-projects/`. Open those versions only for work on those projects or for an explicit comparison.
+
 - Before answering each request, check the relevant part of the [project overview](docs/project/PROJECT_OVERVIEW.md) and open the current files that can answer the question. Use the [two-semester scope](docs/project/TWO_SEMESTER_SCOPE.md) for goals, planned deliverables and acceptance targets.
 - For wiring, compare the [selected wiring map](docs/aurelia-hil/20_current_wiring_map.md) with the [connection tables and user corrections](docs/aurelia-hil/CIRCUIT_CONNECTIONS.md). Name the connector as well as the pin. If a drawing, a user correction and a bench reading disagree, say exactly which terminal or observation is in dispute.
 - For software behavior, trace the command through the [serial-connected dashboard](hil-dashboard/src/) and the [Arduino sketch](hil_firmware/hil_firmware.ino) as relevant. The two standalone simulator folders are earlier demos. Check the running version when a symptom depends on what was flashed or deployed.
