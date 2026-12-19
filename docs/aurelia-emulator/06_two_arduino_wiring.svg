@@ -1,0 +1,629 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1604" viewBox="0 0 1400 1604" font-family="Arial, Helvetica, sans-serif">
+<title>Two-Arduino emulator wiring, SIG-1 r2.1 (BC-1 r1 + adapter A1.1), S06–S08 and S03 on one 817 Module (4 Channel Isolation) board</title>
+<defs>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f4e9e"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b7a99"/></marker>
+<marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555555"/></marker>
+</defs>
+<rect x="0" y="0" width="1400" height="1604" rx="0" fill="#ffffff"/>
+<text x="20" y="30" font-size="19" text-anchor="start" font-weight="bold" fill="#111111">Two-Arduino emulator wiring  ·  SIG-1 r2.1 (BC-1 r1 + adapter A1.1)  ·  S06–S08 and S03 on one 4-channel 817 Module</text>
+<text x="20" y="50" font-size="11.5" text-anchor="start" font-weight="normal" fill="#111111">Emulator run: real Aurelia unpowered and disconnected; HIL Mega sketch unchanged; one controller per run. PROPOSED, not wiring-verified (A1.1 2026-11-27; S06–S08 module substitution 2026-11-28).</text>
+<rect x="10" y="62" width="640" height="978" rx="0" fill="#edf3fb" stroke="#9db3d6" stroke-width="1"/>
+<rect x="650" y="62" width="260" height="978" rx="0" fill="#fff6d6" stroke="#d9c27a" stroke-width="1"/>
+<rect x="910" y="62" width="480" height="978" rx="0" fill="#edf7ee" stroke="#9cc7a2" stroke-width="1"/>
+<text x="18" y="80" font-size="12" text-anchor="start" font-weight="bold" fill="#1f4e9e">EMULATOR DOMAIN  ·  reference GND-E  ·  VCC-E = emulator USB 5 V</text>
+<text x="780" y="79" font-size="12" text-anchor="middle" font-weight="bold" fill="#7a5c00">ISOLATION BARRIER</text>
+<text x="780" y="92" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#7a5c00">coil↔contact · LED↔transistor</text>
+<text x="918" y="80" font-size="12" text-anchor="start" font-weight="bold" fill="#2e6b35">HIL DOMAIN  ·  reference GND-M  ·  Mega USB 5 V</text>
+<rect x="20" y="96" width="235" height="938" rx="0" fill="#ffffff" stroke="#1f4e9e" stroke-width="2"/>
+<text x="30" y="116" font-size="14" text-anchor="start" font-weight="bold" fill="#1f4e9e">EMULATOR ARDUINO</text>
+<text x="30" y="131" font-size="9.5" text-anchor="start" font-weight="bold" fill="#111111">V1 Uno-compatible ATmega328P + CH340</text>
+<text x="30" y="144" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">· arduino:avr:uno (user-selected)</text>
+<text x="30" y="157" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">V2 Mega 2560 alternative (same pins)</text>
+<text x="30" y="170" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">USB from Pi: power + EMU-LOG serial</text>
+<text x="247" y="183" font-size="10.5" text-anchor="end" font-weight="bold" fill="#111111">5V  ·  VCC-E</text>
+<text x="247" y="195" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">feeds RPU1/RPU2/RPU3/RPU4</text>
+<rect x="252" y="182" width="7" height="8" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.3"/>
+<text x="247" y="217" font-size="10.5" text-anchor="end" font-weight="bold" fill="#1f4e9e">D4 · S01 IN_G1_B1</text>
+<text x="247" y="229" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">INPUT_PULLUP · LOW = PRESSED · idle HIGH</text>
+<rect x="252" y="216" width="7" height="8" rx="0" fill="#ffffff" stroke="#1f4e9e" stroke-width="1.3"/>
+<text x="247" y="273" font-size="10.5" text-anchor="end" font-weight="bold" fill="#b3261e">D7 · S09 DRV_BTN_COM1</text>
+<text x="247" y="285" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">OUTPUT LOW from setup() · reset Hi-Z</text>
+<rect x="252" y="272" width="7" height="8" rx="0" fill="#ffffff" stroke="#b3261e" stroke-width="1.3"/>
+<text x="247" y="329" font-size="10.5" text-anchor="end" font-weight="bold" fill="#1f4e9e">D5 · S02 IN_G1_B5</text>
+<text x="247" y="341" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">INPUT_PULLUP · LOW = PRESSED · idle HIGH</text>
+<rect x="252" y="328" width="7" height="8" rx="0" fill="#ffffff" stroke="#1f4e9e" stroke-width="1.3"/>
+<text x="247" y="397" font-size="10.5" text-anchor="end" font-weight="bold" fill="#1f4e9e">D6 · S04 IN_LP</text>
+<text x="247" y="409" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">INPUT_PULLUP · LOW = WET · HIGH = DRY</text>
+<rect x="252" y="396" width="7" height="8" rx="0" fill="#ffffff" stroke="#1f4e9e" stroke-width="1.3"/>
+<text x="247" y="489" font-size="10.5" text-anchor="end" font-weight="bold" fill="#1f4e9e">D2 · S03 IN_FLOW_G1 (INT0/INT4)</text>
+<text x="247" y="501" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">INPUT, no int. pull-up · LOW = PULSE</text>
+<rect x="252" y="488" width="7" height="8" rx="0" fill="#ffffff" stroke="#1f4e9e" stroke-width="1.3"/>
+<text x="247" y="725" font-size="10.5" text-anchor="end" font-weight="bold" fill="#b3261e">D8 · S06 OUT_PM</text>
+<text x="247" y="737" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">OUTPUT · HIGH = ON · LOW / Hi-Z = OFF</text>
+<rect x="252" y="724" width="7" height="8" rx="0" fill="#ffffff" stroke="#b3261e" stroke-width="1.3"/>
+<text x="247" y="825" font-size="10.5" text-anchor="end" font-weight="bold" fill="#b3261e">D9 · S07 OUT_EV1</text>
+<text x="247" y="837" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">OUTPUT · HIGH = ON · LOW / Hi-Z = OFF</text>
+<rect x="252" y="824" width="7" height="8" rx="0" fill="#ffffff" stroke="#b3261e" stroke-width="1.3"/>
+<text x="247" y="925" font-size="10.5" text-anchor="end" font-weight="bold" fill="#b3261e">D10 · S08 OUT_EVL</text>
+<text x="247" y="937" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">OUTPUT · HIGH = ON · LOW / Hi-Z = OFF</text>
+<rect x="252" y="924" width="7" height="8" rx="0" fill="#ffffff" stroke="#b3261e" stroke-width="1.3"/>
+<text x="247" y="602" font-size="10.5" text-anchor="end" font-weight="bold" fill="#5b7a99">A1 · S10 DRV_NTC_EXC (optional)</text>
+<text x="247" y="614" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">OUTPUT · HIGH while sampling</text>
+<rect x="252" y="601" width="7" height="8" rx="0" fill="#ffffff" stroke="#5b7a99" stroke-width="1.3"/>
+<text x="247" y="632" font-size="10.5" text-anchor="end" font-weight="bold" fill="#5b7a99">A0 · S05 IN_NTC (optional)</text>
+<text x="247" y="644" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">ADC · 0.84 / 0.15 / 0 × VCC</text>
+<rect x="252" y="631" width="7" height="8" rx="0" fill="#ffffff" stroke="#5b7a99" stroke-width="1.3"/>
+<text x="247" y="1016" font-size="10.5" text-anchor="end" font-weight="bold" fill="#111111">GND  ·  GND-E</text>
+<text x="247" y="1027" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">power header · ← G in CH1–3 bus</text>
+<rect x="252" y="1008" width="7" height="8" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.3"/>
+<rect x="262" y="96" width="380" height="578" rx="0" fill="none" stroke="#1f4e9e" stroke-width="1.2" stroke-dasharray="5,3"/>
+<text x="272" y="112" font-size="11" text-anchor="start" font-weight="bold" fill="#1f4e9e">EMULATOR ADAPTER EA (perfboard) · values PROPOSED</text>
+<line class="wire w-W00a" x1="259" y1="186" x2="300" y2="186" stroke="#111111" stroke-width="1.6"/>
+<text x="306" y="190" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">VCC-E</text>
+<rect x="632" y="196" width="70" height="152" rx="0" fill="none" stroke="#d97000" stroke-width="1.4" stroke-dasharray="6,4"/>
+<text x="667" y="192" font-size="9" text-anchor="middle" font-weight="normal" fill="#d97000">BTN20 [P]</text>
+<rect x="632" y="382" width="70" height="166" rx="0" fill="none" stroke="#d97000" stroke-width="1.4" stroke-dasharray="6,4"/>
+<text x="667" y="379" font-size="9" text-anchor="middle" font-weight="normal" fill="#d97000">Inputs [P]</text>
+<line class="wire w-W01" x1="626" y1="220" x2="259" y2="220" stroke="#1f4e9e" stroke-width="1.7" marker-end="url(#ab)"/>
+<rect x="301" y="214" width="34" height="12" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<text x="318" y="211" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#111111">RS1 1 kΩ</text>
+<rect x="465" y="185.0" width="10" height="26" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<text x="461" y="202" font-size="9.5" text-anchor="end" font-weight="normal" fill="#111111">RPU1 2.2 kΩ</text>
+<line class="wire w-W01" x1="470" y1="211" x2="470" y2="220" stroke="#111111" stroke-width="1.3"/>
+<line class="sym w-W01" x1="470" y1="185" x2="470" y2="175" stroke="#111111" stroke-width="1.4"/>
+<line class="sym w-W01" x1="463" y1="175" x2="477" y2="175" stroke="#111111" stroke-width="1.6"/>
+<text x="480" y="177" font-size="9" text-anchor="start" font-weight="normal" fill="#111111">VCC-E</text>
+<circle cx="470" cy="220" r="3.2" fill="#111111"/>
+<rect x="622" y="216" width="8" height="8" rx="0" fill="#ffffff" stroke="#1f4e9e" stroke-width="1.3"/>
+<text x="620" y="214" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">TB-E2 · BTN20-5 line</text>
+<line class="wire w-W03" x1="626" y1="332" x2="259" y2="332" stroke="#1f4e9e" stroke-width="1.7" marker-end="url(#ab)"/>
+<rect x="301" y="326" width="34" height="12" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<text x="318" y="323" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#111111">RS2 1 kΩ</text>
+<rect x="465" y="297.0" width="10" height="26" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<text x="461" y="314" font-size="9.5" text-anchor="end" font-weight="normal" fill="#111111">RPU2 2.2 kΩ</text>
+<line class="wire w-W03" x1="470" y1="323" x2="470" y2="332" stroke="#111111" stroke-width="1.3"/>
+<line class="sym w-W03" x1="470" y1="297" x2="470" y2="287" stroke="#111111" stroke-width="1.4"/>
+<line class="sym w-W03" x1="463" y1="287" x2="477" y2="287" stroke="#111111" stroke-width="1.6"/>
+<text x="480" y="289" font-size="9" text-anchor="start" font-weight="normal" fill="#111111">VCC-E</text>
+<circle cx="470" cy="332" r="3.2" fill="#111111"/>
+<rect x="622" y="328" width="8" height="8" rx="0" fill="#ffffff" stroke="#1f4e9e" stroke-width="1.3"/>
+<text x="620" y="326" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">TB-E3 · BTN20-7 line</text>
+<line class="wire w-W02" x1="259" y1="276" x2="626" y2="276" stroke="#b3261e" stroke-width="1.7"/>
+<rect x="301" y="270" width="34" height="12" rx="0" fill="#ffffff" stroke="#b3261e" stroke-width="1.2"/>
+<text x="318" y="267" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#b3261e">RS9 150 Ω</text>
+<rect x="622" y="272" width="8" height="8" rx="0" fill="#ffffff" stroke="#b3261e" stroke-width="1.3"/>
+<text x="620" y="270" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">TB-E1 · BTN20-1 common</text>
+<line class="wire w-H02 w-H03" x1="630" y1="276" x2="696" y2="276" stroke="#b3261e" stroke-width="1.7"/>
+<line class="wire w-H02 w-H03" x1="696" y1="258" x2="696" y2="294" stroke="#b3261e" stroke-width="1.7"/>
+<line class="wire w-H02" x1="696" y1="258" x2="718" y2="258" stroke="#b3261e" stroke-width="1.7"/>
+<line class="wire w-H03" x1="696" y1="294" x2="718" y2="294" stroke="#b3261e" stroke-width="1.7"/>
+<circle cx="696" cy="276" r="3.2" fill="#b3261e"/>
+<line class="wire w-H01" x1="630" y1="220" x2="718" y2="220" stroke="#1f4e9e" stroke-width="1.7"/>
+<line class="wire w-H04" x1="630" y1="332" x2="718" y2="332" stroke="#d97000" stroke-width="1.9" stroke-dasharray="6,4"/>
+<rect x="708" y="210" width="192" height="58" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.3"/>
+<text x="712" y="207" font-size="9.5" text-anchor="start" font-weight="bold" fill="#333333">Relay module CH4 (S01)</text>
+<circle cx="722" cy="220" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<circle cx="722" cy="258" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<line class="sym" x1="722" y1="254.5" x2="736" y2="227" stroke="#111111" stroke-width="1.8"/>
+<line class="sym" x1="722" y1="223.5" x2="722" y2="227" stroke="#111111" stroke-width="1.8"/>
+<text x="742" y="224" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">NO4</text>
+<text x="742" y="262" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">COM4</text>
+<line class="sym" x1="730" y1="239.0" x2="800" y2="239.0" stroke="#8a8a8a" stroke-width="1.2" stroke-dasharray="3,3"/>
+<rect x="800" y="224.0" width="92" height="30" rx="0" fill="#f4f4f4" stroke="#111111" stroke-width="1.1"/>
+<text x="846" y="236.0" font-size="9.5" text-anchor="middle" font-weight="bold" fill="#111111">coil IN4</text>
+<text x="846" y="248.0" font-size="8.8" text-anchor="middle" font-weight="normal" fill="#111111">← D30 · LOW = ON</text>
+<line class="wire w-K01" x1="935" y1="239.0" x2="893" y2="239.0" stroke="#1f4e9e" stroke-width="1.7" marker-end="url(#ab)"/>
+<rect x="708" y="284" width="192" height="58" rx="0" fill="#ffffff" stroke="#d97000" stroke-width="1.3" stroke-dasharray="6,4"/>
+<text x="712" y="281" font-size="9.5" text-anchor="start" font-weight="bold" fill="#333333">Relay module CH8 (S02)</text>
+<circle cx="722" cy="294" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<circle cx="722" cy="332" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<line class="sym" x1="722" y1="297.5" x2="736" y2="325" stroke="#111111" stroke-width="1.8"/>
+<line class="sym" x1="722" y1="328.5" x2="722" y2="325" stroke="#111111" stroke-width="1.8"/>
+<text x="742" y="298" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">COM8</text>
+<text x="742" y="336" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">NO8</text>
+<line class="sym" x1="730" y1="313.0" x2="800" y2="313.0" stroke="#8a8a8a" stroke-width="1.2" stroke-dasharray="3,3"/>
+<rect x="800" y="298.0" width="92" height="30" rx="0" fill="#f4f4f4" stroke="#111111" stroke-width="1.1"/>
+<text x="846" y="310.0" font-size="9.5" text-anchor="middle" font-weight="bold" fill="#111111">coil IN8</text>
+<text x="846" y="322.0" font-size="8.8" text-anchor="middle" font-weight="normal" fill="#111111">← D34 · LOW = ON</text>
+<line class="wire w-K02" x1="935" y1="313.0" x2="893" y2="313.0" stroke="#1f4e9e" stroke-width="1.7" marker-end="url(#ab)"/>
+<text x="708" y="362" font-size="9.3" text-anchor="start" font-weight="bold" fill="#d97000">X2 [P]: drawio route of CH8 ends at BTN20 2/5;</text>
+<text x="708" y="373" font-size="9.3" text-anchor="start" font-weight="bold" fill="#d97000">close with C1b (de-energized) before any run</text>
+<line class="wire w-W04" x1="626" y1="400" x2="259" y2="400" stroke="#1f4e9e" stroke-width="1.7" marker-end="url(#ab)"/>
+<rect x="301" y="394" width="34" height="12" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<text x="318" y="391" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#111111">RS4 1 kΩ</text>
+<rect x="465" y="365.0" width="10" height="26" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<text x="461" y="382" font-size="9.5" text-anchor="end" font-weight="normal" fill="#111111">RPU4 2.2 kΩ</text>
+<line class="wire w-W04" x1="470" y1="391" x2="470" y2="400" stroke="#111111" stroke-width="1.3"/>
+<line class="sym w-W04" x1="470" y1="365" x2="470" y2="355" stroke="#111111" stroke-width="1.4"/>
+<line class="sym w-W04" x1="463" y1="355" x2="477" y2="355" stroke="#111111" stroke-width="1.6"/>
+<text x="480" y="357" font-size="9" text-anchor="start" font-weight="normal" fill="#111111">VCC-E</text>
+<circle cx="470" cy="400" r="3.2" fill="#111111"/>
+<rect x="622" y="396" width="8" height="8" rx="0" fill="#ffffff" stroke="#1f4e9e" stroke-width="1.3"/>
+<text x="620" y="394" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">TB-E4 · LP (was Inputs 13)</text>
+<line class="wire w-H05" x1="630" y1="400" x2="718" y2="400" stroke="#1f4e9e" stroke-width="1.7"/>
+<rect x="622" y="434" width="8" height="8" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.3"/>
+<text x="620" y="432" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">TB-E5 · LP ref (was Inputs 14)</text>
+<line class="wire w-H06" x1="630" y1="438" x2="718" y2="438" stroke="#111111" stroke-width="1.5"/>
+<line class="wire w-W05" x1="622" y1="438" x2="598" y2="438" stroke="#111111" stroke-width="1.5"/>
+<line class="sym w-W05" x1="598" y1="438" x2="598" y2="446" stroke="#111111" stroke-width="1.4"/>
+<line class="sym w-W05" x1="590" y1="446" x2="606" y2="446" stroke="#111111" stroke-width="1.4"/>
+<line class="sym w-W05" x1="593" y1="449" x2="603" y2="449" stroke="#111111" stroke-width="1.4"/>
+<line class="sym w-W05" x1="596" y1="452" x2="600" y2="452" stroke="#111111" stroke-width="1.4"/>
+<text x="608" y="453" font-size="9" text-anchor="start" font-weight="normal" fill="#111111">GND-E</text>
+<rect x="708" y="390" width="192" height="58" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.3"/>
+<text x="712" y="387" font-size="9.5" text-anchor="start" font-weight="bold" fill="#333333">Relay module CH3 (S04)</text>
+<circle cx="722" cy="400" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<circle cx="722" cy="438" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<line class="sym" x1="722" y1="403.5" x2="736" y2="431" stroke="#111111" stroke-width="1.8"/>
+<line class="sym" x1="722" y1="434.5" x2="722" y2="431" stroke="#111111" stroke-width="1.8"/>
+<text x="742" y="404" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">COM3</text>
+<text x="742" y="442" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">NO3</text>
+<line class="sym" x1="730" y1="419.0" x2="800" y2="419.0" stroke="#8a8a8a" stroke-width="1.2" stroke-dasharray="3,3"/>
+<rect x="800" y="404.0" width="92" height="30" rx="0" fill="#f4f4f4" stroke="#111111" stroke-width="1.1"/>
+<text x="846" y="416.0" font-size="9.5" text-anchor="middle" font-weight="bold" fill="#111111">coil IN3</text>
+<text x="846" y="428.0" font-size="8.8" text-anchor="middle" font-weight="normal" fill="#111111">← D4 · LOW = ON (full)</text>
+<line class="wire w-K03" x1="935" y1="419.0" x2="893" y2="419.0" stroke="#1f4e9e" stroke-width="1.7" marker-end="url(#ab)"/>
+<line class="wire w-W06" x1="626" y1="492" x2="259" y2="492" stroke="#1f4e9e" stroke-width="1.7" marker-end="url(#ab)"/>
+<rect x="301" y="486" width="34" height="12" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<text x="318" y="483" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#111111">RS3 1 kΩ</text>
+<rect x="465" y="457.0" width="10" height="26" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<text x="461" y="474" font-size="9.5" text-anchor="end" font-weight="normal" fill="#111111">RPU3 47 kΩ</text>
+<line class="wire w-W06" x1="470" y1="483" x2="470" y2="492" stroke="#111111" stroke-width="1.3"/>
+<line class="sym w-W06" x1="470" y1="457" x2="470" y2="447" stroke="#111111" stroke-width="1.4"/>
+<line class="sym w-W06" x1="463" y1="447" x2="477" y2="447" stroke="#111111" stroke-width="1.6"/>
+<text x="480" y="449" font-size="9" text-anchor="start" font-weight="normal" fill="#111111">VCC-E</text>
+<circle cx="470" cy="492" r="3.2" fill="#111111"/>
+<text x="430" y="506" font-size="8.8" text-anchor="middle" font-weight="normal" fill="#555555">C3 1 nF (≤ 10 nF)</text>
+<rect x="622" y="488" width="8" height="8" rx="0" fill="#ffffff" stroke="#1f4e9e" stroke-width="1.3"/>
+<text x="620" y="486" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">TB-E6 · DOS1 (was Inputs 26)</text>
+<rect x="622" y="528" width="8" height="8" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.3"/>
+<text x="620" y="526" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">TB-E7 · GND1 (was Inputs 25)</text>
+<line class="wire w-W07" x1="622" y1="532" x2="598" y2="532" stroke="#111111" stroke-width="1.5"/>
+<line class="sym w-W07" x1="598" y1="532" x2="598" y2="540" stroke="#111111" stroke-width="1.4"/>
+<line class="sym w-W07" x1="590" y1="540" x2="606" y2="540" stroke="#111111" stroke-width="1.4"/>
+<line class="sym w-W07" x1="593" y1="543" x2="603" y2="543" stroke="#111111" stroke-width="1.4"/>
+<line class="sym w-W07" x1="596" y1="546" x2="600" y2="546" stroke="#111111" stroke-width="1.4"/>
+<text x="608" y="547" font-size="9" text-anchor="start" font-weight="normal" fill="#111111">GND-E</text>
+<line class="wire w-H07" x1="630" y1="492" x2="712" y2="492" stroke="#1f4e9e" stroke-width="1.7"/>
+<line class="wire w-H08" x1="630" y1="532" x2="712" y2="532" stroke="#111111" stroke-width="1.5"/>
+<rect class="opt-ch4" x="704" y="474" width="196" height="76" rx="0" fill="#ffffff" stroke="#d97000" stroke-width="1.6" stroke-dasharray="6,4"/>
+<text x="704" y="470" font-size="9" text-anchor="start" font-weight="bold" fill="#d97000">OPT CH4 → S03 flow G1 · Mega → Uno [P]</text>
+<line class="int" x1="715.5" y1="492" x2="726" y2="492" stroke="#111111" stroke-width="1.3"/>
+<rect x="726" y="487" width="24" height="10" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<text x="738" y="484" font-size="8" text-anchor="middle" font-weight="normal" fill="#555555">R [P]</text>
+<line class="int" x1="750" y1="492" x2="758" y2="492" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="770" y1="500" x2="758" y2="492" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="770" y1="495" x2="770" y2="527" stroke="#111111" stroke-width="2.2"/>
+<line class="int" x1="770" y1="518" x2="758" y2="526" stroke="#111111" stroke-width="1.3"/>
+<polygon class="int" points="758,526 761.6,520.6 764.4,524.8" fill="#111111"/>
+<line class="int" x1="758" y1="526" x2="758" y2="532" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="758" y1="532" x2="715.5" y2="532" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="884.5" y1="512" x2="854" y2="512" stroke="#111111" stroke-width="1.3"/>
+<rect x="830" y="507" width="24" height="10" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<text x="842" y="503" font-size="8" text-anchor="middle" font-weight="normal" fill="#555555">R [P]</text>
+<line class="int" x1="830" y1="512" x2="808" y2="512" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="808" y1="512" x2="808" y2="516" stroke="#111111" stroke-width="1.3"/>
+<polygon class="int" points="802,516 814,516 808,526" fill="#ffffff" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="802" y1="526" x2="814" y2="526" stroke="#111111" stroke-width="1.5"/>
+<line class="int" x1="808" y1="526" x2="808" y2="536" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="808" y1="536" x2="884.5" y2="536" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="800" y1="518" x2="776" y2="518" stroke="#555555" stroke-width="1.1" marker-end="url(#as)"/>
+<line class="int" x1="800" y1="524" x2="776" y2="524" stroke="#555555" stroke-width="1.1" marker-end="url(#as)"/>
+<circle cx="758" cy="532" r="2.6" fill="#111111"/>
+<circle cx="808" cy="536" r="2.6" fill="#111111"/>
+<line class="int" x1="758" y1="532" x2="758" y2="541" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="808" y1="536" x2="808" y2="541" stroke="#111111" stroke-width="1.3"/>
+<rect x="755.5" y="541" width="5" height="5" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.1"/>
+<rect x="805.5" y="541" width="5" height="5" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.1"/>
+<line class="mark jumper-off" x1="760.5" y1="543.5" x2="805.5" y2="543.5" stroke="#8a8a8a" stroke-width="1.4" stroke-dasharray="3,3"/>
+<line class="mark" x1="779.5" y1="540" x2="786.5" y2="547" stroke="#c62828" stroke-width="2.2"/>
+<line class="mark" x1="779.5" y1="547" x2="786.5" y2="540" stroke="#c62828" stroke-width="2.2"/>
+<circle cx="712" cy="492" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<circle cx="712" cy="532" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<circle cx="888" cy="512" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<circle cx="888" cy="536" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<text x="716" y="507" font-size="9.5" text-anchor="start" font-weight="bold" fill="#111111">OUT4</text>
+<text x="716" y="527" font-size="9.5" text-anchor="start" font-weight="bold" fill="#111111">G out4</text>
+<text x="881" y="507" font-size="9.5" text-anchor="end" font-weight="bold" fill="#111111">IN4</text>
+<text x="881" y="531" font-size="9.5" text-anchor="end" font-weight="bold" fill="#111111">G in4</text>
+<line class="wire w-K04" x1="935" y1="512" x2="891.5" y2="512" stroke="#1f4e9e" stroke-width="1.7" marker-end="url(#ab)"/>
+<line class="wire w-K09" x1="891.5" y1="536" x2="916" y2="536" stroke="#111111" stroke-width="1.5"/>
+<line class="sym w-K09" x1="916" y1="536" x2="916" y2="543" stroke="#111111" stroke-width="1.4"/>
+<line class="sym w-K09" x1="908" y1="543" x2="924" y2="543" stroke="#111111" stroke-width="1.4"/>
+<line class="sym w-K09" x1="911" y1="546" x2="921" y2="546" stroke="#111111" stroke-width="1.4"/>
+<line class="sym w-K09" x1="914" y1="549" x2="918" y2="549" stroke="#111111" stroke-width="1.4"/>
+<text x="704" y="562" font-size="9" text-anchor="start" font-weight="bold" fill="#d97000">DP6: all four OPT jumpers OFF (T0, T1)</text>
+<text x="704" y="574" font-size="8.5" text-anchor="start" font-weight="normal" fill="#8a5a00">same board as CH1–CH3 below, drawn mirrored</text>
+<line class="wire w-W20" x1="259" y1="605" x2="626" y2="605" stroke="#5b7a99" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#ao)"/>
+<rect x="301" y="599" width="34" height="12" rx="0" fill="#ffffff" stroke="#5b7a99" stroke-width="1.2" stroke-dasharray="6,4"/>
+<text x="318" y="596" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#5b7a99">RX 100 Ω</text>
+<rect x="622" y="601" width="8" height="8" rx="0" fill="#ffffff" stroke="#5b7a99" stroke-width="1.3"/>
+<text x="620" y="599" font-size="9" text-anchor="end" font-weight="normal" fill="#5b7a99">TB-E8 · T18 (opt.)</text>
+<line class="wire w-W21" x1="626" y1="635" x2="259" y2="635" stroke="#5b7a99" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#ao)"/>
+<rect x="301" y="629" width="34" height="12" rx="0" fill="#ffffff" stroke="#5b7a99" stroke-width="1.2" stroke-dasharray="6,4"/>
+<text x="318" y="626" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#5b7a99">RS5 1 kΩ</text>
+<circle cx="470" cy="635" r="3.2" fill="#5b7a99"/>
+<rect x="465" y="642" width="10" height="16" rx="0" fill="#ffffff" stroke="#5b7a99" stroke-width="1.2" stroke-dasharray="6,4"/>
+<text x="479" y="654" font-size="9.5" text-anchor="start" font-weight="normal" fill="#5b7a99">RB 27 kΩ 1 %</text>
+<line class="sym w-W21" x1="470" y1="658" x2="470" y2="666" stroke="#5b7a99" stroke-width="1.4"/>
+<line class="sym w-W21" x1="462" y1="666" x2="478" y2="666" stroke="#5b7a99" stroke-width="1.4"/>
+<line class="sym w-W21" x1="465" y1="669" x2="475" y2="669" stroke="#5b7a99" stroke-width="1.4"/>
+<line class="sym w-W21" x1="468" y1="672" x2="472" y2="672" stroke="#5b7a99" stroke-width="1.4"/>
+<text x="395" y="651" font-size="8.5" text-anchor="middle" font-weight="normal" fill="#5b7a99">C5 100 nF at A0</text>
+<rect x="622" y="631" width="8" height="8" rx="0" fill="#ffffff" stroke="#5b7a99" stroke-width="1.3"/>
+<text x="620" y="629" font-size="9" text-anchor="end" font-weight="normal" fill="#5b7a99">TB-E9 · T15 (opt.)</text>
+<line class="wire w-H09" x1="630" y1="605" x2="708" y2="605" stroke="#5b7a99" stroke-width="1.6" stroke-dasharray="6,4"/>
+<line class="wire w-H10" x1="630" y1="635" x2="708" y2="635" stroke="#5b7a99" stroke-width="1.6" stroke-dasharray="6,4"/>
+<rect x="708" y="589" width="192" height="60" rx="0" fill="#ffffff" stroke="#5b7a99" stroke-width="1.3" stroke-dasharray="6,4"/>
+<text x="712" y="585" font-size="9.5" text-anchor="start" font-weight="bold" fill="#5b7a99">Relay CH1 / CH2 + 5 kΩ / 150 kΩ (optional)</text>
+<text x="714" y="609" font-size="8.8" text-anchor="start" font-weight="normal" fill="#5b7a99">COM1+COM2 (T18)</text>
+<text x="714" y="639" font-size="8.8" text-anchor="start" font-weight="normal" fill="#5b7a99">NO1→5k, NO2→150k (T15)</text>
+<text x="881" y="609" font-size="8.3" text-anchor="end" font-weight="normal" fill="#5b7a99">IN1 ← D3 (hot)</text>
+<text x="881" y="627" font-size="8.3" text-anchor="end" font-weight="normal" fill="#5b7a99">IN2 ← D2 (cold)</text>
+<line class="wire w-K05" x1="935" y1="609" x2="893" y2="609" stroke="#5b7a99" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#ao)"/>
+<line class="wire w-K06" x1="935" y1="631" x2="893" y2="631" stroke="#5b7a99" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#ao)"/>
+<line class="barrier" x1="780" y1="100" x2="780" y2="1036" stroke="#b8860b" stroke-width="1.6" stroke-dasharray="9,5"/>
+<text x="272" y="685" font-size="10" text-anchor="start" font-weight="bold" fill="#d97000">S06–S08 · PROPOSED [P]: CH1–CH3 of the HIL '817 Module · 4 Channel Isolation' board (flow moves to CH4)</text>
+<g class="opt-e-ch1">
+<text x="674" y="701" font-size="9.5" text-anchor="start" font-weight="bold" fill="#d97000">CH1 → S06 PM</text>
+<rect x="670" y="706" width="220" height="84" rx="0" fill="#ffffff" stroke="#b5b5b5" stroke-width="1"/>
+<text x="780" y="718" font-size="8" text-anchor="middle" font-weight="normal" fill="#555555">PC817</text>
+<line class="barrier" x1="780" y1="722" x2="780" y2="766" stroke="#b8860b" stroke-width="1.4" stroke-dasharray="9,5"/>
+<line class="int" x1="673.5" y1="728" x2="700" y2="728" stroke="#111111" stroke-width="1.3"/>
+<rect x="700" y="723" width="24" height="10" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<line class="int" x1="724" y1="728" x2="752" y2="728" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="752" y1="728" x2="752" y2="736" stroke="#111111" stroke-width="1.3"/>
+<polygon class="int" points="746,736 758,736 752,746" fill="#ffffff" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="746" y1="746" x2="758" y2="746" stroke="#111111" stroke-width="1.5"/>
+<line class="int" x1="752" y1="746" x2="752" y2="762" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="752" y1="762" x2="673.5" y2="762" stroke="#111111" stroke-width="1.3"/>
+<text x="710" y="744" font-size="8" text-anchor="middle" font-weight="normal" fill="#555555">R [P] + LED</text>
+<line class="int" x1="761" y1="738" x2="792" y2="738" stroke="#555555" stroke-width="1.1" marker-end="url(#as)"/>
+<line class="int" x1="761" y1="744" x2="792" y2="744" stroke="#555555" stroke-width="1.1" marker-end="url(#as)"/>
+<line class="int" x1="800" y1="731" x2="800" y2="753" stroke="#111111" stroke-width="2.2"/>
+<line class="int" x1="800" y1="736" x2="812" y2="728" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="812" y1="728" x2="828" y2="728" stroke="#111111" stroke-width="1.3"/>
+<rect x="828" y="723" width="24" height="10" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<line class="int" x1="852" y1="728" x2="886.5" y2="728" stroke="#111111" stroke-width="1.3"/>
+<text x="840" y="744" font-size="8" text-anchor="middle" font-weight="normal" fill="#555555">R [P]</text>
+<line class="int" x1="800" y1="748" x2="812" y2="756" stroke="#111111" stroke-width="1.3"/>
+<polygon class="int" points="812,756 805.6,754.8 808.4,750.6" fill="#111111"/>
+<line class="int" x1="812" y1="756" x2="812" y2="762" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="812" y1="762" x2="886.5" y2="762" stroke="#111111" stroke-width="1.3"/>
+<circle cx="752" cy="762" r="2.6" fill="#111111"/>
+<circle cx="812" cy="762" r="2.6" fill="#111111"/>
+<line class="int" x1="752" y1="762" x2="752" y2="771" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="812" y1="762" x2="812" y2="771" stroke="#111111" stroke-width="1.3"/>
+<rect x="749.5" y="771" width="5" height="5" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.1"/>
+<rect x="809.5" y="771" width="5" height="5" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.1"/>
+<line class="mark jumper-off" x1="754.5" y1="773.5" x2="809.5" y2="773.5" stroke="#8a8a8a" stroke-width="1.4" stroke-dasharray="3,3"/>
+<line class="mark" x1="778" y1="769.5" x2="786" y2="777.5" stroke="#c62828" stroke-width="2.2"/>
+<line class="mark" x1="778" y1="777.5" x2="786" y2="769.5" stroke="#c62828" stroke-width="2.2"/>
+<text x="782" y="786" font-size="8" text-anchor="middle" font-weight="bold" fill="#c62828">jumper OFF</text>
+<circle cx="670" cy="728" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<circle cx="670" cy="762" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<circle cx="890" cy="728" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<circle cx="890" cy="762" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<text x="677" y="724" font-size="9.5" text-anchor="start" font-weight="bold" fill="#111111">IN1</text>
+<text x="677" y="758" font-size="9.5" text-anchor="start" font-weight="bold" fill="#111111">G in1</text>
+<text x="883" y="724" font-size="9.5" text-anchor="end" font-weight="bold" fill="#111111">OUT1</text>
+<text x="883" y="758" font-size="9.5" text-anchor="end" font-weight="bold" fill="#111111">G out1</text>
+</g>
+<line class="wire w-MW08" x1="259" y1="728" x2="666.5" y2="728" stroke="#b3261e" stroke-width="1.7" marker-end="url(#ar)"/>
+<text x="455" y="723" font-size="9" text-anchor="middle" font-weight="normal" fill="#b3261e">MW08 · Uno D8 → OPT IN1</text>
+<line class="wire w-MW09" x1="640" y1="762" x2="666.5" y2="762" stroke="#111111" stroke-width="1.5"/>
+<line class="wire w-MW10" x1="893.5" y1="728" x2="932" y2="728" stroke="#b3261e" stroke-width="1.7" marker-end="url(#ar)"/>
+<line class="wire w-MW11" x1="893.5" y1="762" x2="914" y2="762" stroke="#111111" stroke-width="1.5"/>
+<g class="opt-e-ch2">
+<text x="674" y="801" font-size="9.5" text-anchor="start" font-weight="bold" fill="#d97000">CH2 → S07 EV1</text>
+<rect x="670" y="806" width="220" height="84" rx="0" fill="#ffffff" stroke="#b5b5b5" stroke-width="1"/>
+<text x="780" y="818" font-size="8" text-anchor="middle" font-weight="normal" fill="#555555">PC817</text>
+<line class="barrier" x1="780" y1="822" x2="780" y2="866" stroke="#b8860b" stroke-width="1.4" stroke-dasharray="9,5"/>
+<line class="int" x1="673.5" y1="828" x2="700" y2="828" stroke="#111111" stroke-width="1.3"/>
+<rect x="700" y="823" width="24" height="10" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<line class="int" x1="724" y1="828" x2="752" y2="828" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="752" y1="828" x2="752" y2="836" stroke="#111111" stroke-width="1.3"/>
+<polygon class="int" points="746,836 758,836 752,846" fill="#ffffff" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="746" y1="846" x2="758" y2="846" stroke="#111111" stroke-width="1.5"/>
+<line class="int" x1="752" y1="846" x2="752" y2="862" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="752" y1="862" x2="673.5" y2="862" stroke="#111111" stroke-width="1.3"/>
+<text x="710" y="844" font-size="8" text-anchor="middle" font-weight="normal" fill="#555555">R [P] + LED</text>
+<line class="int" x1="761" y1="838" x2="792" y2="838" stroke="#555555" stroke-width="1.1" marker-end="url(#as)"/>
+<line class="int" x1="761" y1="844" x2="792" y2="844" stroke="#555555" stroke-width="1.1" marker-end="url(#as)"/>
+<line class="int" x1="800" y1="831" x2="800" y2="853" stroke="#111111" stroke-width="2.2"/>
+<line class="int" x1="800" y1="836" x2="812" y2="828" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="812" y1="828" x2="828" y2="828" stroke="#111111" stroke-width="1.3"/>
+<rect x="828" y="823" width="24" height="10" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<line class="int" x1="852" y1="828" x2="886.5" y2="828" stroke="#111111" stroke-width="1.3"/>
+<text x="840" y="844" font-size="8" text-anchor="middle" font-weight="normal" fill="#555555">R [P]</text>
+<line class="int" x1="800" y1="848" x2="812" y2="856" stroke="#111111" stroke-width="1.3"/>
+<polygon class="int" points="812,856 805.6,854.8 808.4,850.6" fill="#111111"/>
+<line class="int" x1="812" y1="856" x2="812" y2="862" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="812" y1="862" x2="886.5" y2="862" stroke="#111111" stroke-width="1.3"/>
+<circle cx="752" cy="862" r="2.6" fill="#111111"/>
+<circle cx="812" cy="862" r="2.6" fill="#111111"/>
+<line class="int" x1="752" y1="862" x2="752" y2="871" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="812" y1="862" x2="812" y2="871" stroke="#111111" stroke-width="1.3"/>
+<rect x="749.5" y="871" width="5" height="5" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.1"/>
+<rect x="809.5" y="871" width="5" height="5" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.1"/>
+<line class="mark jumper-off" x1="754.5" y1="873.5" x2="809.5" y2="873.5" stroke="#8a8a8a" stroke-width="1.4" stroke-dasharray="3,3"/>
+<line class="mark" x1="778" y1="869.5" x2="786" y2="877.5" stroke="#c62828" stroke-width="2.2"/>
+<line class="mark" x1="778" y1="877.5" x2="786" y2="869.5" stroke="#c62828" stroke-width="2.2"/>
+<text x="782" y="886" font-size="8" text-anchor="middle" font-weight="bold" fill="#c62828">jumper OFF</text>
+<circle cx="670" cy="828" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<circle cx="670" cy="862" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<circle cx="890" cy="828" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<circle cx="890" cy="862" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<text x="677" y="824" font-size="9.5" text-anchor="start" font-weight="bold" fill="#111111">IN2</text>
+<text x="677" y="858" font-size="9.5" text-anchor="start" font-weight="bold" fill="#111111">G in2</text>
+<text x="883" y="824" font-size="9.5" text-anchor="end" font-weight="bold" fill="#111111">OUT2</text>
+<text x="883" y="858" font-size="9.5" text-anchor="end" font-weight="bold" fill="#111111">G out2</text>
+</g>
+<line class="wire w-MW12" x1="259" y1="828" x2="666.5" y2="828" stroke="#b3261e" stroke-width="1.7" marker-end="url(#ar)"/>
+<text x="455" y="823" font-size="9" text-anchor="middle" font-weight="normal" fill="#b3261e">MW12 · Uno D9 → OPT IN2</text>
+<line class="wire w-MW13" x1="640" y1="862" x2="666.5" y2="862" stroke="#111111" stroke-width="1.5"/>
+<line class="wire w-MW14" x1="893.5" y1="828" x2="932" y2="828" stroke="#b3261e" stroke-width="1.7" marker-end="url(#ar)"/>
+<line class="wire w-MW15" x1="893.5" y1="862" x2="914" y2="862" stroke="#111111" stroke-width="1.5"/>
+<circle cx="640" cy="862" r="3.2" fill="#111111"/>
+<circle cx="914" cy="862" r="3.2" fill="#111111"/>
+<g class="opt-e-ch3">
+<text x="674" y="901" font-size="9.5" text-anchor="start" font-weight="bold" fill="#d97000">CH3 → S08 EVL</text>
+<rect x="670" y="906" width="220" height="84" rx="0" fill="#ffffff" stroke="#b5b5b5" stroke-width="1"/>
+<text x="780" y="918" font-size="8" text-anchor="middle" font-weight="normal" fill="#555555">PC817</text>
+<line class="barrier" x1="780" y1="922" x2="780" y2="966" stroke="#b8860b" stroke-width="1.4" stroke-dasharray="9,5"/>
+<line class="int" x1="673.5" y1="928" x2="700" y2="928" stroke="#111111" stroke-width="1.3"/>
+<rect x="700" y="923" width="24" height="10" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<line class="int" x1="724" y1="928" x2="752" y2="928" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="752" y1="928" x2="752" y2="936" stroke="#111111" stroke-width="1.3"/>
+<polygon class="int" points="746,936 758,936 752,946" fill="#ffffff" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="746" y1="946" x2="758" y2="946" stroke="#111111" stroke-width="1.5"/>
+<line class="int" x1="752" y1="946" x2="752" y2="962" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="752" y1="962" x2="673.5" y2="962" stroke="#111111" stroke-width="1.3"/>
+<text x="710" y="944" font-size="8" text-anchor="middle" font-weight="normal" fill="#555555">R [P] + LED</text>
+<line class="int" x1="761" y1="938" x2="792" y2="938" stroke="#555555" stroke-width="1.1" marker-end="url(#as)"/>
+<line class="int" x1="761" y1="944" x2="792" y2="944" stroke="#555555" stroke-width="1.1" marker-end="url(#as)"/>
+<line class="int" x1="800" y1="931" x2="800" y2="953" stroke="#111111" stroke-width="2.2"/>
+<line class="int" x1="800" y1="936" x2="812" y2="928" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="812" y1="928" x2="828" y2="928" stroke="#111111" stroke-width="1.3"/>
+<rect x="828" y="923" width="24" height="10" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<line class="int" x1="852" y1="928" x2="886.5" y2="928" stroke="#111111" stroke-width="1.3"/>
+<text x="840" y="944" font-size="8" text-anchor="middle" font-weight="normal" fill="#555555">R [P]</text>
+<line class="int" x1="800" y1="948" x2="812" y2="956" stroke="#111111" stroke-width="1.3"/>
+<polygon class="int" points="812,956 805.6,954.8 808.4,950.6" fill="#111111"/>
+<line class="int" x1="812" y1="956" x2="812" y2="962" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="812" y1="962" x2="886.5" y2="962" stroke="#111111" stroke-width="1.3"/>
+<circle cx="752" cy="962" r="2.6" fill="#111111"/>
+<circle cx="812" cy="962" r="2.6" fill="#111111"/>
+<line class="int" x1="752" y1="962" x2="752" y2="971" stroke="#111111" stroke-width="1.3"/>
+<line class="int" x1="812" y1="962" x2="812" y2="971" stroke="#111111" stroke-width="1.3"/>
+<rect x="749.5" y="971" width="5" height="5" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.1"/>
+<rect x="809.5" y="971" width="5" height="5" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.1"/>
+<line class="mark jumper-off" x1="754.5" y1="973.5" x2="809.5" y2="973.5" stroke="#8a8a8a" stroke-width="1.4" stroke-dasharray="3,3"/>
+<line class="mark" x1="778" y1="969.5" x2="786" y2="977.5" stroke="#c62828" stroke-width="2.2"/>
+<line class="mark" x1="778" y1="977.5" x2="786" y2="969.5" stroke="#c62828" stroke-width="2.2"/>
+<text x="782" y="986" font-size="8" text-anchor="middle" font-weight="bold" fill="#c62828">jumper OFF</text>
+<circle cx="670" cy="928" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<circle cx="670" cy="962" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<circle cx="890" cy="928" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<circle cx="890" cy="962" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<text x="677" y="924" font-size="9.5" text-anchor="start" font-weight="bold" fill="#111111">IN3</text>
+<text x="677" y="958" font-size="9.5" text-anchor="start" font-weight="bold" fill="#111111">G in3</text>
+<text x="883" y="924" font-size="9.5" text-anchor="end" font-weight="bold" fill="#111111">OUT3</text>
+<text x="883" y="958" font-size="9.5" text-anchor="end" font-weight="bold" fill="#111111">G out3</text>
+</g>
+<line class="wire w-MW16" x1="259" y1="928" x2="666.5" y2="928" stroke="#b3261e" stroke-width="1.7" marker-end="url(#ar)"/>
+<text x="455" y="923" font-size="9" text-anchor="middle" font-weight="normal" fill="#b3261e">MW16 · Uno D10 → OPT IN3</text>
+<line class="wire w-MW17" x1="640" y1="962" x2="666.5" y2="962" stroke="#111111" stroke-width="1.5"/>
+<line class="wire w-MW18" x1="893.5" y1="928" x2="932" y2="928" stroke="#b3261e" stroke-width="1.7" marker-end="url(#ar)"/>
+<line class="wire w-MW19" x1="893.5" y1="962" x2="914" y2="962" stroke="#111111" stroke-width="1.5"/>
+<circle cx="640" cy="962" r="3.2" fill="#111111"/>
+<circle cx="914" cy="962" r="3.2" fill="#111111"/>
+<text x="780" y="1000" font-size="8.5" text-anchor="middle" font-weight="bold" fill="#8a5a00">CH4 = S03 flow, drawn above (D5 → IN4)</text>
+<rect class="opt-e-board" x="664" y="690" width="232" height="314" rx="0" fill="none" stroke="#d97000" stroke-width="1.8" stroke-dasharray="7,4"/>
+<path class="wire w-MW09 w-MW13 w-MW17" d="M640,762 L640,823 A5,5 0 0 1 640,833 L640,923 A5,5 0 0 1 640,933 L640,1012 L300,1012" fill="none" stroke="#111111" stroke-width="1.5"/>
+<line class="wire w-W00b" x1="259" y1="1012" x2="300" y2="1012" stroke="#111111" stroke-width="1.6"/>
+<circle cx="300" cy="1012" r="3.2" fill="#111111"/>
+<text x="262" y="1026" font-size="8.5" text-anchor="start" font-weight="normal" fill="#333333">W00b → EA GND-E rail</text>
+<text x="312" y="1007" font-size="9" text-anchor="start" font-weight="normal" fill="#111111">GND-E bus: G in CH1–3 → Uno GND (MW09 / MW13 / MW17)</text>
+<path class="wire w-MW11 w-MW15 w-MW19" d="M914,762 L914,823 A5,5 0 0 1 914,833 L914,923 A5,5 0 0 1 914,933 L914,1012" fill="none" stroke="#111111" stroke-width="1.5"/>
+<line class="wire w-MM04" x1="914" y1="1012" x2="932" y2="1012" stroke="#111111" stroke-width="1.6"/>
+<circle cx="914" cy="1012" r="2.2" fill="#111111"/>
+<rect x="935" y="150" width="175" height="884" rx="0" fill="#ffffff" stroke="#2e6b35" stroke-width="2"/>
+<text x="945" y="168" font-size="13" text-anchor="start" font-weight="bold" fill="#2e6b35">HIL MEGA 2560</text>
+<text x="945" y="182" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">sketch unchanged (≥ 2f03029)</text>
+<text x="945" y="195" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">USB serial ↔ dashboard on Pi</text>
+<rect x="932" y="235.0" width="7" height="8" rx="0" fill="#ffffff" stroke="#1f4e9e" stroke-width="1.3"/>
+<text x="946" y="238.0" font-size="9.8" text-anchor="start" font-weight="bold" fill="#1f4e9e">D30 → IN4 · LOW = ON</text>
+<text x="946" y="250.0" font-size="8.8" text-anchor="start" font-weight="normal" fill="#333333">250 ms press (btn g1/0)</text>
+<rect x="932" y="309.0" width="7" height="8" rx="0" fill="#ffffff" stroke="#1f4e9e" stroke-width="1.3"/>
+<text x="946" y="312.0" font-size="9.8" text-anchor="start" font-weight="bold" fill="#1f4e9e">D34 → IN8 · LOW = ON</text>
+<text x="946" y="324.0" font-size="8.8" text-anchor="start" font-weight="normal" fill="#333333">250 ms press (btn g1/4)</text>
+<rect x="932" y="415.0" width="7" height="8" rx="0" fill="#ffffff" stroke="#1f4e9e" stroke-width="1.3"/>
+<text x="946" y="418.0" font-size="9.8" text-anchor="start" font-weight="bold" fill="#1f4e9e">D4 → IN3 · LOW = ON</text>
+<text x="946" y="430.0" font-size="8.8" text-anchor="start" font-weight="normal" fill="#333333">set_lp full = closed</text>
+<rect x="932" y="508" width="7" height="8" rx="0" fill="#ffffff" stroke="#1f4e9e" stroke-width="1.3"/>
+<text x="946" y="511" font-size="9.8" text-anchor="start" font-weight="bold" fill="#1f4e9e">D5 → OPT IN4</text>
+<text x="946" y="523" font-size="8.8" text-anchor="start" font-weight="normal" fill="#333333">HIGH = LED ON · 27 ms half</text>
+<rect x="932" y="566" width="7" height="8" rx="0" fill="#ffffff" stroke="#8a8a8a" stroke-width="1.3"/>
+<line class="wire lifted w-L-D6" x1="932" y1="570" x2="912" y2="570" stroke="#8a8a8a" stroke-width="1.6" stroke-dasharray="5,4"/>
+<line class="mark" x1="917" y1="566" x2="925" y2="574" stroke="#c62828" stroke-width="2.2"/>
+<line class="mark" x1="917" y1="574" x2="925" y2="566" stroke="#c62828" stroke-width="2.2"/>
+<text x="946" y="573" font-size="9.8" text-anchor="start" font-weight="bold" fill="#c62828">D6 → IN2: lead REMOVED</text>
+<text x="946" y="585" font-size="8.8" text-anchor="start" font-weight="normal" fill="#333333">flow G2 not used in emulator runs</text>
+<rect x="932" y="724" width="7" height="8" rx="0" fill="#ffffff" stroke="#b3261e" stroke-width="1.3"/>
+<text x="946" y="727" font-size="9.8" text-anchor="start" font-weight="bold" fill="#b3261e">D26 ← MW10 · INPUT_PULLUP</text>
+<text x="946" y="739" font-size="8.8" text-anchor="start" font-weight="normal" fill="#333333">OPT OUT1 · LOW = PM ON (pm 1)</text>
+<rect x="932" y="824" width="7" height="8" rx="0" fill="#ffffff" stroke="#b3261e" stroke-width="1.3"/>
+<text x="946" y="827" font-size="9.8" text-anchor="start" font-weight="bold" fill="#b3261e">D22 ← MW14 · INPUT_PULLUP</text>
+<text x="946" y="839" font-size="8.8" text-anchor="start" font-weight="normal" fill="#333333">OPT OUT2 · LOW = EV1 ON (ev1 1)</text>
+<rect x="932" y="924" width="7" height="8" rx="0" fill="#ffffff" stroke="#b3261e" stroke-width="1.3"/>
+<text x="946" y="927" font-size="9.8" text-anchor="start" font-weight="bold" fill="#b3261e">D24 ← MW18 · INPUT_PULLUP</text>
+<text x="946" y="939" font-size="8.8" text-anchor="start" font-weight="normal" fill="#333333">OPT OUT3 · LOW = EVL ON (evl 1)</text>
+<rect x="932" y="605" width="7" height="8" rx="0" fill="#ffffff" stroke="#5b7a99" stroke-width="1.3"/>
+<text x="946" y="613" font-size="9.8" text-anchor="start" font-weight="bold" fill="#5b7a99">D3 → IN1 (hot, opt.)</text>
+<rect x="932" y="627" width="7" height="8" rx="0" fill="#ffffff" stroke="#5b7a99" stroke-width="1.3"/>
+<text x="946" y="635" font-size="9.8" text-anchor="start" font-weight="bold" fill="#5b7a99">D2 → IN2 (cold, opt.)</text>
+<rect x="932" y="1008" width="7" height="8" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.3"/>
+<text x="946" y="1011" font-size="9.8" text-anchor="start" font-weight="bold" fill="#111111">GND (POWER header) ← MM04</text>
+<text x="946" y="1023" font-size="8.8" text-anchor="start" font-weight="normal" fill="#333333">GND-M bus · G out CH1–3</text>
+<rect x="1135" y="96" width="250" height="52" rx="0" fill="#ffffff" stroke="#555555" stroke-width="1.2"/>
+<text x="1145" y="113" font-size="10.5" text-anchor="start" font-weight="bold" fill="#111111">RASPBERRY PI · dashboard</text>
+<text x="1145" y="127" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">USB serial ↔ HIL Mega (unchanged)</text>
+<text x="1145" y="140" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">USB 5 V + EMU-LOG ↔ emulator (recommended)</text>
+<rect x="1135" y="156" width="250" height="40" rx="0" fill="#ffffff" stroke="#555555" stroke-width="1.2"/>
+<text x="1145" y="172" font-size="10" text-anchor="start" font-weight="bold" fill="#111111">P-X external 5 V / 2 A (unchanged)</text>
+<text x="1145" y="186" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">→ relay VCC screw; 0 V → GND-M</text>
+<rect x="1135" y="204" width="250" height="54" rx="0" fill="#fff3e0" stroke="#d97000" stroke-width="1.6" stroke-dasharray="6,4"/>
+<text x="1145" y="220" font-size="10" text-anchor="start" font-weight="bold" fill="#d97000">[P] Relay input backfeed (JD-VCC, R13)</text>
+<text x="1145" y="234" font-size="9" text-anchor="start" font-weight="normal" fill="#d97000">P-X on + Mega unpowered may energize relays.</text>
+<text x="1145" y="247" font-size="9" text-anchor="start" font-weight="normal" fill="#d97000">Rule: Mega USB on first, P-X off first (B8c).</text>
+<rect x="1135" y="268" width="250" height="262" rx="0" fill="#f2f2f2" stroke="#8a8a8a" stroke-width="1.6" stroke-dasharray="7,5"/>
+<text x="1145" y="287" font-size="12" text-anchor="start" font-weight="bold" fill="#5f5f5f">REAL AURELIA 04900714</text>
+<text x="1145" y="303" font-size="11" text-anchor="start" font-weight="bold" fill="#c62828">DISCONNECTED + UNPOWERED</text>
+<text x="1145" y="317" font-size="9.3" text-anchor="start" font-weight="normal" fill="#5f5f5f">machine domain · one controller per run</text>
+<text x="1145" y="336" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">DP1 mains plug out (B0: detector L–N &lt; 1 VAC)</text>
+<text x="1145" y="352" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">DP2 BTN20 harness → EA: TB-E1, E2, E3</text>
+<text x="1159" y="368" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">pins 2, 3, 12, 13, 16, 17, 18 insulated</text>
+<text x="1145" y="384" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">DP3 Inputs 13–27 harness → EA: TB-E4 … E9</text>
+<text x="1159" y="400" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">pins 22 / 23: leads off OUT2 / G, insulated</text>
+<text x="1145" y="416" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">DP5 Outputs 12→1 connector unplugged</text>
+<text x="1145" y="432" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">Former endpoints now on the emulator:</text>
+<text x="1159" y="448" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">BTN20 1 / 5 / 7 · Inputs 13 / 14 / 25 / 26</text>
+<text x="1159" y="464" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">(Inputs 15 / 18 only if S05 is bound)</text>
+<text x="1145" y="480" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">Real board presented: DOS1 11.43 VDC idle,</text>
+<text x="1159" y="496" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">LP 1.949 VAC open, BTN20 = 5 × 5 matrix</text>
+<line class="mark" x1="1356" y1="279" x2="1374" y2="297" stroke="#c62828" stroke-width="2.2"/>
+<line class="mark" x1="1356" y1="297" x2="1374" y2="279" stroke="#c62828" stroke-width="2.2"/>
+<rect x="1135" y="540" width="250" height="80" rx="0" fill="#ffffff" stroke="#555555" stroke-width="1.2"/>
+<text x="1145" y="556" font-size="10" text-anchor="start" font-weight="bold" fill="#111111">Grounds [P]</text>
+<text x="1145" y="570" font-size="9" text-anchor="start" font-weight="normal" fill="#111111">CH4's G sides are reversed (G in4 → Mega</text>
+<text x="1145" y="583" font-size="9" text-anchor="start" font-weight="normal" fill="#111111">GND, G out4 → Uno GND). GND-E and GND-M</text>
+<text x="1145" y="596" font-size="9" text-anchor="start" font-weight="normal" fill="#111111">stay apart only if T0 shows separate G</text>
+<text x="1145" y="609" font-size="9" text-anchor="start" font-weight="normal" fill="#111111">per channel. Never join GND-E to N, −, PE.</text>
+<rect x="1135" y="628" width="250" height="406" rx="0" fill="#f2f2f2" stroke="#8a8a8a" stroke-width="1.6" stroke-dasharray="7,5"/>
+<text x="1145" y="646" font-size="12" text-anchor="start" font-weight="bold" fill="#5f5f5f">8-CH AC DETECTOR</text>
+<text x="1145" y="662" font-size="10.5" text-anchor="start" font-weight="bold" fill="#c62828">STAGE BYPASSED · not tested</text>
+<text x="1145" y="680" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">Detector → Mega leads lifted and parked</text>
+<text x="1145" y="694" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">(PH1–PH5, insulated) for emulator runs:</text>
+<line class="wire lifted w-L-SO3" x1="1135" y1="728" x2="1114" y2="728" stroke="#8a8a8a" stroke-width="1.6" stroke-dasharray="5,4"/>
+<line class="mark" x1="1119" y1="723" x2="1129" y2="733" stroke="#c62828" stroke-width="2.2"/>
+<line class="mark" x1="1119" y1="733" x2="1129" y2="723" stroke="#c62828" stroke-width="2.2"/>
+<text x="1145" y="732" font-size="9.5" text-anchor="start" font-weight="bold" fill="#c62828">SO3 to D26: DISCONNECTED</text>
+<text x="1145" y="745" font-size="9" text-anchor="start" font-weight="normal" fill="#4a4a4a">was PM; lead parked on PH3 (L-SO3)</text>
+<text x="1145" y="758" font-size="9" text-anchor="start" font-weight="normal" fill="#4a4a4a">D26 now has one source: OPT OUT1</text>
+<line class="wire lifted w-L-SO5" x1="1135" y1="828" x2="1114" y2="828" stroke="#8a8a8a" stroke-width="1.6" stroke-dasharray="5,4"/>
+<line class="mark" x1="1119" y1="823" x2="1129" y2="833" stroke="#c62828" stroke-width="2.2"/>
+<line class="mark" x1="1119" y1="833" x2="1129" y2="823" stroke="#c62828" stroke-width="2.2"/>
+<text x="1145" y="832" font-size="9.5" text-anchor="start" font-weight="bold" fill="#c62828">SO5 to D22: DISCONNECTED</text>
+<text x="1145" y="845" font-size="9" text-anchor="start" font-weight="normal" fill="#4a4a4a">was EV1; lead parked on PH5 (L-SO5)</text>
+<text x="1145" y="858" font-size="9" text-anchor="start" font-weight="normal" fill="#4a4a4a">D22 now has one source: OPT OUT2</text>
+<line class="wire lifted w-L-SO2" x1="1135" y1="928" x2="1114" y2="928" stroke="#8a8a8a" stroke-width="1.6" stroke-dasharray="5,4"/>
+<line class="mark" x1="1119" y1="923" x2="1129" y2="933" stroke="#c62828" stroke-width="2.2"/>
+<line class="mark" x1="1119" y1="933" x2="1129" y2="923" stroke="#c62828" stroke-width="2.2"/>
+<text x="1145" y="932" font-size="9.5" text-anchor="start" font-weight="bold" fill="#c62828">SO2 to D24: DISCONNECTED</text>
+<text x="1145" y="945" font-size="9" text-anchor="start" font-weight="normal" fill="#4a4a4a">was EVL; lead parked on PH2 (L-SO2)</text>
+<text x="1145" y="958" font-size="9" text-anchor="start" font-weight="normal" fill="#4a4a4a">D24 now has one source: OPT OUT3</text>
+<text x="1145" y="988" font-size="9" text-anchor="start" font-weight="normal" fill="#4a4a4a">SO1 / SO4 also lifted (D25 / D23 unbound)</text>
+<text x="1145" y="1002" font-size="9" text-anchor="start" font-weight="normal" fill="#4a4a4a">AC side de-energized; machine N isolated</text>
+<text x="1145" y="1016" font-size="9" text-anchor="start" font-weight="normal" fill="#4a4a4a">Gate C6 / T3: D26, D22, D24 ↔ SO ends = OL</text>
+<rect x="10" y="1050" width="1380" height="290" rx="0" fill="#fafafa" stroke="#999999" stroke-width="1"/>
+<text x="20" y="1069" font-size="12" text-anchor="start" font-weight="bold" fill="#111111">LEGEND AND NOTES</text>
+<line class="legend" x1="24" y1="1090" x2="74" y2="1090" stroke="#1f4e9e" stroke-width="1.9" marker-end="url(#ab)"/>
+<text x="84" y="1094" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Signal into an emulator input (HIL drives, emulator senses)</text>
+<line class="legend" x1="24" y1="1109" x2="74" y2="1109" stroke="#b3261e" stroke-width="1.9" marker-end="url(#ar)"/>
+<text x="84" y="1113" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Emulator-driven signal (outputs S06–S08, aux S09)</text>
+<line class="legend" x1="24" y1="1128" x2="74" y2="1128" stroke="#111111" stroke-width="1.9"/>
+<text x="84" y="1132" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Reference / ground (GND-E left of barrier, GND-M right)</text>
+<line class="legend" x1="24" y1="1147" x2="74" y2="1147" stroke="#d97000" stroke-width="1.9" stroke-dasharray="6,4"/>
+<text x="84" y="1151" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">PENDING / unverified: check before any emulator run</text>
+<line class="legend" x1="24" y1="1166" x2="74" y2="1166" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="5,4"/>
+<text x="84" y="1170" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Lifted, bypassed or disconnected (red × = lead removed)</text>
+<line class="legend" x1="24" y1="1185" x2="74" y2="1185" stroke="#5b7a99" stroke-width="1.9" stroke-dasharray="6,4"/>
+<text x="84" y="1189" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Optional (S05 / S10, logged only in BC-1)</text>
+<line class="legend" x1="24" y1="1204" x2="74" y2="1204" stroke="#b8860b" stroke-width="1.9" stroke-dasharray="9,5"/>
+<text x="84" y="1208" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Isolation barrier (functional, SELV ↔ SELV)</text>
+<line class="legend" x1="24" y1="1223" x2="74" y2="1223" stroke="#d97000" stroke-width="1.9" stroke-dasharray="6,4"/>
+<text x="84" y="1227" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Orange zone 'BTN20 [P]' / 'Inputs [P]': harness termination A/B pending</text>
+<rect x="24" y="1236" width="34" height="12" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+<text x="66" y="1246" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">resistor</text>
+<rect x="126" y="1238" width="8" height="8" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.3"/>
+<text x="140" y="1246" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">terminal</text>
+<circle cx="200" cy="1242" r="3.2" fill="#111111"/>
+<text x="210" y="1246" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">junction (no dot = no join)</text>
+<circle cx="370" cy="1242" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<text x="380" y="1246" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">relay / module screw</text>
+<line class="mark" x1="25" y1="1256" x2="35" y2="1266" stroke="#c62828" stroke-width="2.2"/>
+<line class="mark" x1="25" y1="1266" x2="35" y2="1256" stroke="#c62828" stroke-width="2.2"/>
+<text x="44" y="1265" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">lead removed / device disconnected</text>
+<line x1="24" y1="1284" x2="74" y2="1284" stroke="#b3261e" stroke-width="1.9"/>
+<path d="M49,1268 L49,1273 A5,5 0 0 1 49,1283 L49,1288" fill="none" stroke="#111111" stroke-width="1.9"/>
+<text x="84" y="1288" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Wire hop: crossing without connection (ground buses)</text>
+<rect x="24" y="1301" width="34" height="12" rx="0" fill="#ffffff" stroke="#d97000" stroke-width="1.4" stroke-dasharray="4,3"/>
+<text x="66" y="1311" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Proposed module channel (OPT); built-in values [P]</text>
+<text x="560" y="1090" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Levels at the emulator pin: inputs are active LOW (pull-up holds idle HIGH);</text>
+<text x="560" y="1103" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">outputs are active HIGH (reset, Hi-Z or unpowered = OFF at the Mega). The</text>
+<text x="560" y="1116" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Mega reads D22 / D24 / D26 LOW = ON with INPUT_PULLUP (HEAD hil_firmware.ino</text>
+<text x="560" y="1129" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">L155–158, L264–267), the convention of the bypassed detector.</text>
+<text x="560" y="1148" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">S03 acceptance: one threshold, a pulse counts after ≥ 2 ms IDLE then ≥ 2 ms</text>
+<text x="560" y="1161" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">PULSE (BC-1 P06). Mega brew phases are nominally 27 ms and may shrink to ≈</text>
+<text x="560" y="1174" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">10 ms (serial write); that is margin, not a second threshold.</text>
+<text x="560" y="1193" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">S03 values: RPU3 47 kΩ, pinMode INPUT (never INPUT_PULLUP on D2), because</text>
+<text x="560" y="1206" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">the module has 3 kΩ in series with the collector. V_LOW 0.42 V nominal, 0.53</text>
+<text x="560" y="1219" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">V worst (V_IL 1.43 V); V_HIGH ≥ 4.70 V; rise to V_IH ≈ 0.05 ms (C3 1 nF)</text>
+<text x="560" y="1232" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">plus PC817 turn-off, well under 2 ms. A valid LOW needs ≥ 0.08 mA sink:</text>
+<text x="560" y="1245" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">worst case ≈ 0.2 mA (IF ≈ 0.7–1 mA, CTR ≈ 30 %); E15 showed 0.36 mA.</text>
+<text x="560" y="1264" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Pending: [P1] 817 Module topology (public description R09, bench-unverified;</text>
+<text x="560" y="1277" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">jumpers OFF = DP6); [P2] X2 CH8 route; [P3] relay input backfeed; [P4]</text>
+<text x="560" y="1290" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">harness termination (plug swap A or lead transfer B) and BTN20-1 junction</text>
+<text x="560" y="1303" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">(C3); [P5] V4 3.3 V pins; [P6] OPT resistor values, shared G (T0).</text>
+<text x="975" y="1090" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Basis (EA inputs): RS 1 kΩ limits a mis-set pin to ≤ 5 mA; RPU 2.2 kΩ gives</text>
+<text x="975" y="1103" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">2.3 mA contact wetting; RS9 150 Ω keeps a line LOW ≤ 0.6 V with both keys</text>
+<text x="975" y="1116" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">and limits D7 to ≤ 33 mA. Outputs S06–S08: see the OPT check below.</text>
+<text x="975" y="1135" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">No-bind / reserved: G1 B2–B4, G2 keys, HW key, EV2 (D23), EVHW (D25), heater</text>
+<text x="975" y="1148" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">(D27), flow G2 (PC817 CH2, insulated). Emulator D0 / D1 / D13 are never used.</text>
+<text x="975" y="1167" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">S02 = Group 1 key 5, the continuous-coffee key by family convention (R01;</text>
+<text x="975" y="1180" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">BTN20 1↔7 mapping inferred). The dashboard label 'Stop' / btn_index 4 is a</text>
+<text x="975" y="1193" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">separate, dashboard-side meaning.</text>
+<text x="975" y="1212" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Board: user-selected Uno-compatible ATmega328P; CH340G and resonator clock</text>
+<text x="975" y="1225" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">inferred from the photo, to confirm (schedule B0b, B10). V4 3.3 V not used.</text>
+<text x="975" y="1244" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Schedule: 06_two_arduino_wiring.md (still lists bare-chip U1–U3) · SIG-1</text>
+<text x="975" y="1257" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">r2.1: 05_signal_table.md · design: 04_adapter_design.md (A1.1). Wire IDs are</text>
+<text x="975" y="1270" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">stored on each conductor as class w-&lt;ID&gt;. MW08–MW19 and MM04 replace</text>
+<text x="975" y="1283" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">W08–W19 and M01–M04 in this drawing only.</text>
+<text x="975" y="1302" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Status: PROPOSED. No continuity or bench check has been performed for this</text>
+<text x="975" y="1315" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">drawing or for the one-board OPT layout.</text>
+<rect x="10" y="1350" width="1380" height="244" rx="0" fill="#fffaf2" stroke="#d97000" stroke-width="1.2"/>
+<line x1="690" y1="1358" x2="690" y2="1586" stroke="#e0b070" stroke-width="1"/>
+<text x="20" y="1370" font-size="11.5" text-anchor="start" font-weight="bold" fill="#d97000">OPT CHECK · one 817 Module (4 Channel Isolation): CH1–CH3 = S06–S08, CH4 = S03 flow · proposed</text>
+<text x="20" y="1389" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Board: the HIL flow board (photo and user layout 2026-11-28; CIRCUIT_CONNECTIONS image A1). D5 moves IN1 → IN4.</text>
+<text x="20" y="1402.5" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Per channel: INx → R + indicator LED → PC817 LED → G in; OUTx → R → collector, emitter → G out; one jumper.</text>
+<text x="20" y="1416" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Resistor codes are not legible in the photo: 3 kΩ in and 3 kΩ out are assumed from R09 / E14 [P] (T2, T5).</text>
+<text x="20" y="1433.5" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">• LED drive: Uno pin HIGH gives IF ≈ 0.7–1 mA (A1 used 5.6 mA via RL 680 Ω). Uno pin load ≈ 1 mA. OK.</text>
+<text x="20" y="1447" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">• Sink: Mega pull-up (20–50 kΩ, R15) plus 3 kΩ needs ≤ 0.22 mA (0.13 mA typ.). Available ≈ 0.2 mA worst</text>
+<text x="34" y="1460.5" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">(CTR ≈ 30 % at 0.7 mA); ≥ 0.36 mA measured on this board type (E15). Margin ≈ 1–1.6×, not A1's 10×.</text>
+<text x="20" y="1478" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">• ON at the Mega pin = VCE + (VCC − VCE) × 3k / (R_PU + 3k) = 0.35–0.89 V (≈ 0.5 V typ.); ≈ 1.25 V if the</text>
+<text x="34" y="1491.5" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">transistor current-limits at the worst corner (V_IL there 1.58 V). Reads LOW, but misses A1 ≤ 0.45 V and B6 ≤ 0.5 V.</text>
+<text x="20" y="1509" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">• OFF ≥ 4.6 V. A Mega pin mis-set HIGH is limited by the built-in 3 kΩ to ≤ 1.9 mA (A1 RC 1 kΩ: 5 mA). Uno in reset</text>
+<text x="34" y="1522.5" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">or unpowered: a Hi-Z pin cannot light the LEDs, so OFF; RPD not needed. Turn-off ≤ ~1 ms [I] vs 500 ms telemetry.</text>
+<text x="20" y="1540" font-size="10" text-anchor="start" font-weight="bold" fill="#111111">→ Fit no RL / RPD / RC by default. Accept ON ≤ 1.0 V. If T6 or B6 gives more, use the A1 bare-chip channel</text>
+<text x="34" y="1553.5" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">for that signal. CH4 keeps the S03 conditioning unchanged (RPU3 47 kΩ, pinMode INPUT on Uno D2).</text>
+<text x="20" y="1571" font-size="10" text-anchor="start" font-weight="bold" fill="#c62828">Departs from A1 §5 (flow board kept out of the output path). Before any real-board run restore D5 → IN1,</text>
+<text x="34" y="1584.5" font-size="10" text-anchor="start" font-weight="bold" fill="#c62828">D6 → IN2 and the Aurelia leads on OUT1 / OUT2, and remove every Uno lead.</text>
+<text x="702" y="1370" font-size="11.5" text-anchor="start" font-weight="bold" fill="#d97000">TEST NOTE · one-board layout · before B5 and B7, PM channel first</text>
+<text x="702" y="1389" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Power off: USB cables unplugged, P-X off, Aurelia mains out. Ohms; OL = open on the 20 MΩ range.</text>
+<text x="702" y="1402.5" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Rewire: Mega D5 + its GND lead from IN1 / G in1 to IN4 / G in4. Remove Mega D6 + GND from IN2 / G in2,</text>
+<text x="716" y="1416" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">and the Aurelia leads from OUT2 / G (insulate). H07 / H08 (TB-E6 / TB-E7) land on OUT4 / G out4.</text>
+<text x="702" y="1429.5" font-size="10" text-anchor="start" font-weight="bold" fill="#111111">T0 (gate): pull all four jumpers. G in1 ↔ G in4 and G out1 ↔ G out4: OL = separate grounds; 0 Ω = the</text>
+<text x="716" y="1443" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">board links GND-E and GND-M through CH4's reversed G sides. Record it; a link needs a written exception.</text>
+<text x="702" y="1456.5" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">T1, CH1–CH4: G in ↔ G out = OL.  T2: OUTx ↔ pin 4 = 2.85–3.15 kΩ; G out ↔ pin 3 and G in ↔ pin 2 ≤ 1 Ω.</text>
+<text x="702" y="1470" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">T3 (= C6): D26 / D22 / D24 ↔ SO3 / SO5 / SO2 = OL.  T4 (= C8): Uno GND ↔ Mega GND = OL unless T0 found a link.</text>
+<text x="702" y="1487.5" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">T5: Uno 5V → mA meter → INx: 0.5–1.2 mA.  T6: 18 kΩ Mega 5V → OUTx, INx on: OUTx → G out ≤ 1.0 V DC.</text>
+<text x="702" y="1501" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">B5 (flow, now CH4): set_flow1 meter_test → Uno D2 ≤ 0.6 V whenever Mega D5 ≈ 5 V; idle ≥ 4.7 V.</text>
+<text x="702" y="1518.5" font-size="10" text-anchor="start" font-weight="bold" fill="#111111">B6, PM first, V DC OUTx → G out: D8 LOW ≥ 4.5 V, pm = 0; D8 HIGH ≤ 1.0 V, pm = 1, ev1 = evl = 0.</text>
+<text x="716" y="1532" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Then D9 → D22 (ev1), D10 → D24 (evl). No test firmware: drive INx from Uno 5V / Uno GND. Pump alone</text>
+<text x="716" y="1545.5" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">&gt; 2 s logs pump-alone FAIL (ENV-16). Wrong flag → swapped leads or SO lead on (T3); ON &gt; 1.0 V → A1 channel.</text>
+<text x="702" y="1559" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Then B8a: unplug the Uno USB with outputs ON → pm = ev1 = evl = 0 within 500 ms. Only then run B7.</text>
+</svg>
