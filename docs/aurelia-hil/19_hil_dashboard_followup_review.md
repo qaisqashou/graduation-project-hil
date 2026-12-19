@@ -1,6 +1,6 @@
 # HIL Dashboard Follow-Up Review
 
-> This review describes an earlier dashboard revision. For the working Group 1 dose and flow renewal, see the [dashboard guide](../../hil-dashboard/README.md) and [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result).
+> **Archived software review.** Findings apply to the version reviewed. See the [dashboard guide](../../hil-dashboard/README.md) for current behavior and the [bench record](10_test_scenarios_and_fault_injection.md#current-bench-status) for the pump issue.
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
@@ -16,11 +16,11 @@ Baseline: [16_hil_dashboard_review.md](16_hil_dashboard_review.md).
 
 ## Findings
 
-The implementation has made substantial progress: all six main pages exist, state is shared, all seven demo test definitions are present, and logs can be exported. However, it is not ready to provide trustworthy hardware test results. Several features exist visually but do not enforce the behavior described in the project documents.
+The implementation has made substantial progress: all six main pages exist, state is shared, all seven demo test definitions are present, and logs can be exported. At the time of the review, the dashboard was not ready to provide trustworthy hardware test results. Several features exist visually but do not enforce the behavior described in the project documents.
 
 Priority meanings: P1 = fix before relying on hardware commands, test results, or diagnosis evidence; P2 = incomplete behavior or quality issue to finish before presenting the dashboard as complete. No P0 emergency finding was identified in the inspected frontend.
 
-## Latest Commit And Finding Status
+## Findings at commit `1d809ef`
 
 Commit `1d809ef` changes seven files, with nine insertions and 24 deletions:
 
@@ -30,7 +30,7 @@ Commit `1d809ef` changes seven files, with nine insertions and 24 deletions:
 
 The layout changes are sensible source-level improvements. Browser initialization still failed, so actual scrolling, clipping, and laptop/mobile layout were not visually verified. Fixed column counts and the sidebar remain; the change does not establish complete responsive behavior.
 
-Current result: **one finding resolved (F03); 12 remain open, comprising six P1 findings and six P2 findings.** The transport hook, protocol, test cases, diagnosis rules, README, and package manifest are unchanged. The changed page components have layout-only differences; they do not alter test, command, logging, or diagnosis behavior.
+**October review result.** F03 was resolved. Six P1 and six P2 findings were open at that revision. The transport hook, protocol, test cases, diagnosis rules, README, and package manifest are unchanged. The changed page components have layout-only differences; they do not alter test, command, logging, or diagnosis behavior.
 
 | Finding | Status At `1d809ef` | Evidence |
 |---|---|---|

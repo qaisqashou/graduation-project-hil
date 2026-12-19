@@ -1,14 +1,10 @@
 # ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards
 
-**Group 1 Single - 17 December 2026.** The operator reports normal simulated water flow through the LCA710 interface and automatic closure after about five seconds. The Aurelia display stayed clear of doser and delivery errors. [Bench result](../docs/aurelia-hil/10_test_scenarios_and_fault_injection.md#group-1-bench-result)
+**Real board · 19 December 2026.** The operator reports that all functions in the two-group HIL setup work except pump shutoff. **PM stays ON** on both the dashboard and the AC detector LED. [Bench status and evidence](../docs/aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status)
 
-Dashboard for the Nuova Simonelli Aurelia control-board case study.
+The React dashboard uses Web Serial to communicate with the Arduino Mega. See the [wiring map](../docs/aurelia-hil/20_current_wiring_map.md) for the selected connections.
 
-**Hardware-in-the-Loop (HIL) test and evidence dashboard for the graduation project.**
-
-Current/original wiring authority: [Canonical HIL wiring map](../docs/aurelia-hil/20_current_wiring_map.md). Historical measurement pairs in older notes do not replace this map.
-
-A React + Vite + Tailwind web application that serves as the control room for the HIL test bench connected to a Nuova Simonelli Aurelia espresso machine control board.
+**Reading the pump indicator.** PM is feedback from the detector. When connected, the dashboard logs `PUMP_CHECK` after two seconds with PM ON and EV1, EV2, EVL and EVHW all OFF. This event records a condition. It does not switch the pump or identify a failed component.
 
 ---
 
@@ -28,7 +24,7 @@ Open Chrome or Edge at `http://localhost:5174` (Web Serial API requires a Chromi
 
 This dashboard allows the HIL team to:
 
-1. **Monitor board outputs** (EV1, EV2, EVL, PM, Heater) read through isolated AC detectors
+1. **Monitor board outputs** (EV1, EV2, EVL, EVHW, PM) read through isolated AC detectors
 2. **Control simulated board inputs** (temperature sensor, water level probe, flowmeters) sent via the Arduino Mega HIL hardware
 3. **Run documented test cases** and record pass/fail evidence
 4. **Log all test events** and export them for AI diagnosis input
@@ -48,8 +44,8 @@ Arduino Mega (HIL hardware)
     ├── Temperature relay → NTC pins (pin 18 - pin 15)
     ├── Level relay → LP dry contact (pin 13 - pin 14)
     ├── G1 flow (D5, LCA710) → Aurelia Inputs 26 DOS1 / 25 GND1
-    ├── G2 flow (D6, proposed) → Aurelia Inputs 23 DOS2 / 22 GND2
-    └── Isolated AC detectors → EV1, EV2, EVL, PM, Heater state
+    ├── G2 flow (D6) → Aurelia Inputs 23 DOS2 / 22 GND2
+    └── Isolated AC detectors → EV1, EV2, EVL, EVHW, PM state
 ```
 
 The selected temperature contacts are IN1/D3/hot/5 kOhm and IN2/D2/cold/150 kOhm. Dashboard labels and resistor reference constants follow these values. IN3/D4 handles level; IN4-IN14/D30-D40 handle the buttons.
@@ -143,7 +139,7 @@ The Arduino Mega firmware translates dashboard commands into:
 | Feature | Status |
 |---------|--------|
 | Web Serial connection | **Real** — connects to Arduino Mega |
-| Board output monitoring (EV1/EV2/EVL/PM/Heater) | **Real** — via serial telemetry (requires firmware) |
+| Board output monitoring | EV1, EV2, EVL, EVHW and PM come from the detector. D27 is unwired, so the heater field cannot confirm heater state. |
 | Temperature sensor emulation | **Real** — relay command sent |
 | Water level emulation | **Real** — relay command sent |
 | Flow emulation | **Real** — isolated pulse command sent |

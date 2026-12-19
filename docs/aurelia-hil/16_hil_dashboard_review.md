@@ -1,10 +1,10 @@
 # HIL Dashboard Review Report
 
-> This review describes an earlier dashboard revision. For the working Group 1 dose and flow renewal, see the [dashboard guide](../../hil-dashboard/README.md) and [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result).
+> **Archived software review.** Findings apply to the version reviewed. See the [dashboard guide](../../hil-dashboard/README.md) for current behavior and the [bench record](10_test_scenarios_and_fault_injection.md#current-bench-status) for the pump issue.
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
-> Current wiring authority: [20_current_wiring_map.md](20_current_wiring_map.md), adopted 2026-10-11. Its single 16-channel relay numbering, external supply and PC817 signal-to-ground wiring supersede earlier proposals. Historical machine measurements remain evidence, not emulator connection instructions.
+> Current wiring authority: [20_current_wiring_map.md](20_current_wiring_map.md), adopted 2026-10-11. Its single 16-channel relay numbering, external supply and isolated flow connections supersede earlier proposals. Historical machine measurements remain evidence, not emulator connection instructions.
 
 Date: 2026-09-28
 
@@ -495,7 +495,7 @@ Start simple:
 
 Only after this works should the team connect a real AI model.
 
-## Priority Fix List
+## Priorities at the time of review
 
 ### P0 - Required Before Calling It The Project Dashboard
 

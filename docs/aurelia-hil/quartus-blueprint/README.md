@@ -59,7 +59,9 @@ wire placement. This validation uses the native command-line reader and
 rendered previews; the Quartus GUI was not automated. Electrical bench tests
 remain necessary for the proposed board/module wiring.
 
-## Source And Pending Hardware Checks
+## Drawing sources and electrical checks
+
+The [bench record](../10_test_scenarios_and_fault_injection.md#current-bench-status) tracks the PM indication. The checks here cover drawing accuracy and module specifications.
 
 Sensor/output source: [18_full_hil_connection_blueprint.md](../18_full_hil_connection_blueprint.md).
 Button matrix source: [15_arduino_connection.md](../15_arduino_connection.md),

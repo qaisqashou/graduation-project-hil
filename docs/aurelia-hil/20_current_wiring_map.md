@@ -4,7 +4,9 @@
 
 The 11 October 2026 map records the selected terminal pairs. Temperature resistor values were updated on 23 November. The Group 1 interface changed to an LCA710 after the original drawing. Arduino pin numbers below are digital pins.
 
-The operator reports a successful Group 1 delivery. Electrical characterization and Group 2 verification remain open. The external supply is rated 5 V, 2 A. Check capacity against simultaneous relay and detector demand.
+**Pump channel.** The operator reports that PM stays ON on the dashboard and the channel 3 LED stays lit. See [current bench status](10_test_scenarios_and_fault_injection.md#current-bench-status). The map below records connections, not a diagnosis.
+
+The external supply is rated 5 V, 2 A. Check capacity against simultaneous relay and detector demand.
 
 ## Single 16-Channel Relay Board
 
@@ -64,7 +66,7 @@ Join detector **N1-N5 to machine Neutral (N)**. Machine Neutral is separate from
 | Group | Mega output relative to Mega GND | Aurelia Inputs signal and reference | Evidence |
 |---|---|---|---|
 | 1 | D5, active HIGH | 26 DOS1 and 25 GND1 | LCA710 replaced the PC817. The operator reports a normal brew with no alarm. |
-| 2 | D6, active HIGH | 23 DOS2 and 22 GND2 | Selected pair. Installed interface and response still need confirmation. |
+| 2 | D6, active HIGH | 23 DOS2 and 22 GND2 | Group 2 operation reported. The installed driver model was not specified. |
 
 The pairs above follow the [connection audit](CIRCUIT_CONNECTIONS.md). Its PC817 OUT/G labels and wire colors describe the original drawing. The installed LCA710 lead routing and drive resistor value have yet to be recorded. The isolated output switches the signal to its own group reference. Keep both references separate from Mega GND and external supply 0 V. Inputs pin 27 (+12 V) is unused by the emulator.
 

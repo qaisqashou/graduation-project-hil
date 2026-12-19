@@ -21,7 +21,7 @@ Keep the original scope: real board, protected circuits, Arduino Mega firmware, 
 |---|---|
 | Physical HIL loop | Real-board brew cycle with isolated outputs and returned flow feedback |
 | Simulation/dashboard | Live signals, scenario controls, faults and complete logs |
-| Scenario coverage | Brew, no-flow, refill and stuck-level tests; extend from Group 1 to the verified Group 2 scope |
+| Scenario coverage | Brew, no-flow, refill and stuck-level tests; record both groups and track [pump shutoff](../aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status) separately |
 | AI troubleshooting | Explanations tied to log evidence and stated uncertainty |
 | Board emulator | Generated code, source data, prompts, configuration and revision record |
 | Physical emulator connection | Separate execution hardware and a documented adapter to the physical interface |

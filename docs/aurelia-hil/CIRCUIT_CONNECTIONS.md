@@ -539,7 +539,9 @@ Where an assignment and its associated drawing path differ, the row below gives 
 
 </details>
 
-## 8. Potential Wiring Problems
+## 8. Drawing discrepancies
+
+These checks compare the drawing with the selected connections. They do not identify current operating faults. The [reported pump indication](10_test_scenarios_and_fault_injection.md#current-bench-status) follows Outputs pin 5 and Neutral through detector L3/N3, then S03 (SO3) to Mega D26 relative to Mega GND.
 
 ### Confirmed diagram discrepancies
 
@@ -566,7 +568,7 @@ The Arduino number callouts and the relay input-header close-up include physical
 
 Four detector logic leads are intentionally open in the figure. Its left `VCC` and `S06`–`S08` end without a mating wire. The absence of wires on relay inputs 15–16, detector AC pairs 6–8, PC817 channels 3–4 and the other unassigned board pins is consistent with their unused status in the project map.
 
-## 9. Uncertain or Unresolved Connections
+## 9. Drawing routes requiring verification
 
 `NEEDS VERIFICATION` flags an assignment that differs from its associated XML route, a relay contact whose physical identity is uncertain, or a drawn gap. The connections below use the current wiring table labels. XML route endpoints are stated in the evidence column. Shared internal supply and ground continuity still requires an electrical check across the relevant modules. Open stubs have no second component.
 

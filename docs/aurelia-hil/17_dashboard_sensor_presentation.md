@@ -2,7 +2,7 @@
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
-> See the [current wiring map](20_current_wiring_map.md) for the LCA710 interface and the [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result) for the latest run.
+> [Current wiring map](20_current_wiring_map.md) · [Real-board status and pump evidence](10_test_scenarios_and_fault_injection.md#current-bench-status)
 
 This file defines how the current HIL dashboard should present the simulated sensor inputs. It is the UI-facing companion to [`15_arduino_connection.md`](15_arduino_connection.md).
 
@@ -14,7 +14,7 @@ The current dashboard version should focus on:
 - Group 2 water flow sensor.
 - Read-only board output status: `EV1`, `EV2`, `EVL`, `EVHW`, `PM`, and Pressure Switch / heating demand.
 
-Button inputs are intentionally out of scope for this dashboard version. Group 1, Group 2, Hot Water, and steam/manual controls can be added later in a separate manual-controls view or workflow.
+The Interactive page provides Group 1, Group 2 and Hot Water controls. Keep PM read-only. The AC detector LED and dashboard both stay ON in the current report.
 
 ## Dashboard Rule
 
@@ -162,7 +162,7 @@ The Group 1 bench uses an LCA710 solid-state relay. The [flow interface map](20_
 
 The dashboard sends `set_flow1` or `set_flow2` with `good` when the pump and group valve are active. The Mega alternates 27 ms HIGH and 27 ms LOW, about 18.5 Hz. The dashboard renews active flow with `flow_keepalive` about once per second. Pulses stop on `no_flow`, loss of the active water path or three seconds without renewal. The separate `meter_test` command toggles every two seconds for 12 seconds without requiring the pump or valve.
 
-The operator reports that Group 1 Single completed in about five seconds with no display error. Group 2 confirmation is pending. See the [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result).
+Both groups are reported working. The [five-second observation](10_test_scenarios_and_fault_injection.md#group-1-bench-result) applies to Group 1 Single. Flow can stop when the valve closes even while the pump indication stays ON.
 
 The flow card shows requested flow. Check the physical display for alarms.
 

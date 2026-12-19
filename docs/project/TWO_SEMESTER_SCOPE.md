@@ -2,7 +2,7 @@
 
 **Project:** ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards  
 **Case study:** Nuova Simonelli Aurelia Plus `04900714 / 8NS00714`  
-**Updated:** 13 October 2026
+**Scope adopted:** 13 October 2026 · **Bench status updated:** 19 December 2026
 
 This is the shared scope reference for the overview, proposal and preparation notes. It records planned deliverables, not completed features or supervisor approval. The [current wiring map](../aurelia-hil/20_current_wiring_map.md) remains the authority for physical connections and pending bench checks.
 
@@ -43,7 +43,7 @@ Do not connect the real board and emulator outputs together. The loop exchanges 
 Required work:
 
 1. Establish the physical HIL loop and record real-board inputs, outputs, initial conditions and timing.
-2. Demonstrate normal brew, no-flow, refill and stuck-level cases. Start with Group 1 and extend the measured two-group scope. Heating/pressure work remains conditional on verified sensing and emulation.
+2. Demonstrate normal brew, no-flow, refill and stuck-level cases. Record both groups separately. Heating/pressure work remains conditional on verified sensing and emulation.
 3. Provide AI troubleshooting explanations tied to recorded evidence.
 4. Give the code generator representative traces, signal definitions and documented behavior. Retain prompts, generated source, configuration and manual corrections.
 5. Run the emulator on suitable separate execution hardware and connect it through a documented I/O adapter to the physical safe interface.
@@ -51,7 +51,7 @@ Required work:
 
 ### Physical Adapter Boundary
 
-The emulator must receive emulated sensor/button signals and supply compatible controller outputs. Software alone cannot reproduce electrical signals. The emulator execution device and the Arduino running HIL firmware have different roles; their hardware/runtime arrangement still needs to be selected and verified.
+The emulator must receive emulated sensor/button signals and supply compatible controller outputs. Software alone cannot reproduce electrical signals. The emulator execution device and the Arduino running HIL firmware have different roles. The selected emulator target is an Uno-compatible ATmega328P board.
 
 The current interface contains AC detectors. Low-voltage GPIO cannot directly replace their AC input signals. Define the adapter and test boundary before implementation. If a low-voltage test connection bypasses a detector, report that the detector stage was not tested. A logical behavior comparison does not establish electrical equivalence.
 
@@ -119,8 +119,8 @@ Semester 2 milestones are interface modeling, virtual Aurelia integration, physi
 
 ## Limits and Current Status
 
-- Existing wiring and firmware still require their documented bench checks. Firmware currently limits bench button commands to Group 1 button 1; the two-group target is not proof of a completed two-group demonstration.
-- The generated emulator, its adapter, the virtual interface and another-board demonstration are planned work. Updating documentation does not implement them.
+- **Real board · 19 December 2026.** The operator reports that all functions in the two-group HIL setup work except pump shutoff. **PM stays ON** on both the dashboard and the AC detector LED. [Bench status and evidence](../aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status) The Mega sketch enables Group 1, Group 2 and hot water (`G1_BUTTON1_ONLY = false`).
+- The [emulator firmware](../aurelia-emulator/07_firmware_build_and_test.md) compiles and passes the 66 host replay tests. Physical comparison, the virtual interface and the other-board demonstration require separate validation.
 - Full display emulation, service/programming controls, Group 3/4 behavior, real high-power loads and complete automatic repair diagnosis remain outside the first prototype.
 - Keep measured evidence separate from simulated outputs and AI-generated assumptions.
 

@@ -2,7 +2,7 @@
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
-> See the [current wiring map](20_current_wiring_map.md) for the LCA710 interface and the [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result) for the latest run.
+> [Current wiring map](20_current_wiring_map.md) · [Real-board status and pump evidence](10_test_scenarios_and_fault_injection.md#current-bench-status)
 
 This file describes what should happen from the moment the Aurelia board starts until each main function runs. It combines measured board behavior, expected machine behavior, and HIL emulator behavior.
 
@@ -343,6 +343,8 @@ The future HIL emulator can reproduce this with an isolated relay/contact-style 
 
 ## Scenario 3: Group 1 Brew With Missing Flowmeter Pulses
 
+This is a fault scenario. Both groups are reported working with normal feedback. Treat valve closure and PM shutoff as separate observations.
+
 ### Purpose
 
 Show what happens when Group 1 starts but the board does not receive flowmeter/doser pulses.
@@ -497,7 +499,7 @@ Board level input problem.
 
 Show expected heating behavior once heater command sensing is measured and isolated.
 
-### Current Evidence
+### Recorded scenario evidence
 
 ```text
 Display can enter `Heating` when heat sensor is connected and LP is grounded.
@@ -570,7 +572,7 @@ BOIL. PROBE N.C.
 If the TP/temperature emulator is disconnected, out of range, or wired incorrectly, the board should show a boiler probe fault or refuse normal heating.
 ```
 
-### Evidence Still Needed
+### Evidence for the missing-sensor test
 
 ```text
 Repeat with TP sensor disconnected intentionally, if safe:

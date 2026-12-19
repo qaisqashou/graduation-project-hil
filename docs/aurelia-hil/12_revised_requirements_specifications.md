@@ -12,7 +12,7 @@ The project will not attempt to emulate every espresso-machine electrical connec
 
 ## Expanded Two-Semester Requirements
 
-The [shared scope](../project/TWO_SEMESTER_SCOPE.md) adds the following planned requirements. The original input/output constraints below still apply to the physical HIL system. The [current wiring map](20_current_wiring_map.md) takes precedence for selected channels and pending checks.
+The [shared scope](../project/TWO_SEMESTER_SCOPE.md) adds the following planned requirements. The original input/output constraints below still apply to the physical HIL system. The [current wiring map](20_current_wiring_map.md) takes precedence for selected channels. See the [operator report](10_test_scenarios_and_fault_injection.md#current-bench-status) for functional results.
 
 | ID | Semester | Requirement / evidence |
 |---|---|---|
@@ -92,20 +92,21 @@ The first working prototype should demonstrate one complete safe loop before exp
 
 | Signal | Direction From Board | First-Prototype Status | Reason |
 |---|---|---|---|
-| Group 1 button/touch input | Input to board | Included if contact behavior is verified | Can usually be emulated with isolated contact closure. |
-| Group 2 button/touch input | Input to board | Included if contact behavior is verified | Same method as Group 1 after mapping. |
+| Group 1 button/touch input | Input to board | Included | Verified BTN20 pairs with relay contacts. |
+| Group 2 button/touch input | Input to board | Included | Verified BTN20 pairs with relay contacts. |
 | Flowmeter 1 pulses | Input to board | Operator reports normal delivery | Mega D5 drives the LCA710. See the [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result). |
-| Flowmeter 2 pulses | Input to board | Included after pulse format measurement | Same method as Flowmeter 1. |
-| `LP` level probe | Input to board | Conditional included | Must identify whether the board expects contact, resistance, conductivity, AC excitation, or another behavior. |
+| Flowmeter 2 pulses | Input to board | Group 2 operation reported | Mega D6, Aurelia Inputs 23 DOS2 and 22 GND2. |
+| `LP` level probe | Input to board | Included | Relay 3 emulates low and full at Inputs 13 and 14. |
 | Pressostat / pressure feedback | Input to board | Conditional included | Include if it is contact-style or low-voltage analog that can be emulated safely. |
-| `TP` temperature feedback | Input to board | Conditional / optional | Include only if sensor type and resistance/voltage curve are identified. |
-| `PM` pump command | Output from board | Included | Read as isolated digital command; no real pump connected. |
+| `TP` temperature feedback | Input to board | Included | Relays 1 and 2 select hot and cold resistance states. |
+| `PM` pump command | Output from board | Included | Read-only. The dashboard and AC detector LED stay ON after expected shutoff. |
 | `EV1` Group 1 valve command | Output from board | Included | Read as isolated digital command; no real valve connected. |
 | `EV2` Group 2 valve command | Output from board | Included | Read as isolated digital command; no real valve connected. |
-| `EVL` boiler fill valve command | Output from board | Included after brew loop | Needed for level simulation. |
+| `EVL` boiler fill valve command | Output from board | Included | Needed for level simulation. |
 | `HE` heater command | Output from board | Conditional included | Sense a safe control-side signal only; do not connect heater load path. |
 | `EV3`, `EV4` | Output from board | Excluded initially | Extra group outputs are not needed for the 2 group prototype unless the board requires them. |
-| `EVC`, `EVHW` | Output from board | Optional later | Useful but not required for the core HIL proof. |
+| `EVHW` hot water | Output from board | Included | Isolated detector channel 1. |
+| `EVC` cup warmer | Output from board | Optional | Outside the five mapped detector channels. |
 | Display/status interface | Board communication | Optional later | Protocol may be unknown; not needed for first prototype acceptance. |
 
 ## Revised System Architecture Text

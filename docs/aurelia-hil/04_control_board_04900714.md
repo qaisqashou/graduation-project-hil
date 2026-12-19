@@ -30,7 +30,7 @@ Groups 3 and 4 should remain optional in the simulator unless the board connecto
 |---|---|---|
 | The selected board is a 3/4 group Plus board while the prototype scope is 2 group. | Extra outputs such as `EV3` and `EV4` may exist but may not be used. | Emulate only `EV1` and `EV2` first; document any unused board outputs after inspection. |
 | The MCD 09-2019 parts book lists `04900814`, not `04900714`. | MCD-derived part and harness data is useful, but it is not exact proof of the selected board pinout. | Use MCD parts as supporting context only; rely on the `04900714` board photos and measurements for wiring. |
-| The board sticker confirms part identity, not safe wiring points. | The exact PCB connectors, signal voltages, and test points are still unknown. | Measure the real board before connecting Arduino Mega, USB, or a laptop. |
+| The board sticker confirms part identity, not safe wiring points. | The [wiring map](20_current_wiring_map.md) covers the selected connectors. Unused test points require separate identification. | Measure the real board before connecting Arduino Mega, USB, or a laptop. |
 | The board may be sold as a replacement part. | The board may not match every machine harness without adapters or unused connectors. | Compare the physical board connectors to the actual harness before building the interface. |
 | A `.T` timer variant exists in the price list. | `04900714.T` may not be the same as `04900714`. | Treat `.T` as a related variant only; the physical board label confirms plain `04900714`. |
 
@@ -49,19 +49,21 @@ The older Aurelia spare-parts book lists several board variants. This helps avoi
 | `04900718` | Electronic control unit Aurelia S 3/4GR | Not selected. |
 | `04900814` | Electronic control unit Digit Plus 3/4GR | Previous candidate from MCD/price-list sources; no longer the selected board. |
 
-## What Must Be Collected From The Real Board
+## Board photo inventory
+
+These entries track the photo set. See the [selected wiring map](20_current_wiring_map.md) for the connections in use and the [bench record](10_test_scenarios_and_fault_injection.md#current-bench-status) for functional status.
 
 | Data | Why It Matters | Status |
 |---|---|---|
 | Clear photo of board sticker | Confirms actual part code, variant, revision, and whether it is `04900714` or `04900714.T`. | Collected; confirms `04900714`, AVR4VIP-220V, Rel. 6.3 |
-| Clear photo of full PCB front | Shows connector names, relay/triac areas, transformer/regulator areas. | Collected; connector pin map still requires close-up review and measurement |
+| Clear photo of full PCB front | Shows connector names, relay/triac areas, transformer/regulator areas. | Collected. The selected pin map is documented separately. |
 | Clear photo of full PCB back | Helps trace connector pins and high-voltage separation. | Missing |
 | Close-up of every connector label | Required for wiring and signal map. | Missing |
 | Close-up of power supply section | Needed to identify 5 V, 12 V, ground, and isolation. | Missing |
 | Close-up of output drivers | Helps identify relays, triacs, optocouplers, transistors, and safe sense points. | Missing |
 | Close-up of microcontroller and IC markings | Needed for datasheets and troubleshooting. | Missing |
 | Harness or connector-reference photos | Helps map board connectors, even if the HIL rig will not use real machine sensors or loads. | Missing |
-| Wire colors and connector positions | Required for repeatable HIL wiring. | Missing |
+| Wire colors and connector positions | Required for repeatable HIL wiring. | Partial. The map lists detector wire colors from the drawing. |
 
 ## Control Board Documentation Template
 

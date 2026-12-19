@@ -84,7 +84,9 @@ The project will use an Arduino Mega as the HIL interface controller.
 
 The Arduino Mega acts only as the protected interface between the real control board and the dashboard/simulation software. It must not be connected directly to unknown board pins or any 208-240 V / 230 V circuit.
 
-## Suggested First Prototype Loop
+## First prototype loop
+
+The two-group bench is in use. See the [current bench status](10_test_scenarios_and_fault_injection.md#current-bench-status) for the pump indication. The following steps describe the original integration sequence and retain the safety checks for a rebuild.
 
 1. Use a safe button emulator to start Group 1.
 2. Read isolated `EV1` and `PM` command states from the board.

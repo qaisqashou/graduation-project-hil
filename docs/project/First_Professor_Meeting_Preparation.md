@@ -1,5 +1,7 @@
 # First Professor Meeting Preparation
 
+> **First meeting archive.** The questions below describe the starting point. See the [current bench status](../aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status) for progress since then.
+
 ## Project
 
 **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
@@ -12,7 +14,7 @@
 
 ---
 
-> Scope updated 13 October 2026: use the [shared two-semester scope](TWO_SEMESTER_SCOPE.md). The investigation/status and measurement tables below are historical meeting-preparation snapshots, not current completion claims; use the [current wiring map](../aurelia-hil/20_current_wiring_map.md) for current connections and pending checks.
+> [Two-semester scope](TWO_SEMESTER_SCOPE.md) · [Current wiring map](../aurelia-hil/20_current_wiring_map.md)
 
 ## 1. Purpose of This Meeting Package
 
@@ -126,7 +128,7 @@ Test logs -> AI troubleshooting -> Evidence-based explanation
 
 The generated emulator reproduces selected measured behavior, not original firmware. The physical adapter and virtual interface are different deliverables.
 
-### Current Status
+### Status at the first meeting
 
 | Area | Status |
 |---|---|
@@ -135,7 +137,7 @@ The generated emulator reproduces selected measured behavior, not original firmw
 | Machine documents | Manuals, electrical diagrams, parts references collected |
 | Signal list | Main inputs and outputs identified |
 | Measurements | Started / planned |
-| Interface circuit | Not connected yet; waiting for safe signal confirmation |
+| Interface circuit | Connection was awaiting signal checks at the time of the meeting. The [working interface](../aurelia-hil/20_current_wiring_map.md) is now in use. |
 | Simulation | Planned |
 | AI assistant | Planned using board data, manuals, measurements, and logs |
 
@@ -191,7 +193,7 @@ Design notes:
 
 ---
 
-## 6. Current Progress Page
+## 6. Progress at the first meeting
 
 This page should show that work has already started.
 
@@ -218,7 +220,7 @@ This page should show that work has already started.
 | Important inputs | Flowmeters, level probe, pressure/temperature feedback |
 | Main safety issue | 208-240 V / 230 V machine wiring |
 
-### Still Missing
+### Information sought for the first meeting
 
 | Missing Data | Why It Matters |
 |---|---|

@@ -2,7 +2,7 @@
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
-> See the [current wiring map](20_current_wiring_map.md) for the LCA710 interface and the [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result) for the latest run.
+> [Current wiring map](20_current_wiring_map.md) · [Real-board status and pump evidence](10_test_scenarios_and_fault_injection.md#current-bench-status)
 
 This file describes how the Arduino Mega should connect to the `04900714` board through safe interface circuits.
 
@@ -452,7 +452,7 @@ The Group 1 bench uses an LCA710 solid-state relay. The [flow interface map](20_
 
 The dashboard sends `set_flow1` or `set_flow2` with `good` when the pump and group valve are active. The Mega alternates 27 ms HIGH and 27 ms LOW, about 18.5 Hz. The dashboard renews active flow with `flow_keepalive` about once per second. Pulses stop on `no_flow`, loss of the active water path or three seconds without renewal. The separate `meter_test` command toggles every two seconds for 12 seconds without requiring the pump or valve.
 
-The operator reports that Group 1 Single completed in about five seconds with no display error. Group 2 confirmation is pending. See the [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result).
+Both groups are reported working. The [five-second observation](10_test_scenarios_and_fault_injection.md#group-1-bench-result) applies to Group 1 Single. Flow can stop when the valve closes even while the pump indication stays ON.
 
 <details>
 <summary>Historical PC817 design and test sketch, superseded for Group 1</summary>
@@ -840,7 +840,7 @@ The Group 1 LCA710 switches the signal to its own board reference.
 | HIL Function | Interface | Board Connection |
 |---|---|---|
 | Group 1 flowmeter pulses | D5 / LCA710 | Inputs pin 26 DOS1 / pin 25 GND1 |
-| Group 2 flowmeter pulses | D6 / interface pending confirmation | Inputs pin 23 DOS2 / pin 22 GND2 |
+| Group 2 flowmeter pulses | D6 / isolated driver | Inputs pin 23 DOS2 / pin 22 GND2 |
 
 Known flowmeter references:
 

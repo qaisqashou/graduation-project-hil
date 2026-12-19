@@ -1,6 +1,6 @@
 # ECB-HIL-AI: Reference for Future AI Instructions
 
-**Reviewed: 20 November 2026.** This is supporting material for a future Claude instruction file and a separate ChatGPT/Codex instruction file. It is not `CLAUDE.md`, `AGENT.md`, or `AGENTS.md` and does not create an automatic instruction-loading mechanism.
+**Original review · 20 November 2026.** This reference summarizes the project for future contributors. For current behavior consult the linked source and [bench record](../aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status).
 
 The findings describe the reviewed working tree, including existing uncommitted changes. Recheck mutable details before converting them into instructions. This document records discrepancies; it does not authorize silently changing code, wiring, scope, or acceptance targets to resolve them.
 
@@ -13,7 +13,7 @@ Keep these roles separate:
 - **Real control board:** device under test; the original machine component retained in the HIL loop.
 - **Arduino Mega and protected interface:** physical test equipment bridging host commands, emulated inputs, and isolated output sensing.
 - **Virtual machine:** model of flow, boiler level, temperature and other machine behavior.
-- **Board emulator:** planned controller replacement reproducing selected decisions and timing; different from both the virtual machine and Arduino bridge firmware.
+- **Board emulator:** separate controller candidate with a host-tested Group 1 implementation. Its behavior still needs independent physical comparison.
 - **Dashboard:** host application controlling tests, displaying signals, modeling the machine and exporting evidence.
 - **Diagnostics:** currently local deterministic rules, not an implemented LLM service.
 
@@ -23,6 +23,7 @@ The serial-connected application lives in `hil-dashboard/`. The two `other-proje
 
 | Topic | Reviewed evidence | Implication for future assistants |
 |---|---|---|
+| Real-board operation | Operator report, 19 December 2026 | Both groups and other in-scope functions work. The only reported issue is [PM staying ON on the dashboard and detector LED](../aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status). |
 | Button commands | The Mega sketch sets `G1_BUTTON1_ONLY = false` | Both groups and hot water are enabled in source |
 | Flow frequency | Brew uses 27 ms per half-cycle (about 18.5 Hz). Meter test uses 2 s per half-cycle (0.25 Hz). | Telemetry reports the generator setting. Board pulse count is unknown. |
 | Heater | Selected map leaves D27 unwired; sketch reads it with a pull-up and may report zero | An unwired input is not a verified heater-OFF measurement |
@@ -38,7 +39,7 @@ Use authority by subject rather than treating a single document as universally c
 | Question | Starting source | Qualification |
 |---|---|---|
 | Current planned scope | [Two-semester scope](TWO_SEMESTER_SCOPE.md) | Planned deliverables and proposed targets, not completion claims |
-| Selected wiring | [Current wiring map](../aurelia-hil/20_current_wiring_map.md) | Includes pending bench checks; firmware-status prose can be stale |
+| Selected wiring | [Current wiring map](../aurelia-hil/20_current_wiring_map.md) | Distinguish functional reports from electrical characterization |
 | Actual sketch behavior | [Firmware](../../hil_firmware/hil_firmware.ino) | Source behavior does not prove this version is flashed |
 | Actual dashboard behavior | [HIL context](../../hil-dashboard/src/context/HilContext.jsx), domain modules, hook and components | Check execution paths against comments and README claims |
 | Measurements | Dated observations in documents 10, 11 and 14, with original image evidence | Retain measurement reference, setup, units, date and operating state |
@@ -155,7 +156,7 @@ Other material:
 - `docs/references/photos/` contains board, component, button-panel, schematic and connector references. Preserve original names and provenance.
 - `docs/aurelia-hil/drawings/` holds the local Drawio XML, PDF export and earlier `conections.pdf`. The [connection audit](../aurelia-hil/CIRCUIT_CONNECTIONS.md) records the traced routes and corrections.
 - `docs/project/Graduation-Project-Idea.pdf` is an earlier proposal, not a completion report.
-- `docs/presentations/` holds the presentation deck, its PDF export and the GTU template. The reviewed PDF had nine pages.
+- `docs/presentations/` holds the first and second decks. The first PDF and GTU template stay local. The reviewed PDF had nine pages.
 - `output/presentations/` contains four deck variants covering slide 3, slides 3–4, timeline and criteria/references. “Updated” in a name does not establish authority.
 - `output/diagrams/` contains three architecture images and prompts. These illustrate intent, not electrical validation.
 - `tmp/` contains extraction text, proposal renders, editing scripts, backups and probing work. These are task-specific intermediates, not a supported build pipeline.
@@ -163,7 +164,7 @@ Other material:
 - `.agents/skills/markitdown/` and `skills-lock.json` describe conversion tooling, not application requirements.
 - No active workflow/configuration files were found in `.github/workflows/` or `.codex/` during the initial inventory.
 
-## 7. Dashboard behavior and current gaps
+## 7. Dashboard behavior and software limitations
 
 The context separates `connection`, `boardOutputs`, `simulatedInputs`, `simulation`, `dose`, `activeTest` and `log`. Preserve those distinctions in UI and exports. Requested inputs are not confirmed applied hardware state.
 
@@ -231,7 +232,7 @@ This is a navigation summary of [document 20](../aurelia-hil/20_current_wiring_m
 | Cold | D2 / relay IN2 / 150 kOhm | P18–P15 sensor pair |
 | LP full | D4 / relay IN3 | P13–P14 contact |
 | G1 flow | D5 / LCA710 | Aurelia Inputs 26 DOS1 / 25 GND1 |
-| G2 flow | D6 / hardware unconfirmed | Aurelia Inputs 23 DOS2 / 22 GND2 |
+| G2 flow | D6 / operation reported, driver model unspecified | Aurelia Inputs 23 DOS2 / 22 GND2 |
 | G1 buttons | D30–D34 / IN4–IN8 | BTN20: 1–5, 12–5, 3–5, 2–5, 1–7 |
 | G2 buttons | D35–D39 / IN9–IN13 | BTN20: 1–16, 12–16, 16–3, 16–2, 1–18 |
 | Hot-water button | D40 / IN14 | BTN20: 13–17 |

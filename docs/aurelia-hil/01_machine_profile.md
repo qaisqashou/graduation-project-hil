@@ -35,14 +35,14 @@
 
 ## Project Assumptions
 
-| Assumption | Reason | Verification Needed |
+| Assumption | Reason | Bench evidence and limits |
 |---|---|---|
 | The HIL prototype will model only Group 1 and Group 2 first. | The selected board is a Plus 3/4GR board, but the current prototype scope is 2 group behavior. | Confirm whether `EV3` and `EV4` outputs exist and leave them unused unless the board requires them. |
-| No real sensors or machine loads are used in the prototype. | The only physical espresso-machine part is the main board. | Design emulator circuits for flowmeter, level, pressure, temperature, and button inputs; design isolated sensing for output commands. |
-| `EV1` and `EV2` are the main brew solenoid outputs. | Electrical diagrams identify them as solenoid valve unit 1 and unit 2. | Confirm connector pins and voltage on the real board. |
-| Pump and brew valve activation should happen together during coffee delivery. | User manual states that during brewing the unit pump is activated and the unit solenoid valve is opened. | Confirm exact timing with board output measurements. |
-| Boiler level behavior must be included. | The manual describes automatic boiler level maintenance and level error handling. | Confirm level probe type and level valve output behavior. |
-| Pressure/temperature behavior must be included at least at logic level. | The manual describes pressostat/pump adjustment and pressure/temperature related errors. | Confirm which pressure or temperature inputs the board expects, then emulate them correctly. |
+| No real sensors or machine loads are required. | The main board is the device under test. | See the [wiring map](20_current_wiring_map.md) for the working interface. |
+| `EV1` and `EV2` are the main brew solenoid outputs. | Electrical diagrams identify them as solenoid valve unit 1 and unit 2. | AC Outputs pins 1 and 2. The [measurement log](11_data_collection_checklists.md) records their active and idle readings. |
+| Pump and brew valve activation should happen together during coffee delivery. | The manual describes the pump and group valve operating together. | The [operator reports](10_test_scenarios_and_fault_injection.md#current-bench-status) that PM stays ON on both the dashboard and detector LED. |
+| Boiler level behavior must be included. | The manual describes automatic boiler level maintenance and level error handling. | LP uses Inputs 13 and 14. EVL is detected at AC Outputs pin 6. |
+| Pressure and temperature behavior must be represented. | The manual describes pressure and temperature errors. | The rig switches temperature resistances and models pressure in software. |
 
 ## Prototype Scope
 

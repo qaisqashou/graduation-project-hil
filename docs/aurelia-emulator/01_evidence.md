@@ -1,18 +1,20 @@
 # Aurelia Emulator Evidence — Slice 1: Group 1 Button 1
 
-> **Bench update - 17 December 2026.** The root dashboard now renews flow once per second and lets the Aurelia end G1 Single. The operator reports normal delivery through the LCA710 with no alarm. Earlier PC817 and timing references below describe the emulator study. See the [current bench result](../aurelia-hil/10_test_scenarios_and_fault_injection.md#group-1-bench-result).
+> **November emulator study.** The setup and assumptions below belong to that run. For the working real board, see the [December bench status](../aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status) and [Group 1 flow result](../aurelia-hil/10_test_scenarios_and_fault_injection.md#group-1-bench-result).
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 > Board under test: Nuova Simonelli Aurelia Plus `04900714 / 8NS00714`
 > Compiled 2026-11-27 from the `Software` branch at `2f03029` (clean). Development evidence only: reserved validation captures are listed by ID and not described.
 
-## Direct answer
+## Evidence at the November cutoff
+
+The operator subsequently reported that the PM indication stays ON at both the AC detector LED and the dashboard. This 19 December observation is outside the original study. It supplies no new timing data for the emulator.
 
 **What the real board did after a Group 1 start.** In three separate observations, the board energised the Group 1 valve output and the pump output when Group 1 was started. AC output pin 1 (EV1) read about 234–236 VAC and pin 5 (PM) about 233–236 VAC, each relative to machine Neutral, on a multimeter (E02, E04, E05). Whenever no flowmeter pulses were accepted, the display showed `DOSER ERR. G.1` / `DOSER ERR. GR.1` (E04, E05, E18). One of those observations was a user report of a press through the HIL relay path on 2026-11-23 (E18).
 
 **What happened at the end.** E26 reports valve closure and water flow stopping near 120 s. E27 supplies the display sequence: `DOSER ERR. GR.1` followed around 120 s by `ERR.DELIV. GR.1`, with `MACHINE READY` alongside both. This agrees with the sequence in E19. The operator later clarified that the valve indication switched off while the pump indication (PM) stayed ON on the bench with no physical pump (E27). The source of the pump indication, exact timing and any Stop command remain open.
 
-**Zero complete runs exist for the G1 B1 scenario.** The run manifest below is empty, and a capture plan is attached.
+**The November evidence set contained no complete G1 B1 runs.** The run manifest below is empty, and a capture plan is attached.
 
 ## 1. Scope and source inventory
 

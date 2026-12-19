@@ -1,10 +1,10 @@
 # ECB-HIL-AI Project Overview and Scope
 
-**Group 1 Single - 17 December 2026.** The operator reports normal simulated water flow through the LCA710 interface and automatic closure after about five seconds. The Aurelia display stayed clear of doser and delivery errors. [Bench result](../aurelia-hil/10_test_scenarios_and_fault_injection.md#group-1-bench-result)
+**Real board · 19 December 2026.** The operator reports that all functions in the two-group HIL setup work except pump shutoff. **PM stays ON** on both the dashboard and the AC detector LED. [Bench status and evidence](../aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status)
 
 > Wiring authority: [Canonical HIL wiring map](../aurelia-hil/20_current_wiring_map.md). Use this map for current relay channel numbering, flowmeter signal pairs and external 5 V power; earlier architecture descriptions are background.
 
-> Scope updated 13 October 2026: [Two-semester scope, schedule and acceptance targets](TWO_SEMESTER_SCOPE.md). The new emulator and virtual-interface capabilities below are planned work.
+> [Two-semester scope and acceptance targets](TWO_SEMESTER_SCOPE.md) · [Emulator build and replay results](../aurelia-emulator/07_firmware_build_and_test.md)
 
 ## Project Title
 
@@ -333,7 +333,7 @@ These facts are already documented in the project files:
 - Physical board photos confirm board code `04900714`.
 - `EV1` becomes active around 230 V AC during Group 1 command.
 - `EV2` becomes active around 230 V AC during Group 2 command.
-- `PM` pump command has been observed around 230 V AC.
+- Earlier tests recorded about 230 V AC at PM. The operator now reports that both PM indicators stay ON. The latest report includes no new voltage measurement.
 - `EVL` refill valve command has been observed active during refill attempt.
 - Missing flowmeter feedback can produce doser errors for Group 1 or Group 2.
 - `LP` grounded to `GND` can satisfy level state enough to avoid refill error.
@@ -360,71 +360,28 @@ Rules:
 9. Mark every signal as confirmed, to be measured, optional, or unsafe before using it.
 10. When unsure, do not connect the signal.
 
-## Work To Be Done
+## Implementation and remaining work
 
-### Hardware Tasks
+### Working real-board setup
 
-- Finalize the connector map.
-- Label all board pins used in the prototype.
-- Build relay interface for button simulation.
-- Build relay/resistor interface for temperature states.
-- Build relay interface for water level state.
-- Record the Group 1 LCA710 connections and verify Group 2 independently.
-- Build AC detector interface for `EV1`, `EV2`, `PM`, `EVL`, and heater demand.
-- Test each module alone before connecting it to the board.
-- Document final wiring with photos and tables.
+| Area | In use |
+|---|---|
+| Hardware | Aurelia 04900714, Mega, relay interface, isolated flow channels and five detector channels. See the [wiring map](../aurelia-hil/20_current_wiring_map.md). |
+| Firmware | Button and sensor commands, non-blocking flow pulses, output sensing and serial telemetry. |
+| Dashboard | Both groups, hot water, level and temperature controls, simulated boiler, live signals, test cases, event logs and export. |
+| Troubleshooting | The knowledge base and local rules support diagnosis. Evidence-linked AI evaluation is a separate deliverable. |
 
-### Firmware Tasks
+### Only reported board issue
 
-- Create Arduino/ESP32 code to control relays.
-- Generate non-blocking flowmeter pulses.
-- Read isolated AC detector inputs.
-- Send status data to the PC.
-- Receive commands from the simulation software.
-- Add safety default states on startup.
-- Log raw signal state changes.
+**Pump indication stays ON.** Compare the dashboard and AC detector LED with the valve states when demand ends. See the [record and closure criteria](../aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status).
 
-### Software Tasks
+### Evidence and project deliverables
 
-- Improve the existing React simulator or create a focused HIL dashboard.
-- Add controls for:
-  - Power/start test.
-  - Group 1 button.
-  - Group 2 button.
-  - Level low/full.
-  - Temperature cold/hot/missing.
-  - Flow normal/no-flow/slow-flow.
-- Show board output states live.
-- Show current virtual machine state.
-- Save test logs.
-- Add pass/fail evaluation.
-
-### AI Tasks
-
-- Organize the knowledge base.
-- Separate measured facts from PDF facts and assumptions.
-- Create troubleshooting rules.
-- Read test logs and explain mismatches.
-- Warn when evidence is incomplete.
-- Never suggest unsafe wiring.
-
-### Board Emulation and Semester 2 Tasks
-
-- Capture timestamped transitions and initial state with measured capture resolution.
-- Define the board input/output contract and generate emulator code from representative traces.
-- Review generated code, record manual edits and implement the physical adapter.
-- Reserve independent validation runs and freeze code/tolerances before evaluation.
-- Model the virtual interface's logical behavior in semester 2.
-- Adapt one additional board with suitable data and a matching environment model.
-
-### Documentation Tasks
-
-- Keep `docs/aurelia-hil/` updated.
-- Create final system architecture diagram.
-- Create final signal map.
-- Create final test scenario table.
-- Create final report and presentation.
-- Record team member contributions.
+- Keep connector photos, wiring tables, startup defaults and module checks with the measurements for each setup. The heater input is outside the five connected detector channels.
+- Record timestamped normal and fault runs, initial conditions and timing resolution. Evaluate the diagnosis against those records. Keep slow-flow calibration separate from normal flow operation.
+- The [emulator candidate](../aurelia-emulator/07_firmware_build_and_test.md) has source, revision records and host replay results. Physical adapter testing and comparison against reserved runs require their own evidence.
+- Retain the semester 2 virtual interface and second-board demonstration in the plan.
+- Complete the architecture diagram, signal and scenario tables, report, presentation and contribution record.
 
 ## Suggested Team Distribution
 

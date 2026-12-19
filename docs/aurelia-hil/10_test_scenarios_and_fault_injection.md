@@ -1,5 +1,27 @@
 # Test Scenarios And Fault Injection
 
+## Current bench status
+
+**19 December 2026 · Operator report · Aurelia 04900714**
+
+The operator can run all functions in the current two-group HIL setup. **Pump shutoff is the only reported issue.** The dashboard continues to show `PM = ON` and the pump channel LED on the AC detector stays lit when the pump should be off.
+
+| Function | Current result |
+|---|---|
+| Group 1 and Group 2 | Both groups operate. The [Group 1 Single run](#group-1-bench-result) documents the earlier flow fix and the observed dose time. |
+| Hot water, level, refill and temperature controls | Working according to the operator. Pump shutoff is tracked separately from valve and sensor operation. |
+| Pump indication (PM) | **Open.** Both indicators stay ON. No cause has been established. |
+
+### Pump evidence
+
+The [wiring map](20_current_wiring_map.md) shows the Aurelia AC Outputs connector pin 5 (PM) and machine Neutral at detector L3/N3. The same channel feeds the [Mega](../../hil_firmware/hil_firmware.ino) through SO3 on D26 relative to Mega GND. The firmware reports a LOW input as `pm: 1`. The [dashboard](../../hil-dashboard/src/context/HilContext.jsx) displays that value. The LED and dashboard therefore share a sensing path.
+
+The report establishes what both indicators show. It does not establish the present voltage at pin 5, motor operation or the cause. Earlier voltage readings below belong to their original test setups.
+
+**What would close this issue?** A repeat run showing both indicators return to OFF when pump demand ends. Record the display state and fresh PM, EV1, EV2, EVL and EVHW readings together before, during and after the operation. A closed valve alone confirms only that the valve closed.
+
+The following tables describe test procedures and expected results. Fault injection, emulator validation and formal test verdicts have separate records.
+
 ## Group 1 bench result
 
 **G1_BREW_001 - Normal flow - Operator report updated 17 December 2026**
@@ -14,7 +36,7 @@ The operator reports that Group 1 Single now runs with simulated water flow, end
 
 The [dashboard](../../hil-dashboard/src/context/HilContext.jsx) requests flow when EV1 and PM are active and renews it about once per second. The [Mega](../../hil_firmware/FlowPulse.h) generates nominal 18.5 Hz pulses and expires brew flow after three seconds without renewal. The earlier missing renewal explains how pulses could stop early. The earlier run has no synchronized trace confirming that sequence.
 
-The Aurelia controls the programmed dose. Five seconds is the observed duration for this run. The operator read the display directly. The Mega has no alarm input, so the dashboard records automatic completion as `needs_review`. Exact pulse count, delivered volume, Group 2 performance and early closure by a second press require separate evidence.
+The Aurelia controls the programmed dose. Five seconds is the observed duration for this run. The operator read the display directly. The Mega has no alarm input, so the dashboard records automatic completion as `needs_review`. This run did not measure pulse count or volume, time Group 2, or exercise a second press.
 
 For a repeat run, select Group 1 Single with normal flow and let the board finish. Record EV1, PM, `flow1_hz`, elapsed time and the display. Check that EV1 closes automatically before the 120-second limit and the display stays clear. Use `G1_NO_FLOW_001` separately to test missing feedback.
 
@@ -81,6 +103,8 @@ Notes:
 ```
 
 ## Observed Test Results
+
+**August 2026 records.** The verdicts and open questions below describe each original setup. See [current bench status](#current-bench-status) for the working rig.
 
 ### `POWER_ON_001` - 2026-08-26
 

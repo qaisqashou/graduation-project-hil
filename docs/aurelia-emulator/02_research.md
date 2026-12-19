@@ -1,6 +1,6 @@
 # Aurelia Emulator Research — Slice 1: Group 1 Button 1
 
-> **Bench update - 17 December 2026.** The root dashboard now renews flow once per second and lets the Aurelia end G1 Single. The operator reports normal delivery through the LCA710 with no alarm. Earlier PC817 and timing references below describe the emulator study. See the [current bench result](../aurelia-hil/10_test_scenarios_and_fault_injection.md#group-1-bench-result).
+> **November emulator study.** The setup and assumptions below belong to that run. For the working real board, see the [December bench status](../aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status) and [Group 1 flow result](../aurelia-hil/10_test_scenarios_and_fault_injection.md#group-1-bench-result).
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 > Board under test: Nuova Simonelli Aurelia Plus `04900714 / 8NS00714` (2-group machine)

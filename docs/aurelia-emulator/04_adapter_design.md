@@ -1,6 +1,6 @@
 # Emulator Adapter Design
 
-> **Bench update - 17 December 2026.** The root dashboard now renews flow once per second and lets the Aurelia end G1 Single. The operator reports normal delivery through the LCA710 with no alarm. Earlier PC817 and timing references below describe the emulator study. See the [current bench result](../aurelia-hil/10_test_scenarios_and_fault_injection.md#group-1-bench-result).
+> **November emulator study.** The setup and assumptions below belong to that run. For the working real board, see the [December bench status](../aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status) and [Group 1 flow result](../aurelia-hil/10_test_scenarios_and_fault_injection.md#group-1-bench-result).
 
 **Revision A1.1 (board selected by the user; pairs with SIG-1 r2.1 and BC-1 r1)** · 2026-11-27 · adapter specialist
 

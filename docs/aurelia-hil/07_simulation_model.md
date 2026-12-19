@@ -37,6 +37,8 @@ The first two modes are semester 1 deliverables. The third belongs to semester 2
 
 ## Group Brew Behavior
 
+**Current exception.** [PM stays ON](10_test_scenarios_and_fault_injection.md#current-bench-status) on the dashboard and detector LED. The Mega requires the group valve as well as PM for brew pulses. A closed valve ends the simulated flow even if PM stays ON.
+
 | Board Command Condition | Simulation Response |
 |---|---|
 | `EV1` command active and pump command active | Group 1 virtual flow starts. |

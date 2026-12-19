@@ -2,7 +2,7 @@
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
-> Scope updated 13 October 2026: [Two-semester scope](../project/TWO_SEMESTER_SCOPE.md). Existing source/measurement rows retain their recorded evidence status. For current physical connections and pending checks use [document 20](20_current_wiring_map.md).
+**19 December 2026.** The operator reports all functions working on the two-group bench except pump shutoff. [Current bench status](10_test_scenarios_and_fault_injection.md#current-bench-status)
 
 ## Update Note
 
@@ -12,11 +12,13 @@ Latest board decision: the selected main board is now `04900714` (`8NS00714` in 
 
 Latest HIL scope decision: the `04900714` main board is the only original espresso-machine component required in the loop; Arduino, protected circuits and the host are physical test equipment. The pump, solenoid valves, heater, boiler, water path, flowmeters, level probe, pressure feedback, temperature feedback, touchpad/buttons, and machine behavior are simulated or emulated through protected interface circuits.
 
-Important: the PDFs still do **not** provide the exact PCB connector pinout, safe board test points, measured signal voltage levels, flowmeter pulse format, or safe Arduino Mega interface circuit. Those items must still be verified from the real board, wiring harness, and measurements before any Arduino Mega or emulator hardware connection.
+Use the [wiring map](20_current_wiring_map.md) for selected terminals and the [measurement records](11_data_collection_checklists.md) for voltages. PDF specifications alone cannot establish safe test points.
 
 ---
 
 ## Status Legend
+
+**Reported working** describes the experience of the operator. Formal test results apply to the individual runs listed in the [bench record](10_test_scenarios_and_fault_injection.md).
 
 | Standard Status | Meaning |
 |---|---|
@@ -48,7 +50,7 @@ These are the details that are already known and can be used directly in the pro
 | Machine Specifications | Current draw | 21 A | Found in Aurelia 2 Group Spec Sheet | Found | Reinforces that load wiring is not MCU-safe |
 | Machine Specifications | Water requirements | 3/8 inch cold water line, minimum 35 GPH, maximum 70 PSI / 5 BAR, hardness max 3 gpg / 50 ppm | Found in Aurelia 2 Group Spec Sheet | Found | Useful for simulation assumptions and project report |
 | Machine Specifications | 2GR boiler | 98030052 Boiler 2GR D.180 LT11 Aurelia / 980300520000000000 combined boiler 2GR D.180 LT.11 | Found in MCD 09-2019 parts book | Found | Useful for boiler model and parts knowledge base |
-| Control Board | Selected board code | 04900714 - Aurelia Plus main electronic unit 3/4GR, shown as original code 04900714 / supplier code 8NS00714 | Selected from user screenshot; older Aurelia parts book also lists 04900714 as Aurelia Plus 3/4GR main electronic unit | To be verified | Main controller board for the HIL system; physical board label and revision still need photos |
+| Control Board | Selected board code | 04900714 / 8NS00714, Aurelia Plus 3/4GR | Sticker photos confirm 04900714, AVR4VIP-220V, Rel. 6.3 | Confirmed | Main controller board for the HIL system |
 | Control Board | Board role | Main electronic control unit | Confirmed by board type | Confirmed | Generates output commands and reads emulated board inputs |
 | Public Documents | MCD spare parts book | Aurelia MCD Version 09-2019 | Found | Found | Parts list and component codes |
 | Public Documents | Aurelia electrical diagram | Uploaded PDF includes Aurelia S, Aurelia Plus, and Aurelia V electric system diagrams | Found | Found | Main source for machine electrical components and wiring reference |
@@ -59,14 +61,14 @@ These are the details that are already known and can be used directly in the pro
 | Public Documents | Brochure | General machine information | Found / low priority | Optional | Not important for troubleshooting |
 | Project Architecture | Main concept | Real control board connected to simulated machine/emulator interface | Confirmed project idea | Confirmed | Hardware-in-the-loop testing |
 | Project Architecture | Physical HIL hardware | Board `04900714` is the original machine component under test; surrounding sensors/loads are emulated and the test interface remains physical | User-confirmed project decision | Confirmed | Keeps the prototype focused on board behavior without requiring the full machine |
-| Project Architecture | Interface device | Arduino Mega | Planned | To be implemented | Bridge between control board and simulation |
-| Project Architecture | Computer | Laptop first, Raspberry Pi optional | Planned | To be implemented | Runs simulation and AI assistant |
-| Project Architecture | Communication | USB Serial | Planned | To be implemented | Sends data between Arduino Mega and computer |
-| Project Architecture | AI assistant | Evidence-based troubleshooting plus board-emulation code generation from documents, signal definitions and measured traces | Planned | To be implemented | Explain faults and produce code for independent validation |
-| Project Architecture | Board emulator and adapter | Semester 1: runnable generated code on separate hardware connected to the physical interface through a suitable I/O adapter | Expanded scope | To be implemented | Compare selected behavior with real-board tests |
+| Project Architecture | Interface device | Arduino Mega | Mega running the HIL sketch | In use | Bridge between control board and simulation |
+| Project Architecture | Computer | Laptop first, Raspberry Pi optional | Dashboard host | In use | Runs simulation and AI assistant |
+| Project Architecture | Communication | USB Serial | Web Serial at 115200 baud | In use | Sends data between Arduino Mega and computer |
+| Project Architecture | AI assistant | Evidence-based troubleshooting plus board-emulation code generation from documents, signal definitions and measured traces | Local rules and generated emulator candidate | Evaluation separate | Explain faults and produce code for independent validation |
+| Project Architecture | Board emulator and adapter | Semester 1: runnable generated code on separate hardware connected to the physical interface through a suitable I/O adapter | Firmware built and replayed on host | Physical validation separate | Compare selected behavior with real-board tests |
 | Project Architecture | Virtual interface | Semester 2: software signal mapping, communication and relevant timing | Expanded scope | To be implemented | Fully virtual tests with the generated controller |
 | Project Architecture | Another-board workflow | Semester 2: new board data, profile and matching machine model | Expanded scope | To be implemented | Demonstrate reuse with independent validation |
-| Project Architecture | Simulation type | Coffee machine digital twin / virtual machine | Planned | To be implemented | Replaces the complete physical machine during testing |
+| Project Architecture | Simulation type | Coffee machine digital twin / virtual machine | React dashboard and machine model | Implemented | Replaces the complete physical machine during testing |
 | Safety Rule | High voltage handling | Do not connect 208-240 V, 220 V, 230 V, pump, heater, relay, or solenoid load wiring directly to Arduino Mega, Raspberry Pi, USB, or laptop. In the HIL rig, read board commands through isolation and emulate loads instead. | Required; supported by spec sheet and part voltage ratings | Confirmed | Prevents damage and danger |
 
 ---
@@ -123,9 +125,19 @@ These rows show data that was found in the PDFs after checking `docs/references/
 
 ---
 
-## 3. Data That Needs Checking / Verification
+## 3. Board and signal status
 
-These are not fully missing, but they need to be checked carefully using the real board, electrical diagram, photos, and measurements.
+| Item | Current evidence |
+|---|---|
+| Board | Sticker confirms 04900714, AVR4VIP-220V, Rel. 6.3. |
+| Pump | **Open.** The dashboard and AC detector LED stay ON. See [pump evidence](10_test_scenarios_and_fault_injection.md#pump-evidence). |
+| Brew, refill and hot water | Both groups, refill and hot water operate according to the user. EV1, EV2, EVL and EVHW have separate detector channels. |
+| Sensor inputs | The rig emulates level, temperature and flow. Pressure is modeled. The heater input on D27 is unwired. |
+
+<details>
+<summary>Original parts research and verification questions</summary>
+
+These rows preserve the questions raised during the initial parts review. See the wiring map for the selected connections.
 
 | Category | Data Item | Current Value / Description | What Must Be Checked | Status Details | Standard Status | Source / How to Check | Use in Project |
 |---|---|---|---|---|---|---|---|
@@ -170,9 +182,16 @@ These are not fully missing, but they need to be checked carefully using the rea
 
 ---
 
-## 4. Missing Data / Data That Must Be Collected or Built
+</details>
 
-These are the things you still need to create, measure, or collect before building the final system.
+## 4. Project records
+
+The [measurement checklist](11_data_collection_checklists.md), [wiring map](20_current_wiring_map.md), [test scenarios](10_test_scenarios_and_fault_injection.md) and [dashboard](../../hil-dashboard/README.md) cover the working rig.
+
+<details>
+<summary>Original collection plan and priorities</summary>
+
+The status labels in this archive reflect the initial planning stage.
 
 | Category | Missing Item | What Is Needed | How to Get It | Priority | Status Details | Standard Status | Use in Project |
 |---|---|---|---|---|---|---|---|
@@ -202,6 +221,8 @@ These are the things you still need to create, measure, or collect before buildi
 
 ---
 
+</details>
+
 ## 5. AI Knowledge Base Structure
 
 This is the data that the AI assistant should use.
@@ -209,13 +230,13 @@ This is the data that the AI assistant should use.
 | Knowledge Base Section | Content | Status Details | Standard Status | Source |
 |---|---|---|---|---|
 | Machine Data | Brand, model, version, group number | Ready | Confirmed | Confirmed data |
-| Board Data | Board code, board role, connector list, photos | Selected board code 04900714 is supported by user screenshot and older Aurelia parts data; connector list/photos still missing | To be verified | User screenshot + Aurelia parts book + board photos needed |
+| Board Data | Board identity and connector list | Board sticker and connector map available | Confirmed | [Board record](04_control_board_04900714.md) |
 | Electrical Component Codes | MS, R, P, PM, HE, TE, LP, TP, EV1, EV2, EV3, EV4, EVHW, EVC, EVL | Extracted from uploaded electrical diagram | Found | Aurelia electrical PDF |
-| Wiring Data | Connector-to-component mapping | 2GR wiring harness 04000382 is found, but connector-to-pin mapping is still missing | To be created | MCD parts book + wire tracing |
+| Wiring Data | Connector-to-component mapping | Selected connections recorded | Documented | [Wiring map](20_current_wiring_map.md) |
 | Parts Data | Part names, part numbers, component function | Stronger after PDF check: pump, flowmeter, harness, heater, pressure, level, display, touchpad, relay/contactor parts found | Found | MCD parts book + 2023 price list |
 | Error Messages | Doser error, level error, pressure error, overcurrent error, fine/coarse grinding messages | Found in manual and needs rule extraction | Found | Aurelia User Manual machine function messages |
-| Signal Behavior | Expected voltage, pulse, ON/OFF behavior | Nominal load ratings found for some parts; exact board signals still missing | To be measured | Measurements |
-| Test Logs | Actual board input/output states during tests | Missing | To be created | Arduino Mega + simulation |
+| Signal Behavior | Expected voltage, pulse, ON/OFF behavior | Voltages and pulse observations recorded by setup | Documented | Measurements |
+| Test Logs | Actual board input/output states during tests | Manual JSON/CSV export | Implemented | Arduino Mega + simulation |
 | Troubleshooting Rules | Symptom, possible causes, recommended checks | Manual messages found; HIL-specific diagnosis rules must be validated | To validate | Manual + testing + fault injection |
 | Datasheets | Relays, optocouplers, regulators, ICs, valves, flowmeter | Part codes found for several machine components; public datasheets still missing | Missing | Component markings + public datasheets |
 
@@ -223,37 +244,40 @@ This is the data that the AI assistant should use.
 
 ## 6. Simulation Scope
 
-This is what the virtual coffee machine should simulate.
+The operator report describes normal operation. Each formal pass requires a run record.
 
 | Simulation Part | Description | Status Details | Standard Status | Why It Matters |
 |---|---|---|---|---|
-| Group 1 brewing | Read EV1 and PM commands, then emulate flowmeter feedback | Planned | To be implemented | Tests group 1 control |
-| Group 2 brewing | Read EV2 and PM commands, then emulate flowmeter feedback | Planned | To be implemented | Tests group 2 control |
-| Boiler water level | Emulate LP level-probe low/full state | Planned | To be implemented | Tests level and fill logic |
-| Boiler filling | Read PM and EVL commands and update virtual boiler level | Planned | To be implemented | Tests boiler filling operation |
-| Boiler heating | Read HE command and emulate pressure/temperature increase | Planned | To be implemented | Tests heater control |
-| Pressure feedback | Emulate P pressostat or pressure-transducer feedback expected by the board | Planned | To be implemented | Tests boiler pressure logic |
-| Temperature feedback | Emulate TP temperature feedback only if the board expects it | Optional for first prototype | Optional | Useful if the board reads TP |
-| Hot water / mixer valve | Read or emulate EVHW behavior if included | Optional for first prototype | Optional | Optional hot-water function |
+| Group 1 brewing | Read EV1 and PM commands, then emulate flowmeter feedback | D5, LCA710, automatic dose completion | Reported working | Tests group 1 control |
+| Group 2 brewing | Read EV2 and PM commands, then emulate flowmeter feedback | D6 with EV2 and PM | Reported working | Tests group 2 control |
+| Boiler water level | Emulate LP level-probe low/full state | LP relay selects low or full | Reported working | Tests level and fill logic |
+| Boiler filling | Read PM and EVL commands and update virtual boiler level | EVL and PM drive the virtual fill model | Reported working | Tests boiler filling operation |
+| Boiler heating | Model boiler temperature | D27 has no detector connection | Simulated | Separates the model from a heater reading |
+| Pressure feedback | Derive pressure from virtual temperature | Dashboard calculation | Simulated | Models pressure behavior |
+| Temperature feedback | Switch hot and cold resistances | Relay contacts on Inputs 18 and 15 | Reported working | Represents the temperature probe |
+| Hot water / mixer valve | Hot water button and EVHW feedback | Detector channel 1 | Reported working | Tests hot water |
 | Cup-warmer output | Read EVC command if included | Optional for first prototype | Optional | Optional output testing |
-| Flowmeter pulses | Generate pulses when virtual water is flowing | Implemented | G1 normal flow reported, G2 pending | Tests dosing logic |
-| Alarm/error behavior | Show machine fault state | Planned | To be implemented | Supports troubleshooting |
-| Fault injection | Simulate missing pulses, stuck level feedback, command mismatch, heater/pressure fault | Planned | To be created | Demonstrates AI diagnosis |
-| Dashboard | Show board commands, emulated feedback, virtual boiler level, virtual flow, and alarms | Planned | To be implemented | User interface |
-| Logs | Store expected and actual signal behavior | Planned | To be created | Used by AI and report generator |
+| Flowmeter pulses | Generate pulses when virtual water is flowing | Gated by PM and the group valve | Reported working | Tests dosing logic |
+| Alarm/error behavior | Show machine fault state | Operator reads the Aurelia display | Manual observation | Supports troubleshooting |
+| Fault injection | Simulate missing pulses, stuck level feedback, command mismatch, heater/pressure fault | Selected fault modes in the dashboard | Scenario dependent | Demonstrates AI diagnosis |
+| Dashboard | Show board commands, emulated feedback, virtual boiler level, virtual flow, and alarms | React and Web Serial | Implemented | User interface |
+| Logs | Store expected and actual signal behavior | In-memory event history with export | Implemented | Used by AI and report generator |
 
 ---
 
-## 7. Troubleshooting Rules to Build
+## 7. Troubleshooting rules
+
+The PM row records the active issue. Other rows are diagnostic examples and validation targets.
 
 These are not fully verified yet. They are initial rules that must be validated using the manual, wiring diagram, and testing.
 
 | Fault / Symptom | Possible Causes to Check | Status Details | Standard Status | Use in AI |
 |---|---|---|---|---|
 | Board has no power | Main switch MS, on/off switch 04200057, fuse, AC input, power supply, rectifier, regulator, capacitors | PDF parts found; board-level checks still to validate | To validate | AI repair guidance |
+| PM stays ON | No cause established | Dashboard and AC detector LED both stay ON | Open | [Evidence and follow-up](10_test_scenarios_and_fault_injection.md#current-bench-status) |
 | Pump does not run | PM pump motor path, 01300005 pump, 04500034 motor, pump output, relay/triac, wiring, control signal | PDF parts found; output behavior still to validate | To validate | AI repair guidance |
-| Group 1 valve does not open | EV1 solenoid output, likely 04100017 valve family, connector, valve coil, driver circuit | PDF valve family found; exact EV1 mapping still to validate | To validate | AI repair guidance |
-| Group 2 valve does not open | EV2 solenoid output, likely 04100017 valve family, connector, valve coil, driver circuit | PDF valve family found; exact EV2 mapping still to validate | To validate | AI repair guidance |
+| Group 1 valve does not open | EV1 solenoid output, likely 04100017 valve family, connector, valve coil, driver circuit | EV1 mapped. Validate the fault response separately. | To validate | AI repair guidance |
+| Group 2 valve does not open | EV2 solenoid output, likely 04100017 valve family, connector, valve coil, driver circuit | EV2 mapped. Validate the fault response separately. | To validate | AI repair guidance |
 | Flow/doser error | Manual DOSER ERROR plus 04900027 flowmeter, wiring, pulse signal, board input, water flow, EV1/EV2 output state | Manual message and flowmeter part found; pulse behavior still to validate | To validate | AI repair guidance |
 | Level error | Manual LEVEL ERROR plus LP level probe 09000005, EVL level valve/crosspiece 98030061, PM pump, wiring, board input | Manual message and level parts found; signal behavior still to validate | To validate | AI repair guidance |
 | Heating/pressure error | Manual PRESSURE ERROR plus HE 14100031, relay 04200019, static contactor 04200095, pressure transducer 09200018, thermostat 09500004 | Manual message and parts found; board behavior still to validate | To validate | AI repair guidance |
@@ -263,21 +287,21 @@ These are not fully verified yet. They are initial rules that must be validated 
 
 ---
 
-## 8. Test Scenarios to Prepare
+## 8. Test scenarios
 
 | Test Scenario | Expected Behavior | Status Details | Standard Status | Purpose |
 |---|---|---|---|---|
-| Power-on test | Board powers up and display/status becomes active | Manual/display parts found; HIL procedure still to create | To be created | Basic board health test |
+| Power-on test | Board powers up and display/status becomes active | POWER_ON_001 | Defined | Basic board health test |
 | Group 1 brew test | Single with simulated water flow | LCA710 and dashboard keepalive | Operator reports automatic closure in about 5 s with no display error | [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result) |
-| Group 2 brew test | Press group 2 -> EV2 and PM become active -> flowmeter 04900027 pulses sent | Manual brew behavior and parts found; implementation still needed | To be created | Tests group 2 output and feedback |
-| Boiler low level test | Simulate LP low level -> board activates PM pump and EVL level valve | Manual LEVEL ERROR and level parts found; implementation still needed | To be created | Tests level control |
-| Boiler full level test | Simulate LP full level -> board stops fill behavior | Planned | To be created | Tests level stop condition |
-| Heating control test | Simulate low pressure/temperature -> board commands HE heating path | Planned | To be created | Tests heater/pressure logic |
+| Group 2 brew test | Press group 2 -> EV2 and PM become active -> flowmeter 04900027 pulses sent | G2_BREW_001 | Reported working | Tests group 2 output and feedback |
+| Boiler low level test | Simulate LP low level -> board activates PM pump and EVL level valve | LEVEL_LOW_001 | Defined | Tests level control |
+| Boiler full level test | Simulate LP full level -> board stops fill behavior | LP full state in the refill sequence | Defined | Tests level stop condition |
+| Heating control test | Simulate low pressure/temperature -> board commands HE heating path | HEAT_001. Direct heater sensing is outside the current map. | Defined | Tests heater/pressure logic |
 | Pressostat test | Simulate P pressostat state change -> board reacts according to heating logic | Planned | To be created | Tests pressure feedback |
-| Flowmeter fault test | Brew active but no pulses from simulated 04900027 flowmeter -> AI detects DOSER ERROR style fault | Manual DOSER ERROR found; implementation still needed | To be created | Demonstrates AI troubleshooting |
-| Level probe fault test | Fill command continues too long -> AI suggests LP/EVL/PM issue | Manual LEVEL ERROR found; implementation still needed | To be created | Demonstrates AI troubleshooting |
-| Heater fault test | Heating command active but pressure/temp does not rise | Manual PRESSURE ERROR and heater/pressure parts found; implementation still needed | To be created | Demonstrates AI troubleshooting |
-| Output mismatch test | Expected board output not detected | Planned | To be created | Demonstrates board testing |
+| Flowmeter fault test | Brew active but no pulses from simulated 04900027 flowmeter -> AI detects DOSER ERROR style fault | G1_NO_FLOW_001 | Defined | Demonstrates AI troubleshooting |
+| Level probe fault test | Fill command continues too long -> AI suggests LP/EVL/PM issue | LEVEL_STUCK_LOW_001 | Defined | Demonstrates AI troubleshooting |
+| Heater fault test | Heating command active but pressure/temp does not rise | HEATER_NO_RISE_001 | Defined | Demonstrates AI troubleshooting |
+| Output mismatch test | Expected board output not detected | OUTPUT_MISMATCH_001 | Defined | Demonstrates board testing |
 
 ---
 
@@ -285,11 +309,12 @@ These are not fully verified yet. They are initial rules that must be validated 
 
 | Deliverable | Description | Status Details | Standard Status |
 |---|---|---|---|
-| Simulation software | Visual/logic simulation of the Aurelia 2GR prototype | Planned | To be implemented |
-| Interface hardware | Arduino Mega with protection circuit | Planned | To be implemented |
-| AI assistant | Chatbot using machine/board knowledge base and test logs | Planned | To be implemented |
-| Knowledge base | Converted PDF Markdown, project tables, rules, measurements, and datasheets | PDF Markdown and part/error data started; final structured KB still to create | To be created |
+| Simulation software | Visual/logic simulation of the Aurelia 2GR prototype | React dashboard and virtual boiler | Implemented |
+| Interface hardware | Arduino Mega with protection circuit | Mega, relays, isolated flow and AC sensing | In use. PM shutoff open. |
+| Board emulator | Separate Arduino candidate and replay tests | [Build and test record](../aurelia-emulator/07_firmware_build_and_test.md) | Host-tested |
+| AI assistant | Chatbot using machine/board knowledge base and test logs | Local rules available | Chatbot planned |
+| Knowledge base | Converted PDF Markdown, project tables, rules, measurements and datasheets | [Reference material and rules](08_ai_knowledge_base.md) available | Evaluation separate |
 | Electrical code table | Table of MS, R, P, PM, HE, TE, LP, TP, EV1, EV2, EVHW, EVC, EVL | Added from electrical diagram | Found |
-| Wiring diagrams | Board-to-interface and interface-to-computer diagrams | To create | To be created |
+| Wiring diagrams | Board-to-interface and interface-to-computer diagrams | Wiring map, Quartus and SVG drawings | Documented |
 | Test report generator | Expected vs actual behavior and fault suggestions | Planned | To be implemented |
 | Final documentation | Project report, wiring diagrams, architecture, test cases | Helper Markdown exists; final verified report and diagrams still to create | To be created |

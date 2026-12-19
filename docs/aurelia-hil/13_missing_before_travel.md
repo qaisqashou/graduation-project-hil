@@ -1,8 +1,10 @@
 # Missing Measurements Before Travel
 
+> **Pre-travel archive.** The checklist records what the team wanted to capture on the complete machine. For the operational board and the one remaining pump issue see [current bench status](10_test_scenarios_and_fault_injection.md#current-bench-status).
+
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
-Use this checklist before leaving the machine and original sensors behind. The goal is to collect the measurements that cannot be recovered later from the loose board alone.
+The team prepared this checklist to capture measurements that require the complete machine and original sensors.
 
 ## Safety Rule
 
@@ -26,7 +28,7 @@ Do not connect Arduino Mega, Raspberry Pi, USB logic analyzer, or laptop directl
 | Temperature sensor powered | Pin 18 to pin 15 = 4.416 VDC while heating |
 | Temperature sensor resistance | Disconnected sensor = 195.8 kOhms; warmed by hand dropped from about 181 kOhms to 163.5 kOhms |
 
-## Latest Bench State
+## Bench state before travel
 
 2026-08-27 bench setup with board connected, heat sensor connected, and `LP` grounded:
 
@@ -43,7 +45,7 @@ The current bench setup is stable enough to continue documentation and connector
 The refill timeout remains cleared when `LP` is grounded.
 ```
 
-## Highest Priority Missing Items
+## Priorities before travel
 
 ### 1. Heater Output / Heater Command
 

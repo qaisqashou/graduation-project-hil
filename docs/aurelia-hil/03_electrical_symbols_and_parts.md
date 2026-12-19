@@ -71,7 +71,7 @@ The Aurelia electrical diagrams define these codes for the machine family. Use t
 
 | Machine Part | Board Direction | Simulation Role | Measurement Needed |
 |---|---|---|---|
-| Pump motor `PM` | Board output | Virtual water movement starts when pump is active. | Output voltage, isolation point, timing. |
+| Pump motor `PM` | Board output | Brew flow requires PM and an open group valve. | Track [PM shutoff](10_test_scenarios_and_fault_injection.md#pump-evidence) separately from valve closure. |
 | Group valves `EV1`, `EV2` | Board outputs | Opens virtual path for Group 1 or Group 2 brewing. | Output voltage, connector/pin, active state. |
 | Flowmeters | Board inputs | Send pulses while virtual water flows. | Pulse voltage, pulse polarity, frequency per volume. |
 | Level probe `LP` | Board input | Report boiler low/full state. | Conductivity/resistance/logic behavior. |

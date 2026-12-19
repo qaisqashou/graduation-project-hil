@@ -1,6 +1,6 @@
 # ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards
 
-**Group 1 Single - 17 December 2026.** The operator reports normal simulated water flow through the LCA710 interface and automatic closure after about five seconds. The Aurelia display stayed clear of doser and delivery errors. [Bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result)
+**Real board · 19 December 2026.** The operator reports that all functions in the two-group HIL setup work except pump shutoff. **PM stays ON** on both the dashboard and the AC detector LED. [Bench status and evidence](10_test_scenarios_and_fault_injection.md#current-bench-status)
 
 This folder separates the project data into focused Markdown files. The original combined table remains available at [Aurelia_MCD_Project_Data_Table.md](Aurelia_MCD_Project_Data_Table.md), but this folder is intended to be easier to review, update, and use during implementation.
 
@@ -12,7 +12,7 @@ Current diagrams: [Quartus sheets and SVG previews](quartus-blueprint/README.md)
 
 ## Expanded Project Scope
 
-See the [two-semester scope](../project/TWO_SEMESTER_SCOPE.md). Semester 1 retains physical HIL and AI troubleshooting and adds generated board emulation through a physical adapter. Semester 2 adds the virtual interface, fully virtual testing and another-board demonstration. New emulator features remain planned work; existing wiring and bench-verification requirements still apply.
+See the [two-semester scope](../project/TWO_SEMESTER_SCOPE.md). Semester 1 retains physical HIL and AI troubleshooting and adds generated board emulation through a physical adapter. Semester 2 adds the virtual interface, fully virtual testing and another-board demonstration. The emulator firmware has passed host replay. Independent comparisons with the physical board are a separate milestone.
 
 ## Document Map
 
@@ -33,13 +33,13 @@ See the [two-semester scope](../project/TWO_SEMESTER_SCOPE.md). Semester 1 retai
 | [13_missing_before_travel.md](13_missing_before_travel.md) | Focused checklist of measurements and photos to collect before leaving the real machine and sensors. |
 | [14_machine_operation_scenarios.md](14_machine_operation_scenarios.md) | Timeline-style machine behavior scenarios from power-on through refill, heating, brewing, and missing-sensor faults. |
 | [15_arduino_connection.md](15_arduino_connection.md) | Arduino Mega interface guide, starting with the relay-based temperature sensor emulator. |
-| [16_hil_dashboard_review.md](16_hil_dashboard_review.md) | Review of the current HIL dashboard and recommended changes. |
+| [16_hil_dashboard_review.md](16_hil_dashboard_review.md) | Historical review of the dashboard and recommended changes. |
 | [17_dashboard_sensor_presentation.md](17_dashboard_sensor_presentation.md) | How the dashboard should present temperature, water level, water flow, pressure-switch status, and read-only board outputs. |
 | [18_full_hil_connection_blueprint.md](18_full_hil_connection_blueprint.md) | End-to-end wiring blueprint for the board, Raspberry Pi 5, Arduino Mega, relay module, isolated flow interface, AC detectors, and sensor emulators. |
-| [19_hil_dashboard_followup_review.md](19_hil_dashboard_followup_review.md) | Follow-up review of the implemented dashboard, reproduced behavior bugs, requirement coverage, and remaining work. |
-| [20_current_wiring_map.md](20_current_wiring_map.md) | Canonical single 16-channel relay map, detector inputs/outputs, flowmeter connections, external 5 V power and pending hardware verification. |
+| [19_hil_dashboard_followup_review.md](19_hil_dashboard_followup_review.md) | Follow-up review of the implemented dashboard, reproduced behavior bugs, requirement coverage, and work identified at that revision. |
+| [20_current_wiring_map.md](20_current_wiring_map.md) | Canonical single 16-channel relay map, detector inputs/outputs, flowmeter connections, external 5 V power and electrical checks. |
 
-## Current High-Priority Truths
+## Bench configuration
 
 | Item | Current Position |
 |---|---|
@@ -51,18 +51,14 @@ See the [two-semester scope](../project/TWO_SEMESTER_SCOPE.md). Semester 1 retai
 | Out of first prototype scope | Display emulation, service/programming buttons, extra optional function buttons, and dead-battery behavior. The real display may stay connected only as a visual diagnostic output. |
 | Professor-feedback scope | Include only board inputs and outputs that can be generated, sensed, isolated, and logged using practical off-the-shelf controllers and interface components. |
 | Safety rule | Never connect 208-240 V or 230 V machine wiring directly to Arduino Mega, Raspberry Pi, USB, or a laptop. Use isolation and measure first. |
-| Biggest remaining data | Final connector photos, harness wire colors, and the final isolation schematic before wiring Arduino Mega hardware. |
+| Only reported issue | Pump indication stays ON. See [pump evidence](10_test_scenarios_and_fault_injection.md#pump-evidence). |
 
-## Recommended Work Order
+## Using these records
 
-1. Create the connector map from board photos before powering anything.
-2. Measure low-voltage rails and identify isolated safe test points.
-3. Measure each board output and input electrical behavior with no real machine loads or sensors connected.
-4. Repeat the working Group 1 loop and capture the valve, pump, pulse telemetry and display together.
-5. Add boiler level, fill valve, and heater/pressure emulation after the first brew loop is stable.
-6. Feed measurement results into the AI knowledge base and troubleshooting rules.
-7. Generate the board emulator and test it through a documented physical adapter in semester 1.
-8. Validate against separate recordings before modeling the virtual interface and adapting another board in semester 2.
+- For current operation, start with the [bench status](10_test_scenarios_and_fault_injection.md#current-bench-status). For connections, use the [wiring map](20_current_wiring_map.md).
+- For testing, use the [scenarios](10_test_scenarios_and_fault_injection.md#normal-behavior-tests) and [recording checklist](11_data_collection_checklists.md). Keep the original readings with their test conditions.
+- The travel checklist and October dashboard reviews document earlier stages. Their task lists describe those versions.
+- The [emulator study](../aurelia-emulator/07_firmware_build_and_test.md) has its own build results and validation criteria.
 
 ## Source Caution
 

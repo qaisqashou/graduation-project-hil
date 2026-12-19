@@ -2,7 +2,7 @@
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
-> See the [current wiring map](20_current_wiring_map.md) for the LCA710 interface and the [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result) for the latest run.
+> [Current wiring map](20_current_wiring_map.md) · [Real-board status and pump evidence](10_test_scenarios_and_fault_injection.md#current-bench-status)
 
 This file is the full connection blueprint for the first practical HIL build.
 
@@ -46,7 +46,7 @@ The current dashboard version includes:
 | Water level `LP` emulator | HIL -> Board | Yes |
 | Group 1 flowmeter emulator | HIL -> Board | Yes |
 | Group 2 flowmeter emulator | HIL -> Board | Yes |
-| Group 1 / Group 2 / Hot Water buttons | HIL -> Board | Wiring included on IN4-IN14; firmware currently limits bench commands to Group 1 button 1 |
+| Group 1 / Group 2 / Hot Water buttons | HIL -> Board | IN4-IN14. The Mega accepts both groups and hot water. |
 | Steam levers / service buttons | HIL -> Board | No, deferred |
 
 ## High-Level Block Diagram
@@ -116,7 +116,7 @@ Based on the current docs, the first build needs these blocks.
 | Arduino Mega | 1 | Real-time interface controller. |
 | USB cable, Raspberry Pi to Arduino Mega | 1 | Serial communication and possibly Arduino logic power. |
 | 16-channel 5 V relay module | 1; 14 channels used | IN1-IN2 temperature, IN3 level, IN4-IN14 buttons; IN15-IN16 spare. |
-| Isolated flow drivers | 2 channels mapped | Group 1 uses the LCA710. Confirm the Group 2 hardware separately. |
+| Isolated flow drivers | 2 channels mapped | Group 1 uses the LCA710. Group 2 works according to the operator. Its driver model is unspecified. |
 | Rated 220/230 VAC detector / optocoupler input module | 5 channels required, 6 if pressure telemetry is added | Reads `EV1`, `EV2`, `EVL`, `EVHW`, `PM`, optional pressure/heating telemetry. |
 | Precision resistor `150 kOhm`, 1 percent preferred | 1 | Cold temperature sensor emulation. |
 | Precision resistor `5 kOhm`, 1 percent preferred | 1 | Hot temperature sensor emulation. |
@@ -415,7 +415,7 @@ The Group 1 bench uses an LCA710 solid-state relay. The [flow interface map](20_
 
 The dashboard sends `set_flow1` or `set_flow2` with `good` when the pump and group valve are active. The Mega alternates 27 ms HIGH and 27 ms LOW, about 18.5 Hz. The dashboard renews active flow with `flow_keepalive` about once per second. Pulses stop on `no_flow`, loss of the active water path or three seconds without renewal. The separate `meter_test` command toggles every two seconds for 12 seconds without requiring the pump or valve.
 
-The operator reports that Group 1 Single completed in about five seconds with no display error. Group 2 confirmation is pending. See the [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result).
+Both groups are reported working. The [five-second observation](10_test_scenarios_and_fault_injection.md#group-1-bench-result) applies to Group 1 Single. Flow can stop when the valve closes even while the pump indication stays ON.
 
 Keep the isolated outputs separate from logic ground. Inputs pin 27 is unused.
 
@@ -725,9 +725,9 @@ Before connecting to the `04900714` board:
 | No loose jumper wires are used on high-voltage paths. | |
 | Photos of wiring are saved before power-up. | |
 
-## Data Still Needed From The Physical Modules
+## Module specifications for reproduction
 
-The docs define the project wiring, but the exact bought module details still need confirmation:
+Use this checklist to document the exact installed parts when reproducing the rig.
 
 | Needed Data | Where To Get It |
 |---|---|
@@ -735,7 +735,7 @@ The docs define the project wiring, but the exact bought module details still ne
 | Flow driver terminal labels and active logic | Module label, seller page, or bench test |
 | AC detector module model, input rating, output logic | Module label, seller page, or bench test |
 | Raspberry Pi power supply rating | Power supply label |
-| Whether AC detector has enough channels | Count module channels |
-| Whether relay module has enough channels for future buttons | Count module channels |
+| Detector channel usage | Five mapped inputs on the eight-channel module |
+| Relay channel usage | IN1-IN14 assigned, IN15 and IN16 spare |
 
 After those are confirmed, update this blueprint with the exact module names and terminal labels.

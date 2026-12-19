@@ -35,7 +35,7 @@
 |---|---|
 | Exact PCB connector names and pin numbers | Parts books list part codes, not PCB pinout. |
 | Exact board test points | Electrical diagrams are machine wiring diagrams, not PCB service schematics. |
-| Whether the physical board is exactly `04900714` or a variant such as `04900714.T` | Resolved from user-provided board sticker photos dated 2026-08-26: the physical board label shows `04900714` without `.T`; connector pinout and voltages still require measurement. |
+| Whether the physical board is exactly `04900714` or a variant such as `04900714.T` | Resolved from user-provided board sticker photos dated 2026-08-26: the physical board label shows `04900714` without `.T`; see the [selected pinout](20_current_wiring_map.md) and [recorded measurements](11_data_collection_checklists.md) for bench evidence. |
 | Voltage levels at safe measurement points | Must be measured on the actual board with proper isolation and tools. |
 | Flowmeter pulse voltage and frequency | The PDFs identify flowmeter parts, but not the live signal format. |
 | Level probe electrical behavior | The PDFs identify the level probe and level system, but not enough for a safe simulation circuit. |

@@ -1,6 +1,6 @@
 # AI Knowledge Base
 
-**Group 1 baseline.** The [latest operator report](10_test_scenarios_and_fault_injection.md#group-1-bench-result) describes normal simulated flow and automatic closure without a display alarm. Treat historical doser errors as earlier observations or fault examples. The Mega reports its generator rate. Only the operator can confirm the display message on this bench.
+**Current evidence.** The [operator report](10_test_scenarios_and_fault_injection.md#current-bench-status) identifies one issue. The PM indicator on the dashboard and the AC detector LED both stay ON. Record this as an observation with an unknown cause. Treat previous doser, delivery and refill errors as historical or deliberately injected unless they recur. Read alarms from the Aurelia display.
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 

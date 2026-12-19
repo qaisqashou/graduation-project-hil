@@ -2,11 +2,11 @@
 
 Graduation project for a safe Hardware-in-the-Loop testing and troubleshooting platform for the Nuova Simonelli Aurelia espresso machine control board.
 
-The project spans **two semesters**. Semester 1 includes the physical HIL rig, machine simulation, logs and AI troubleshooting, plus AI-generated board-emulation code connected through a physical adapter. Semester 2 adds a virtual interface and demonstrates the method on another board using its own data and environment model. These additions are planned deliverables.
+The project spans **two semesters**. Semester 1 includes the physical HIL rig, machine simulation, logs and AI troubleshooting, plus AI-generated board-emulation code connected through a physical adapter. Semester 2 adds a virtual interface and demonstrates the method on another board using its own data and environment model. The [emulator firmware](docs/aurelia-emulator/07_firmware_build_and_test.md) has passed host tests. Physical comparison and the virtual interface are separate milestones.
 
 ## Working HIL bench
 
-**Group 1 Single - 17 December 2026.** The operator reports normal simulated water flow through the LCA710 interface and automatic closure after about five seconds. The Aurelia display stayed clear of doser and delivery errors. [Bench result](docs/aurelia-hil/10_test_scenarios_and_fault_injection.md#group-1-bench-result)
+**Real board · 19 December 2026.** The operator reports that all functions in the two-group HIL setup work except pump shutoff. **PM stays ON** on both the dashboard and the AC detector LED. [Bench status and evidence](docs/aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status)
 
 | Open this folder | Start here |
 |---|---|

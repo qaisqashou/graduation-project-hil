@@ -67,4 +67,4 @@ Freeze the emulator version and timing tolerances before final validation. Retai
 | 1 | Physical HIL rig, simulation/dashboard, board data, AI troubleshooting, generated emulator, physical adapter, validation report and demo |
 | 2 | Virtual interface, fully virtual Aurelia tests, another-board demonstration, reusable workflow and final report |
 
-The wiring and firmware remain subject to documented bench checks. Generated emulation and interface virtualization are planned features. Start with Group 1 and extend the verified two-group scope. Heating/pressure work requires verified interfaces. Display emulation, Group 3/4 behavior and real high-power loads remain outside the first prototype.
+The [real-board bench](../aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status) supports both groups. Pump shutoff is the only reported issue. The emulator has passed host tests. Physical comparison and virtualization are separate milestones. Heating and pressure measurements require verified interfaces. Display emulation, Group 3/4 behavior and real high-power loads remain outside the first prototype.

@@ -1,6 +1,8 @@
 ﻿# Data Collection Checklists
 
-**Group 1 follow-up.** The [operator reported a successful LCA710 brew](10_test_scenarios_and_fault_injection.md#group-1-bench-result). Capture the next run with the display, EV1, PM and flow telemetry synchronized. Keep the original voltage readings below with their recorded probe pairs.
+**Pump follow-up.** For the [only reported board issue](10_test_scenarios_and_fault_injection.md#current-bench-status), record the detector LED and dashboard PM together with EV1, EV2, EVL and EVHW at idle, during operation and after demand ends. Include timestamps and the Aurelia display.
+
+The tables below track photos and measurements. A missing photo or partial reading describes the evidence available for that setup.
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
@@ -27,7 +29,7 @@ Use this file during lab work. Do not rely on memory for connector names, voltag
 |---|---|---|---|
 | Mains input voltage | Multimeter | Supply voltage and AC/DC confirmation. | Yes: `PWR1` to `PWR2` = 234.4 VAC |
 | Low-voltage rails | Multimeter | 5 V, 12 V, 24 V, ground if present. | No |
-| `PM` output inactive/active | Multimeter/scope with isolation | Voltage and timing. | Yes: ready about 0.290 VAC; active about 236 VAC |
+| `PM` output inactive/active | Multimeter/scope with isolation | Voltage and timing. | Earlier machine readings: ready about 0.290 VAC, active about 236 VAC. The current bench report concerns the indicators. |
 | `EV1` output inactive/active | Multimeter/scope with isolation | Voltage and timing. | Yes: ready about 0.065 VAC; active about 236 VAC |
 | `EV2` output inactive/active | Multimeter/scope with isolation | Voltage and timing. | Yes: ready about 0.066 VAC; active about 235.8 VAC |
 | `EVL` output inactive/active | Multimeter/scope with isolation | Voltage and timing. | Partly: expected refill active about 230-237 VAC; ready about 0.060 VAC |
@@ -68,18 +70,20 @@ For each connector, record:
 | Troubleshooting rules | [09_troubleshooting_rules.md](09_troubleshooting_rules.md) |
 | Test cases and results | [10_test_scenarios_and_fault_injection.md](10_test_scenarios_and_fault_injection.md) |
 
-## Final Missing Data Summary
+## Evidence for reproduction and reporting
 
-| Missing Data | Priority | Why It Blocks The Project |
+| Record | Priority | Purpose |
 |---|---|---|
 | Final connector photos and wire-color labels | High | Needed to rebuild wiring correctly after travel. |
-| Final isolation schematic | High | Required before connecting board to MCU. |
+| Final isolation schematic | High | Keep the isolation details with the [wiring map](20_current_wiring_map.md) for rebuilds. |
 | Optional steam/service button mapping | Low | Not required for first scope if only Group 1, Group 2, and Hot Water are simulated. |
 | Board component markings | Medium | Helps component-level troubleshooting. |
 | Test logs | High | Required for AI diagnosis. |
 | AI rule validation | Medium | Required before final project claims. |
 
 ## Lab Session Notes
+
+These entries preserve the observations and next steps as recorded in August 2026.
 
 ### 2026-08-26 Power-On Observation
 
