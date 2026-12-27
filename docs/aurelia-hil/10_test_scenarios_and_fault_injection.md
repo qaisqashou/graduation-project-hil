@@ -16,7 +16,7 @@ The operator can run all functions in the current two-group HIL setup. **Pump sh
 
 The [wiring map](20_current_wiring_map.md) shows the Aurelia AC Outputs connector pin 5 (PM) and machine Neutral at detector L3/N3. The same channel feeds the [Mega](../../hil_firmware/hil_firmware.ino) through SO3 on D26 relative to Mega GND. The firmware reports a LOW input as `pm: 1`. The [dashboard](../../hil-dashboard/src/context/HilContext.jsx) displays that value. The LED and dashboard therefore share a sensing path.
 
-The report establishes what both indicators show. It does not establish the present voltage at pin 5, motor operation or the cause. Earlier voltage readings below belong to their original test setups.
+The report establishes what both indicators show. It does not establish motor operation or the cause. On 26 December 2026 the operator reported that a multimeter always reads about 220 VAC at pin 5. Pin 5 has not been tested with a load, and the real pump is not connected. Earlier voltage readings below belong to their original test setups.
 
 **What would close this issue?** A repeat run showing both indicators return to OFF when pump demand ends. Record the display state and fresh PM, EV1, EV2, EVL and EVHW readings together before, during and after the operation. A closed valve alone confirms only that the valve closed.
 

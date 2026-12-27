@@ -1,6 +1,7 @@
 // test_replay.cpp -- development replay for the Aurelia emulator controller.
 //
-// Contract:  BC-1 r1.1 (docs/aurelia-emulator/03_behavior_contract.md) section 5 worked examples X-A .. X-I,
+// Contract:  BC-2 r1 (docs/aurelia-emulator/08_group1_five_buttons.md) for keys 1-5, on top of
+//            BC-1 r1.1 (docs/aurelia-emulator/03_behavior_contract.md) section 5 worked examples X-A .. X-I,
 //            tolerance section 4.5 "host tests allow +2 ms": each output edge must fall in [nominal, nominal + 2] ms.
 // Controller: the same EmulatorController.cpp the sketch compiles (EMU_CONFIG_PORTABLE_ONLY, no Arduino.h).
 // Data:      development inputs only, written from the BC-1 examples. No board capture is read (CAP-1123-B and
@@ -22,7 +23,7 @@ static Report R;
 // X-A input: S01 pressed 0..250 ms, 18.52 Hz pulses starting at `first`.
 static Sim xa(int first = 400, int count = 150, uint16_t dosePulses = 150) {
   Sim s;
-  s.p.dosePulses = dosePulses;
+  s.p.dosePulses[0] = dosePulses;
   s.press1(0, 250);
   s.pulses(first, 54, count);
   return s;
@@ -493,13 +494,13 @@ static void test_XG5() {
 static void test_XH(bool stop) {
   Test t(R, stop ? "X-H.P17" : "X-H.IGN", stop ? "second S01 press at 5000 (P17 = STOP): STOP_B1, EV1 off at 5020" : "second S01 press ignored (P17 = IGNORE): ends by count at 8448");
   Sim s = xa();
-  s.p.key1InDelivery = stop ? emu_cfg::KEY_STOP : emu_cfg::KEY_IGNORE;
+  s.p.doseKeyInDelivery = stop ? emu_cfg::KEY_STOP : emu_cfg::KEY_IGNORE;
   s.press1(5000, 5250);
   s.endT = 9500;
   s.run();
   if (stop) {
     t.edges(s, EV1, "EV1", E{{20, 1}, {5020, 0}});
-    t.log(s, L(EV_STOP_B1, 5020, acceptedBy(400, 54, 150, 5020), CAUSE_X2_STOP_B1));
+    t.log(s, L(EV_STOP_DOSE_KEY, 5020, acceptedBy(400, 54, 150, 5020), CAUSE_X2_STOP_DOSE_KEY));
   } else {
     t.edges(s, EV1, "EV1", E{{20, 1}, {8448, 0}});
     t.log(s, L(EV_DOSE_DONE, 8448, 150, CAUSE_C1_DOSE_DONE));
@@ -511,14 +512,14 @@ static void test_XI1(int variant) {
   // 0: Stop while idle, second Stop at 10000. 1: no second Stop, then a Stop after the latch. 2: P16 = IGNORE.
   const char* ids[] = {"X-I1", "X-I1.cap", "X-I1.IGN"};
   const char* titles[] = {"H1: dashboard Stop at an idle group starts a continuous delivery; second Stop ends it",
-                          "H1: no second Stop: DLV_ERR at 120020 (proposed for continuous), later Stop consumed (ACK)",
+                          "H1: no second Stop: DLV_ERR at 120020 (user report for continuous), P33 off: later Stop only clears it (ACK)",
                           "H1 with P16 = IGNORE: no output change at any time"};
   Test t(R, ids[variant], titles[variant]);
   Sim s;
   s.press2(0, 250);
   s.pulses(400, 54, 3000);   // dashboard opens an External session and arms pulses (ENV-17)
   if (variant == 0) s.press2(10000, 10250);
-  if (variant == 1) s.press2(125000, 125250);
+  if (variant == 1) { s.press2(125000, 125250); s.p.key5RestartsAfterCutoff = false; }
   if (variant == 2) s.p.key5InIdle = emu_cfg::KEY5_IDLE_IGNORE;
   s.endT = variant == 0 ? 11000 : 126000;
   s.run();
@@ -764,8 +765,366 @@ static void test_invariant() {
   t.finishPlain("no tick with a lone pump");
 }
 
+// =============================================================================================
+// BC-2 r1: Group 1 keys 1-5 (docs/aurelia-emulator/08_group1_five_buttons.md)
+// =============================================================================================
+static const int DOSE_N[4] = {56, 93, 130, 167};   // 30 / 50 / 70 / 90 cc at 1.85 pulses per cc, worked out by hand
+
+static void useDefaultDoses(Sim& s) { s.p = EmuParams::defaults(); }
+
+// Storage for test names built at run time (Test keeps the pointers).
+static const char* keep(const char* fmt, int a, int b = 0) {
+  static char buf[64][110]; static int i = 0;
+  char* p = buf[i++ % 64]; snprintf(p, 110, fmt, a, b); return p;
+}
+
+// Keys 1-4 each stop by themselves at their own dose.
+static void test_K_dose(int key) {
+  const int n = DOSE_N[key - 1];
+  Test t(R, keep("K%d", key), keep("button %d: programmed dose stops by itself at %d pulses", key, n));
+  Sim s; useDefaultDoses(s);
+  s.press(key, 0, 250);
+  s.pulses(400, 54, 400);
+  s.endT = 12000;
+  s.run();
+  const int end = 400 + 54 * (n - 1) + 2;
+  t.edges(s, EV1, "EV1", E{{20, 1}, {end, 0}});
+  t.edges(s, PM, "PM", E{{20, 1}, {end, 0}});
+  t.log(s, L(EV_KEY, 20, -1, -1, key, ACT_START));
+  t.log(s, L(EV_DLV_ON, 20, 0, -1, key, -1, MODE_DOSE));
+  t.log(s, L(EV_DOSE_DONE, end, n, CAUSE_C1_DOSE_DONE, key));
+  t.finish(s);
+}
+
+// CHANGED INPUT: the same key at half the flow rate must take the same number of pulses, not the same time.
+static void test_K_half_rate(int key) {
+  const int n = DOSE_N[key - 1];
+  Test t(R, keep("K%d.half", key), keep("button %d at half flow: still %d pulses, about twice as long", key, n));
+  Sim s; useDefaultDoses(s);
+  s.press(key, 0, 250);
+  s.pulses(400, 108, 400);
+  s.endT = 20000;
+  s.run();
+  const int end = 400 + 108 * (n - 1) + 2;
+  t.edges(s, EV1, "EV1", E{{20, 1}, {end, 0}});
+  t.log(s, L(EV_DOSE_DONE, end, n, CAUSE_C1_DOSE_DONE, key));
+  t.finish(s);
+}
+
+// Reprogramming: 30 cc must run for about 3 s of flow (the user's example).
+static void test_K_30cc() {
+  Test t(R, "K2.30cc", "button 2 programmed to 30 cc: 56 pulses = 2.97 s of flow (user example: 3 s)");
+  Sim s; useDefaultDoses(s);
+  s.p.dosePulses[1] = emu_cfg::dosePulsesFromCc(30);
+  s.press(2, 0, 250);
+  s.pulses(400, 54, 400);
+  s.endT = 5000;
+  s.run();
+  t.check(s.p.dosePulses[1] == 56, "30 cc -> %u pulses", (unsigned)s.p.dosePulses[1]);
+  t.edges(s, EV1, "EV1", E{{20, 1}, {400 + 55 * 54 + 2, 0}});
+  t.check(emu_cfg::dosePulsesFromCc(0) == 1, "0 cc must not give a zero-pulse dose");
+  t.finish(s);
+}
+
+// Key 5: on at the first press, off at the second, whenever that comes.
+static void test_K5(int second) {
+  Test t(R, keep("K5.%d", second), keep("button 5: water on, stays on, off at the second press (%d ms)", second));
+  Sim s; useDefaultDoses(s);
+  s.press(5, 0, 250);
+  s.pulses(400, 54, 3000);
+  s.press(5, second, second + 250);
+  s.endT = second + 2000;
+  s.run();
+  t.edges(s, EV1, "EV1", E{{20, 1}, {second + 20, 0}});
+  t.edges(s, PM, "PM", E{{20, 1}, {second + 20, 0}});
+  t.log(s, L(EV_KEY, 20, -1, -1, 5, ACT_START_CONT));
+  t.log(s, L(EV_STOP_B5, second + 20, -1, CAUSE_X1_STOP_B5, -1, -1, MODE_CONT));
+  t.noLog(s, EV_DOSE_DONE);
+  t.finish(s);
+}
+
+// Key 5 pressed three times: on, off, on again (user report on the real board, all presses inside 120 s).
+static void test_K5_toggle() {
+  Test t(R, "K5.toggle", "button 5 pressed three times: water on, off, on again");
+  Sim s; useDefaultDoses(s);
+  s.pulses(400, 54, 3000);
+  s.press(5, 0, 250);
+  s.press(5, 5000, 5250);
+  s.press(5, 8000, 8250);
+  s.endT = 12000;
+  s.run();
+  t.edges(s, EV1, "EV1", E{{20, 1}, {5020, 0}, {8020, 1}});
+  t.edges(s, PM, "PM", E{{20, 1}, {5020, 0}, {8020, 1}});
+  t.finish(s);
+}
+
+// P33: after key 5's own 120 s cut-off. 0: key 5 clears the error and restarts, then stops. 1: a dose key only clears it.
+// 2: a cut-off that ended a dose (no flow) is still only cleared by key 5.
+static void test_K5_after_cutoff(int variant) {
+  const char* ids[] = {"K5.cut.k5", "K5.cut.k1", "K1.cut.k5"};
+  const char* titles[] = {"button 5 after its own 120 s stop: clears the error and starts the water; next press stops it",
+                          "button 1 after button 5's 120 s stop: only clears the error",
+                          "button 5 after a button 1 dose hit 120 s: only clears the error"};
+  Test t(R, ids[variant], titles[variant]);
+  Sim s; useDefaultDoses(s);
+  s.press(variant == 2 ? 1 : 5, 0, 250);
+  if (variant != 2) s.pulses(400, 54, 3000);
+  s.press(variant == 1 ? 1 : 5, 125000, 125250);
+  if (variant == 0) s.press(5, 130000, 130250);
+  s.endT = 132000;
+  s.run();
+  if (variant == 0) {
+    t.edges(s, EV1, "EV1", E{{20, 1}, {120020, 0}, {125020, 1}, {130020, 0}});
+    t.edges(s, PM, "PM", E{{20, 1}, {120020, 0}, {125020, 1}, {130020, 0}});
+    t.log(s, L(EV_KEY, 125020, -1, -1, 5, ACT_START_CONT));
+    t.log(s, L(EV_STOP_B5, 130020, -1, CAUSE_X1_STOP_B5, -1, -1, MODE_CONT));
+  } else {
+    t.edges(s, EV1, "EV1", E{{20, 1}, {120020, 0}});
+    t.edges(s, PM, "PM", E{{20, 1}, {120020, 0}});
+  }
+  t.log(s, L(EV_KEY, 125020, -1, -1, variant == 1 ? 1 : 5, ACT_ACK));
+  t.finish(s);
+}
+
+// Early stop of every dose: the same key again, or key 5.
+static void test_K_early_stop(int key, int stopKey) {
+  Test t(R, keep("K%d.stop%d", key, stopKey), keep("button %d dose stopped early by button %d", key, stopKey));
+  Sim s; useDefaultDoses(s);
+  s.press(key, 0, 250);
+  s.pulses(400, 54, 400, true);
+  s.press(stopKey, 2500, 2750);
+  s.endT = 4000;
+  s.run();
+  t.edges(s, EV1, "EV1", E{{20, 1}, {2520, 0}});
+  t.edges(s, PM, "PM", E{{20, 1}, {2520, 0}});
+  if (stopKey == 5) t.log(s, L(EV_STOP_B5, 2520, -1, CAUSE_X1_STOP_B5));
+  else t.log(s, L(EV_STOP_DOSE_KEY, 2520, -1, CAUSE_X2_STOP_DOSE_KEY, stopKey));
+  t.check(s.ctrl.g1() == G1_IDLE && s.ctrl.activeDoseKey() == 0, "not idle after the stop");
+  t.finish(s);
+}
+
+static void test_K_other_key(bool stop) {
+  Test t(R, stop ? "K.P32=STOP" : "K.P32", stop ? "another dose key during a dose, P32 = STOP: ends the dose" : "another dose key during a dose is ignored and does not change the target");
+  Sim s; useDefaultDoses(s);
+  if (stop) s.p.otherKeyInDose = emu_cfg::KEY_STOP;
+  s.press(1, 0, 250);
+  s.pulses(400, 54, 400);
+  s.press(4, 2000, 2250);
+  s.endT = 8000;
+  s.run();
+  if (stop) {
+    t.edges(s, EV1, "EV1", E{{20, 1}, {2020, 0}});
+    t.log(s, L(EV_STOP_DOSE_KEY, 2020, -1, CAUSE_X2_STOP_DOSE_KEY, 4));
+  } else {
+    t.edges(s, EV1, "EV1", E{{20, 1}, {400 + 54 * (DOSE_N[0] - 1) + 2, 0}});
+    t.log(s, L(EV_KEY, 2020, -1, -1, 4, ACT_IGNORE));
+  }
+  t.finish(s);
+}
+
+static void test_K_dose_key_in_cont() {
+  Test t(R, "K5.B3", "a dose key during button 5 delivery stops it (T31)");
+  Sim s; useDefaultDoses(s);
+  s.press(5, 0, 250);
+  s.pulses(400, 54, 400);
+  s.press(3, 4000, 4250);
+  s.endT = 5000;
+  s.run();
+  t.edges(s, EV1, "EV1", E{{20, 1}, {4020, 0}});
+  t.log(s, L(EV_STOP_DOSE_KEY, 4020, -1, CAUSE_X2_STOP_DOSE_KEY, 3, -1, MODE_CONT));
+  t.finish(s);
+}
+
+static void test_K_ties() {
+  Test t(R, "K.tie", "keys 2+3 together: only key 2; keys 4+5 together: only key 5");
+  Sim a; useDefaultDoses(a);
+  a.press(2, 0, 250); a.press(3, 0, 250);
+  a.endT = 1000; a.run();
+  t.log(a, L(EV_KEY, 20, -1, -1, 2, ACT_START));
+  t.log(a, L(EV_KEY, 20, -1, -1, 3, ACT_IGNORE));
+  t.check(a.ctrl.activeDoseKey() == 2, "active key %u", (unsigned)a.ctrl.activeDoseKey());
+  Sim b; useDefaultDoses(b);
+  b.press(4, 0, 250); b.press(5, 0, 250);
+  b.endT = 1000; b.run();
+  t.check(b.ctrl.g1() == G1_CONT, "4+5: state %d", (int)b.ctrl.g1());
+  t.finish(b);
+}
+
+static void test_K_no_flow() {
+  Test t(R, "K3.noflow", "button 3 without pulses: DOSER_ERR at 3 s, cut-off at 120 s, any key acknowledges, next press starts");
+  Sim s; useDefaultDoses(s);
+  s.press(3, 0, 250);
+  s.press(4, 121000, 121250);
+  s.press(4, 122000, 122250);
+  s.endT = 123000;
+  s.run();
+  t.edges(s, EV1, "EV1", E{{20, 1}, {120020, 0}, {122020, 1}});
+  t.log(s, L(EV_DOSER_ERR, 3020, 0));
+  t.log(s, L(EV_DLV_ERR, 120020, 0, CAUSE_C2_DLV_ERR, 3));
+  t.log(s, L(EV_KEY, 121020, -1, -1, 4, ACT_ACK));
+  t.finish(s);
+}
+
+// All five in one power cycle. Each dose must use its own target and start counting from 0.
+static void test_K_sequence() {
+  Test t(R, "K.seq", "buttons 4, 1, 3, 2 then 5 on/off in one session");
+  Sim s; useDefaultDoses(s);
+  const int order[4] = {4, 1, 3, 2};
+  E exp;
+  int at = 0;
+  for (int i = 0; i < 4; i++) {
+    const int n = DOSE_N[order[i] - 1];
+    s.press(order[i], at, at + 250);
+    s.pulses(at + 400, 54, n + 5);           // a few extra pulses after the end must not count towards the next dose
+    exp.push_back(std::make_pair(at + 20, 1));
+    exp.push_back(std::make_pair(at + 400 + 54 * (n - 1) + 2, 0));
+    at += 12000;
+  }
+  s.press(5, at, at + 250); s.press(5, at + 6000, at + 6250);
+  exp.push_back(std::make_pair(at + 20, 1)); exp.push_back(std::make_pair(at + 6020, 0));
+  s.endT = at + 7000;
+  s.run();
+  t.edges(s, EV1, "EV1", exp);
+  t.edges(s, PM, "PM", exp);
+  t.finish(s);
+}
+
+// ---- the BTN20 contact matrix ----------------------------------------------------------------
+// Electrical model: a line reads LOW when closed contacts connect it (directly or through another key) to the one
+// common that is driven LOW. Nets 0..3 = commons in slot order, 4 = line 5, 5 = line 7.
+static uint8_t scanSlot(uint8_t mask, uint8_t slot, uint8_t closed) {
+  static const uint8_t COM[5] = {0, 1, 2, 3, 0}, LINE[5] = {4, 4, 4, 4, 5};   // keys 1..5, 20_current_wiring_map.md IN4-IN8
+  uint8_t low = (uint8_t)(1u << slot);
+  for (int pass = 0; pass < 6; pass++)
+    for (int k = 0; k < 5; k++)
+      if (closed & (1u << k)) {
+        const uint8_t pair = (uint8_t)((1u << COM[k]) | (1u << LINE[k]));
+        if (low & pair) low |= pair;
+      }
+  return keysAfterSlot(mask, slot, (low & (1u << 4)) != 0, (low & (1u << 5)) != 0);
+}
+
+static void test_key_scan() {
+  Test t(R, "UNIT-SCAN", "key scan reads all 32 contact combinations correctly on the shared lines");
+  uint8_t mask = 0;
+  for (int closed = 0; closed < 32; closed++) {
+    for (uint8_t slot = 0; slot < KEY_SLOTS; slot++) mask = scanSlot(mask, slot, (uint8_t)closed);
+    t.check(mask == closed, "contacts 0x%02x read as 0x%02x", closed, mask);
+  }
+  t.finishPlain("32 of 32 combinations, no ghost key");
+}
+
+// ---- closed loop with the CURRENT dashboard and Mega (model written from brewControl.js, HilContext.jsx,
+//      hil_firmware.ino and FlowPulse.h; it is a model, not those programs) -------------------------
+struct LoopResult { int onAt, offAt, edges; bool dashStop; unsigned stopEvent; G1State state; };
+static void loopLog(void* ctx, const EmuLogRecord& r) {
+  unsigned* ev = (unsigned*)ctx;
+  if (r.event == EV_DOSE_DONE || r.event == EV_STOP_B5 || r.event == EV_STOP_DOSE_KEY || r.event == EV_DLV_ERR || r.event == EV_LEVEL_ERR) *ev = r.event;
+}
+// Telemetry timing varies: the Mega sends every 500 ms or a little later (one loop pass late each time), and the
+// dashboard sees it after a serial/browser delay. An exact 500 ms would stay locked to the 8 s timer and hide races.
+struct Timing { int period, latency; };
+static const Timing TIMINGS[] = {{500, 0}, {500, 30}, {507, 0}, {507, 30}, {503, 80}};
+static LoopResult dashboardLoop(int key, uint16_t cc, int telemetryPhase, int secondPressAt, int endT, Timing tm = TIMINGS[0]) {
+  LoopResult r = {-1, -1, 0, false, 0, G1_IDLE};
+  EmuParams p = EmuParams::defaults();
+  if (cc) p.dosePulses[key - 1] = emu_cfg::dosePulsesFromCc(cc);
+  EmulatorController c;
+  c.begin(0, p, &loopLog, &r.stopEvent);
+  const int T0 = 3000;                             // the button is pressed 3 s after start-up
+  int closeUntil[5] = {0, 0, 0, 0, 0};             // Mega: each press closes its relay for 250 ms
+  bool flowOn = false, running = false, high = false; int flowReq = 0, lastEdge = 0;   // FlowPulse, Brew mode
+  bool tEv1 = false, tPm = false, sEv1 = false, sPm = false;   // telemetry seen by the dashboard / sent by the Mega
+  int seenAt = -1;
+  enum { NONE, WAITING, FLOWING, STOPPING } phase = NONE;
+  int flowStart = 0, lastKeep = -100000;
+  uint8_t mask = 0; bool ev1 = false;
+  const int timedMs = key == 2 ? 8000 : (key == 3 ? 12000 : 0);   // GROUP_BUTTONS: buttons 2 and 3 are 'timed'
+  for (int ms = 0; ms <= T0 + endT; ms++) {
+    if (ms == T0) { closeUntil[key - 1] = ms + 250; if (key != 5) phase = WAITING; }
+    if (secondPressAt && ms == T0 + secondPressAt) {   // button 5 again: press sent, then no_flow
+      closeUntil[key - 1] = ms + 250; flowOn = false;
+      if (phase != NONE) phase = STOPPING;
+    }
+    if (ms % tm.period == telemetryPhase % tm.period) { sEv1 = c.ev1(); sPm = c.pm(); seenAt = ms + tm.latency; }
+    if (ms == seenAt) { tEv1 = sEv1; tPm = sPm; }
+    if (ms % 100 == 0) {                             // dashboard tick
+      const bool open = tEv1 && tPm;
+      if (phase == NONE && open) { phase = FLOWING; flowStart = ms; flowOn = true; flowReq = ms; }        // 'external'
+      else if (phase == WAITING && open) { phase = FLOWING; flowStart = ms; flowOn = true; flowReq = ms; }
+      else if (phase == FLOWING && !open) { phase = NONE; flowOn = false; }
+      else if (phase == FLOWING && timedMs && ms - flowStart >= timedMs) {
+        phase = STOPPING; flowOn = false; closeUntil[4] = ms + 250; r.dashStop = true;
+      } else if (phase == FLOWING && ms - lastKeep >= 1000) { lastKeep = ms; if (flowOn) flowReq = ms; }
+      else if (phase == STOPPING && !tEv1) phase = NONE;
+    }
+    // Mega flow output, gated on pm && ev1, 27 ms half period, 3 s host timeout
+    if (flowOn && (ms - flowReq >= 3000 || (running && !(c.pm() && c.ev1())))) flowOn = false;
+    bool level = high;
+    if (!flowOn) { running = false; level = false; }
+    else if (!running) { if (c.pm() && c.ev1()) { running = true; level = true; lastEdge = ms; } }
+    else if (ms - lastEdge >= 27) { lastEdge += 27; level = !high; }
+    if (level != high) { high = level; c.onS03Edge((uint32_t)ms * 1000u, high); }
+    // emulator: one scan slot per ms (slower than the sketch), LP full
+    uint8_t closed = 0;
+    for (int k = 0; k < 5; k++) if (ms < closeUntil[k]) closed |= (uint8_t)(1u << k);
+    mask = scanSlot(mask, (uint8_t)(ms % KEY_SLOTS), closed);
+    c.update((uint32_t)ms, (uint32_t)ms * 1000u, mask, true);
+    if (c.ev1() != ev1) { ev1 = c.ev1(); r.edges++; if (ev1) { if (r.onAt < 0) r.onAt = ms - T0; } else r.offAt = ms - T0; }
+  }
+  r.state = c.g1();
+  return r;
+}
+
+static void test_loop_button(int key) {
+  Test t(R, keep("LOOP-B%d", key), keep("button %d through the current dashboard and Mega timing", key));
+  int lo = 1 << 30, hi = 0;
+  for (const Timing& tm : TIMINGS) for (int ph = 0; ph < 500; ph += 25) {
+    const int second = key == 5 ? 10000 : 0;
+    const LoopResult r = dashboardLoop(key, 0, ph, second, 20000, tm);
+    t.check(r.edges == 2 && r.state == G1_IDLE, "phase %d: %d EV1 edges, state %d", ph, r.edges, (int)r.state);
+    t.check(r.onAt >= 0 && r.onAt <= 25, "phase %d: EV1 on at %d", ph, r.onAt);
+    if (key == 5) {
+      t.check(r.stopEvent == EV_STOP_B5 && r.offAt >= second && r.offAt <= second + 25, "phase %d: off at %d", ph, r.offAt);
+    } else {
+      t.check(r.stopEvent == EV_DOSE_DONE, "phase %d: ended by event %u, not DOSE_DONE", ph, r.stopEvent);
+      t.check(!r.dashStop, "phase %d: the dashboard sent its own Stop", ph);
+    }
+    if (r.offAt < lo) lo = r.offAt;
+    if (r.offAt > hi) hi = r.offAt;
+  }
+  t.finishPlain(keep("EV1 off %d..%d ms after the click, 100 telemetry timings", lo, hi));
+}
+
+// The limits quoted at P07: the dashboard's own Stop (8 s / 12 s) must never fire.
+static void test_loop_limits() {
+  Test t(R, "LOOP-LIM", "button 2 up to 70 cc and button 3 up to 110 cc finish before the dashboard's timed Stop");
+  for (const Timing& tm : TIMINGS) for (int ph = 0; ph < 500; ph += 25) {
+    const LoopResult a = dashboardLoop(2, 70, ph, 0, 20000, tm), b = dashboardLoop(3, 110, ph, 0, 20000, tm);
+    t.check(!a.dashStop && a.edges == 2 && a.stopEvent == EV_DOSE_DONE, "button 2, phase %d", ph);
+    t.check(!b.dashStop && b.edges == 2 && b.stopEvent == EV_DOSE_DONE, "button 3, phase %d", ph);
+  }
+  t.finishPlain("no dashboard Stop in 200 runs");
+}
+
+// Above the limit the dashboard interferes: it cuts a long dose, or its Stop lands on an idle group and starts water.
+static void test_loop_hazard() {
+  Test t(R, "LOOP-HAZ", "above the limits: the dashboard cuts 100 cc short, or its Stop lands after the dose and restarts the water");
+  const LoopResult cut = dashboardLoop(2, 100, 0, 0, 20000);
+  t.check(cut.dashStop && cut.stopEvent == EV_STOP_B5, "100 cc: event %u", cut.stopEvent);
+  int restarted = 0;
+  for (int key = 2; key <= 3; key++) for (uint16_t cc = (key == 2 ? 71 : 111); cc <= (key == 2 ? 85 : 125); cc++) {
+    int c = 0;
+    for (const Timing& tm : TIMINGS) for (int ph = 0; ph < 500; ph += 25) if (dashboardLoop(key, cc, ph, 0, 20000, tm).state == G1_CONT) c++;
+    if (c) printf("      LOOP-HAZ detail: button %d at %u cc restarted the water in %d of 100 runs\n", key, (unsigned)cc, c);
+    restarted += c;
+  }
+  t.check(restarted > 0, "no restart seen");
+  t.finishPlain("100 cc cut at 8 s; restarts listed above");
+}
+
 int main() {
-  printf("Aurelia emulator host replay -- BC-1 r1.1, SIG-1 r2 (tolerance: edge in [nominal, nominal+2] ms)\n");
+  printf("Aurelia emulator host replay -- BC-2 r1 (BC-1 r1.1 + keys 1-5), SIG-1 r3 (tolerance: edge in [nominal, nominal+2] ms)\n");
   printf("Controller: EmulatorController.cpp (same source as the sketch). Inputs: development sequences only.\n\n");
 
   // X-A
@@ -801,6 +1160,18 @@ int main() {
   test_wrap_XA(); test_wrap_XB(); test_wrap_D4(); test_wrap_boot();
   // conditioning and units
   test_debounce(); test_lp_filter(); test_window_order(); test_key_hold(); test_filter_units(); test_ring_and_ntc(); test_invariant();
+
+  // BC-2 r1: keys 1-5
+  for (int k = 1; k <= 4; k++) test_K_dose(k);
+  for (int k = 1; k <= 4; k++) test_K_half_rate(k);
+  test_K_30cc();
+  test_K5(2000); test_K5(10000); test_K5(40000); test_K5_toggle();
+  test_K5_after_cutoff(0); test_K5_after_cutoff(1); test_K5_after_cutoff(2);
+  for (int k = 1; k <= 4; k++) { test_K_early_stop(k, k); test_K_early_stop(k, 5); }
+  test_K_other_key(false); test_K_other_key(true); test_K_dose_key_in_cont(); test_K_ties(); test_K_no_flow(); test_K_sequence();
+  test_key_scan();
+  for (int k = 1; k <= 5; k++) test_loop_button(k);
+  test_loop_limits(); test_loop_hazard();
 
   printf("\n%d tests, %d failed -> %s\n", R.total, R.failed, R.failed ? "FAIL" : "PASS");
   return R.failed ? 1 : 0;

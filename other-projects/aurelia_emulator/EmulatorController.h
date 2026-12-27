@@ -1,15 +1,16 @@
-// EmulatorController.h -- portable Aurelia controller model for run EMU-G1B1 (BC-1 r1.1).
+// EmulatorController.h -- portable Aurelia controller model for Group 1 keys 1-5 (BC-1 r1.1 extended by BC-2 r1).
 //
 // No Arduino.h, no STL, no heap, no exceptions. C++11 (AVR core 1.8.8 builds with -std=gnu++11).
 // The same source is compiled by the Arduino sketch and by the host replay in test/.
 //
-// Inputs   : sampled key levels S01/S02, level probe S04, raw S03 edges with microsecond timestamps,
+// Inputs   : sampled key levels as a bit mask (KeyScan.h), level probe S04, raw S03 edges with microsecond timestamps,
 //            a uint32_t millisecond clock (and a microsecond clock for the S03 path).
 // Outputs  : logical PM / EV1 / EVL, and an event/cause log callback (EMU-LOG, BC-1 section 4.7).
 // Timing   : every elapsed-time comparison is wrap-safe: (uint32_t)(now - t0) >= T.
 #pragma once
 
 #include <stdint.h>
+#include "KeyScan.h"
 
 namespace emu {
 
@@ -19,7 +20,7 @@ struct EmuParams {
   uint32_t keyDebounceMs;     // P02
   uint32_t pulseMinIdleMs;    // P06 (S03 min IDLE before a pulse start; SIG-1 S03_MIN_IDLE_MS)
   uint32_t pulseMinPulseMs;   // P06 (S03 min PULSE after a pulse start; SIG-1 S03_MIN_PULSE_MS)
-  uint16_t dosePulses;        // P07 (pending placeholder)
+  uint16_t dosePulses[4];     // P07 for keys 1..4 (programmed cc x P07b)
   uint32_t doserWindowMs;     // P08
   uint16_t doserMinPulses;    // P09
   uint8_t  doserErrAction;    // P10
@@ -28,7 +29,9 @@ struct EmuParams {
   uint32_t flowStallMs;       // P14 (0 = disabled)
   uint8_t  key5InDose;        // P15
   uint8_t  key5InIdle;        // P16
-  uint8_t  key1InDelivery;    // P17
+  uint8_t  doseKeyInDelivery; // P17
+  uint8_t  otherKeyInDose;    // P32
+  bool     key5RestartsAfterCutoff;  // P33
   uint32_t lpFilterMs;        // P20
   uint32_t refillMaxMs;       // P21
   uint8_t  refillInDelivery;  // P23
@@ -45,14 +48,14 @@ enum EmuEvent : uint8_t {
   EV_REFILL_ON,
   EV_REFILL_OFF,
   EV_LEVEL_ERR,      // n, cause C4
-  EV_KEY,            // key (1 or 5), act
+  EV_KEY,            // key (1..5), act
   EV_KEY_HOLD,       // key
-  EV_DLV_ON,         // mode DOSE / CONT
+  EV_DLV_ON,         // mode DOSE / CONT, key
   EV_DOSER_OK,       // n
   EV_DOSER_ERR,      // n (cause C3 when P10 = STOP)
   EV_DOSE_DONE,      // n, cause C1
   EV_STOP_B5,        // n, mode (DOSE / CONT), cause X1
-  EV_STOP_B1,        // n, cause X2
+  EV_STOP_DOSE_KEY,  // n, key, cause X2
   EV_DLV_ERR,        // n, cause C2
   EV_OUT             // pm, ev1, evl
 };
@@ -64,7 +67,7 @@ enum EmuCause : uint8_t {
   CAUSE_C3_DOSER_STOP,    // controller: doser window with P10 = STOP
   CAUSE_C4_LEVEL_ERR,     // controller: refill limit
   CAUSE_X1_STOP_B5,       // key 5 (dashboard "Stop")
-  CAUSE_X2_STOP_B1,       // second key 1 press
+  CAUSE_X2_STOP_DOSE_KEY, // dose key pressed during a delivery
   CAUSE_X3_RESET          // power / reset
 };
 
@@ -76,7 +79,7 @@ struct EmuLogRecord {
   uint16_t n;         // accepted pulses since delivery onset (where meaningful)
   uint8_t  event;     // EmuEvent
   uint8_t  cause;     // EmuCause
-  uint8_t  key;       // 0, 1 or 5
+  uint8_t  key;       // 0, or 1..5
   uint8_t  act;       // EmuKeyAct
   uint8_t  mode;      // EmuMode
   uint8_t  lpWet;     // 1 = WET (EV_RUN)
@@ -150,9 +153,9 @@ class EmulatorController {
   // pulseLevel = true when the line is LOW (PULSE). Call before update() for the same iteration.
   void onS03Edge(uint32_t tUs, bool pulseLevel);
 
-  // One evaluation (BC-1 4.4). Keys: true = PRESSED (pin LOW). s04Wet: true = WET (pin LOW).
+  // One evaluation (BC-1 4.4). keys: bit (k - 1) set = key k PRESSED (keyBit()). s04Wet: true = WET (pin LOW).
   // nowUs must be sampled AFTER the S03 edges were drained.
-  void update(uint32_t nowMs, uint32_t nowUs, bool s01Pressed, bool s02Pressed, bool s04Wet);
+  void update(uint32_t nowMs, uint32_t nowUs, uint8_t keys, bool s04Wet);
 
   // outputs (logical)
   bool pm() const { return ev1() || evl(); }   // I1: PM = EV1 OR EVL
@@ -163,6 +166,7 @@ class EmulatorController {
   G1State g1() const { return g1_; }
   LevelState level() const { return lvl_; }
   uint16_t pulseCount() const { return n_; }
+  uint8_t activeDoseKey() const { return doseKey_; }   // 1..4 during a dose, else 0
   bool lpWet() const { return lp_.stable(); }
   bool s03LinePulse() const { return pf_.linePulse(); }
   uint32_t s03Glitches() const { return pf_.glitchCount(); }
@@ -171,13 +175,14 @@ class EmulatorController {
  private:
   static bool delivering(G1State s) { return s == G1_ONSET || s == G1_DOSE || s == G1_NOFLOW || s == G1_CONT; }
   void emit(EmuEvent ev, EmuCause cause, uint8_t key, uint8_t act, uint8_t mode, uint8_t lpWet);
-  void startDelivery(uint32_t now, EmuMode mode);
-  void endDelivery(uint32_t now, G1State next, EmuEvent ev, EmuCause cause, uint8_t mode);
+  void startDelivery(uint32_t now, EmuMode mode, uint8_t key);
+  void endDelivery(uint32_t now, G1State next, EmuEvent ev, EmuCause cause, uint8_t mode, uint8_t stopKey = 0);
   void haltLevelError(uint32_t now);
   void enterRun(uint32_t now);
   void onPulse(uint32_t now);
   void onKey5(uint32_t now);
-  void onKey1(uint32_t now);
+  void onDoseKey(uint32_t now, uint8_t key);
+  uint16_t doseTarget() const { return p_.dosePulses[doseKey_ ? doseKey_ - 1 : 0]; }
   void computeOutputs(uint32_t now);
 
   EmuParams p_;
@@ -189,7 +194,7 @@ class EmulatorController {
   G1State g1_;
   LevelState lvl_;
 
-  DebouncedBit k1_, k2_, lp_;
+  DebouncedBit key_[5], lp_;       // key_[k - 1] = key k
   PulseFilter pf_;
   uint32_t latestUs_;       // newest microsecond reading seen (clock or edge timestamp), signed-compared
   bool usValid_;
@@ -200,8 +205,10 @@ class EmulatorController {
   uint32_t tLastPulse_;     // for the optional stall rule (P14)
   uint16_t n_;
   bool doserChecked_;       // DOSER_OK / DOSER_ERR already logged for this delivery
-  uint32_t k1PressedAt_, k2PressedAt_;
-  bool k1HoldLogged_, k2HoldLogged_;
+  uint8_t doseKey_;         // key that started the running dose (1..4), 0 otherwise
+  bool cutWasCont_;         // the last delivery was a key 5 one (P33 uses it in G1_ERRLATCH)
+  uint32_t keyPressedAt_[5];
+  uint8_t holdLogged_;      // bit mask, as keys
 
   bool outEv1_, outEvl_, outPm_;   // last committed outputs (for change detection)
   EmuCause lastCause_;             // cause of the output change being committed (I3)

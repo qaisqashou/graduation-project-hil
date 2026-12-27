@@ -19,6 +19,7 @@ build/
 
 # Local tooling and temporary work
 .codex/
+/.codex-attachments/
 .agents/
 /.claude/settings.local.json
 # Local Claude Code links to installed skill packages and their shared references

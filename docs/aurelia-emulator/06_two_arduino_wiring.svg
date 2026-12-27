@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1604" viewBox="0 0 1400 1604" font-family="Arial, Helvetica, sans-serif">
-<title>Two-Arduino emulator wiring, SIG-1 r2.1 (BC-1 r1 + adapter A1.1), S06–S08 and S03 on one 817 Module (4 Channel Isolation) board</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1914" viewBox="0 0 1400 1914" font-family="Arial, Helvetica, sans-serif">
+<title>Two-Arduino emulator wiring, SIG-1 r3 (five Group 1 buttons, adapter A1.1), S06–S08 and S03 on one 817 Module (4 Channel Isolation) board</title>
 <defs>
 <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f4e9e"/></marker>
 <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker>
 <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b7a99"/></marker>
 <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555555"/></marker>
 </defs>
-<rect x="0" y="0" width="1400" height="1604" rx="0" fill="#ffffff"/>
-<text x="20" y="30" font-size="19" text-anchor="start" font-weight="bold" fill="#111111">Two-Arduino emulator wiring  ·  SIG-1 r2.1 (BC-1 r1 + adapter A1.1)  ·  S06–S08 and S03 on one 4-channel 817 Module</text>
-<text x="20" y="50" font-size="11.5" text-anchor="start" font-weight="normal" fill="#111111">Emulator run: real Aurelia unpowered and disconnected; HIL Mega sketch unchanged; one controller per run. PROPOSED, not wiring-verified (A1.1 2026-11-27; S06–S08 module substitution 2026-11-28).</text>
-<rect x="10" y="62" width="640" height="978" rx="0" fill="#edf3fb" stroke="#9db3d6" stroke-width="1"/>
-<rect x="650" y="62" width="260" height="978" rx="0" fill="#fff6d6" stroke="#d9c27a" stroke-width="1"/>
-<rect x="910" y="62" width="480" height="978" rx="0" fill="#edf7ee" stroke="#9cc7a2" stroke-width="1"/>
+<rect x="0" y="0" width="1400" height="1914" rx="0" fill="#ffffff"/>
+<text x="20" y="30" font-size="19" text-anchor="start" font-weight="bold" fill="#111111">Two-Arduino emulator wiring  ·  SIG-1 r3  ·  five Group 1 buttons  ·  S06–S08 and S03 on one 817 Module</text>
+<text x="20" y="50" font-size="11.5" text-anchor="start" font-weight="normal" fill="#111111">Emulator run: real Aurelia unpowered and disconnected; HIL Mega sketch unchanged; one controller per run. PROPOSED, not wiring-verified (A1.1 2026-11-27; S06–S08 module substitution 2026-11-28; buttons 2–4 added 2026-12-26).</text>
+<rect x="10" y="62" width="640" height="1288" rx="0" fill="#edf3fb" stroke="#9db3d6" stroke-width="1"/>
+<rect x="650" y="62" width="260" height="1288" rx="0" fill="#fff6d6" stroke="#d9c27a" stroke-width="1"/>
+<rect x="910" y="62" width="480" height="1288" rx="0" fill="#edf7ee" stroke="#9cc7a2" stroke-width="1"/>
 <text x="18" y="80" font-size="12" text-anchor="start" font-weight="bold" fill="#1f4e9e">EMULATOR DOMAIN  ·  reference GND-E  ·  VCC-E = emulator USB 5 V</text>
 <text x="780" y="79" font-size="12" text-anchor="middle" font-weight="bold" fill="#7a5c00">ISOLATION BARRIER</text>
 <text x="780" y="92" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#7a5c00">coil↔contact · LED↔transistor</text>
@@ -26,13 +26,13 @@
 <text x="247" y="183" font-size="10.5" text-anchor="end" font-weight="bold" fill="#111111">5V  ·  VCC-E</text>
 <text x="247" y="195" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">feeds RPU1/RPU2/RPU3/RPU4</text>
 <rect x="252" y="182" width="7" height="8" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.3"/>
-<text x="247" y="217" font-size="10.5" text-anchor="end" font-weight="bold" fill="#1f4e9e">D4 · S01 IN_G1_B1</text>
+<text x="247" y="217" font-size="10.5" text-anchor="end" font-weight="bold" fill="#1f4e9e">D4 · S01 line 5, buttons 1–4</text>
 <text x="247" y="229" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">INPUT_PULLUP · LOW = PRESSED · idle HIGH</text>
 <rect x="252" y="216" width="7" height="8" rx="0" fill="#ffffff" stroke="#1f4e9e" stroke-width="1.3"/>
-<text x="247" y="273" font-size="10.5" text-anchor="end" font-weight="bold" fill="#b3261e">D7 · S09 DRV_BTN_COM1</text>
-<text x="247" y="285" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">OUTPUT LOW from setup() · reset Hi-Z</text>
+<text x="247" y="273" font-size="10.5" text-anchor="end" font-weight="bold" fill="#b3261e">D7 · S09 common, buttons 1 and 5</text>
+<text x="247" y="285" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">LOW in turn with A2–A4, else Hi-Z</text>
 <rect x="252" y="272" width="7" height="8" rx="0" fill="#ffffff" stroke="#b3261e" stroke-width="1.3"/>
-<text x="247" y="329" font-size="10.5" text-anchor="end" font-weight="bold" fill="#1f4e9e">D5 · S02 IN_G1_B5</text>
+<text x="247" y="329" font-size="10.5" text-anchor="end" font-weight="bold" fill="#1f4e9e">D5 · S02 line 7, button 5</text>
 <text x="247" y="341" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">INPUT_PULLUP · LOW = PRESSED · idle HIGH</text>
 <rect x="252" y="328" width="7" height="8" rx="0" fill="#ffffff" stroke="#1f4e9e" stroke-width="1.3"/>
 <text x="247" y="397" font-size="10.5" text-anchor="end" font-weight="bold" fill="#1f4e9e">D6 · S04 IN_LP</text>
@@ -104,7 +104,7 @@
 <line class="wire w-H01" x1="630" y1="220" x2="718" y2="220" stroke="#1f4e9e" stroke-width="1.7"/>
 <line class="wire w-H04" x1="630" y1="332" x2="718" y2="332" stroke="#d97000" stroke-width="1.9" stroke-dasharray="6,4"/>
 <rect x="708" y="210" width="192" height="58" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.3"/>
-<text x="712" y="207" font-size="9.5" text-anchor="start" font-weight="bold" fill="#333333">Relay module CH4 (S01)</text>
+<text x="712" y="207" font-size="9.5" text-anchor="start" font-weight="bold" fill="#333333">Relay module CH4 · button 1</text>
 <circle cx="722" cy="220" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
 <circle cx="722" cy="258" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
 <line class="sym" x1="722" y1="254.5" x2="736" y2="227" stroke="#111111" stroke-width="1.8"/>
@@ -117,7 +117,7 @@
 <text x="846" y="248.0" font-size="8.8" text-anchor="middle" font-weight="normal" fill="#111111">← D30 · LOW = ON</text>
 <line class="wire w-K01" x1="935" y1="239.0" x2="893" y2="239.0" stroke="#1f4e9e" stroke-width="1.7" marker-end="url(#ab)"/>
 <rect x="708" y="284" width="192" height="58" rx="0" fill="#ffffff" stroke="#d97000" stroke-width="1.3" stroke-dasharray="6,4"/>
-<text x="712" y="281" font-size="9.5" text-anchor="start" font-weight="bold" fill="#333333">Relay module CH8 (S02)</text>
+<text x="712" y="281" font-size="9.5" text-anchor="start" font-weight="bold" fill="#333333">Relay module CH8 · button 5</text>
 <circle cx="722" cy="294" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
 <circle cx="722" cy="332" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
 <line class="sym" x1="722" y1="297.5" x2="736" y2="325" stroke="#111111" stroke-width="1.8"/>
@@ -485,13 +485,13 @@
 <text x="1145" y="303" font-size="11" text-anchor="start" font-weight="bold" fill="#c62828">DISCONNECTED + UNPOWERED</text>
 <text x="1145" y="317" font-size="9.3" text-anchor="start" font-weight="normal" fill="#5f5f5f">machine domain · one controller per run</text>
 <text x="1145" y="336" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">DP1 mains plug out (B0: detector L–N &lt; 1 VAC)</text>
-<text x="1145" y="352" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">DP2 BTN20 harness → EA: TB-E1, E2, E3</text>
-<text x="1159" y="368" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">pins 2, 3, 12, 13, 16, 17, 18 insulated</text>
+<text x="1145" y="352" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">DP2 BTN20 harness → EA: TB-E1–E3, E10–E12</text>
+<text x="1159" y="368" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">pins 13, 16, 17, 18 insulated</text>
 <text x="1145" y="384" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">DP3 Inputs 13–27 harness → EA: TB-E4 … E9</text>
 <text x="1159" y="400" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">pins 22 / 23: leads off OUT2 / G, insulated</text>
 <text x="1145" y="416" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">DP5 Outputs 12→1 connector unplugged</text>
 <text x="1145" y="432" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">Former endpoints now on the emulator:</text>
-<text x="1159" y="448" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">BTN20 1 / 5 / 7 · Inputs 13 / 14 / 25 / 26</text>
+<text x="1159" y="448" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">BTN20 1 / 2 / 3 / 5 / 7 / 12 · Inputs 13 / 14 / 25 / 26</text>
 <text x="1159" y="464" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">(Inputs 15 / 18 only if S05 is bound)</text>
 <text x="1145" y="480" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">Real board presented: DOS1 11.43 VDC idle,</text>
 <text x="1159" y="496" font-size="9.3" text-anchor="start" font-weight="normal" fill="#4a4a4a">LP 1.949 VAC open, BTN20 = 5 × 5 matrix</text>
@@ -529,12 +529,140 @@
 <text x="1145" y="988" font-size="9" text-anchor="start" font-weight="normal" fill="#4a4a4a">SO1 / SO4 also lifted (D25 / D23 unbound)</text>
 <text x="1145" y="1002" font-size="9" text-anchor="start" font-weight="normal" fill="#4a4a4a">AC side de-energized; machine N isolated</text>
 <text x="1145" y="1016" font-size="9" text-anchor="start" font-weight="normal" fill="#4a4a4a">Gate C6 / T3: D26, D22, D24 ↔ SO ends = OL</text>
+<!-- Buttons 2, 3 and 4 (SIG-1 r3, 2026-12-26): wires W22-W24, H11-H16, K12-K14 -->
+<rect x="20" y="1052" width="235" height="288" rx="0" fill="#ffffff" stroke="#1f4e9e" stroke-width="2"/>
+<text x="30" y="1071" font-size="12" text-anchor="start" font-weight="bold" fill="#1f4e9e">EMULATOR ARDUINO (same board)</text>
+<text x="30" y="1085" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">three more analog-header pins</text>
+<rect x="262" y="1052" width="380" height="288" rx="0" fill="none" stroke="#1f4e9e" stroke-width="1.2" stroke-dasharray="5,3"/>
+<text x="272" y="1069" font-size="11" text-anchor="start" font-weight="bold" fill="#1f4e9e">EMULATOR ADAPTER EA · BUTTONS 2, 3 AND 4</text>
+<line class="barrier" x1="780" y1="1052" x2="780" y2="1340" stroke="#c9971a" stroke-width="1.6" stroke-dasharray="9,5"/>
+<rect x="935" y="1052" width="175" height="288" rx="0" fill="#ffffff" stroke="#2e6b35" stroke-width="2"/>
+<text x="945" y="1071" font-size="11" text-anchor="start" font-weight="bold" fill="#2e6b35">HIL MEGA 2560 (same board)</text>
+<text x="945" y="1085" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">these three wires already exist</text>
+<rect x="622" y="1102" width="8" height="8" rx="0" fill="#ffffff" stroke="#1f4e9e" stroke-width="1.3"/>
+<text x="620" y="1100" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">TB-E2 · BTN20-5 line (same terminal as the D4 row)</text>
+<text x="616" y="1113" font-size="9" text-anchor="end" font-weight="normal" fill="#1f4e9e">→ RS1 → D4, drawn above</text>
+<line class="wire w-H14" x1="630" y1="1106" x2="718" y2="1106" stroke="#1f4e9e" stroke-width="1.7"/>
+<path class="wire w-H15 w-H16" d="M690,1106 L690,1139 A5,5 0 0 1 690,1149 L690,1215 A5,5 0 0 1 690,1225 L690,1258" fill="none" stroke="#1f4e9e" stroke-width="1.7"/>
+<circle cx="690" cy="1106" r="3.2" fill="#1f4e9e"/><circle cx="690" cy="1182" r="3.2" fill="#1f4e9e"/>
+<line class="wire w-H15" x1="690" y1="1182" x2="718" y2="1182" stroke="#1f4e9e" stroke-width="1.7"/>
+<line class="wire w-H16" x1="690" y1="1258" x2="718" y2="1258" stroke="#1f4e9e" stroke-width="1.7"/>
+<text x="247" y="1141" font-size="10.5" text-anchor="end" font-weight="bold" fill="#b3261e">A2 · S11 common, button 2</text>
+<text x="247" y="1153" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">LOW in turn, else Hi-Z · never HIGH</text>
+<rect x="252" y="1140" width="7" height="8" rx="0" fill="#ffffff" stroke="#b3261e" stroke-width="1.3"/>
+<line class="wire w-W22" x1="259" y1="1144" x2="622" y2="1144" stroke="#b3261e" stroke-width="1.7"/>
+<rect x="301" y="1138" width="34" height="12" rx="0" fill="#ffffff" stroke="#b3261e" stroke-width="1.3"/>
+<text x="318" y="1135" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#b3261e">RS11 150 Ω</text>
+<rect x="622" y="1140" width="8" height="8" rx="0" fill="#ffffff" stroke="#b3261e" stroke-width="1.3"/>
+<text x="620" y="1138" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">TB-E10 · BTN20-12 common</text>
+<line class="wire w-H11" x1="630" y1="1144" x2="718" y2="1144" stroke="#b3261e" stroke-width="1.7"/>
+<rect x="708" y="1096" width="192" height="58" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.3"/>
+<text x="712" y="1093" font-size="9.5" text-anchor="start" font-weight="bold" fill="#333333">Relay module CH5 · button 2</text>
+<circle cx="722" cy="1106" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<circle cx="722" cy="1144" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<line class="sym" x1="722" y1="1140.5" x2="736" y2="1113" stroke="#111111" stroke-width="1.8"/>
+<line class="sym" x1="722" y1="1109.5" x2="722" y2="1113" stroke="#111111" stroke-width="1.8"/>
+<text x="742" y="1110" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">NO5</text>
+<text x="742" y="1148" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">COM5</text>
+<line class="sym" x1="730" y1="1125" x2="800" y2="1125" stroke="#8a8a8a" stroke-width="1.2" stroke-dasharray="3,3"/>
+<rect x="800" y="1110" width="92" height="30" rx="0" fill="#f4f4f4" stroke="#111111" stroke-width="1.1"/>
+<text x="846" y="1122" font-size="9.5" text-anchor="middle" font-weight="bold" fill="#111111">coil IN5</text>
+<text x="846" y="1134" font-size="8.8" text-anchor="middle" font-weight="normal" fill="#111111">← D31 · LOW = ON</text>
+<line class="wire w-K12" x1="935" y1="1125" x2="893" y2="1125" stroke="#1f4e9e" stroke-width="1.7" marker-end="url(#ab)"/>
+<rect x="932" y="1121" width="7" height="8" rx="0" fill="#ffffff" stroke="#1f4e9e" stroke-width="1.3"/>
+<text x="946" y="1124" font-size="9.8" text-anchor="start" font-weight="bold" fill="#1f4e9e">D31 → IN5 · LOW = ON</text>
+<text x="946" y="1136" font-size="8.8" text-anchor="start" font-weight="normal" fill="#111111">250 ms press (btn g1/1)</text>
+<text x="247" y="1217" font-size="10.5" text-anchor="end" font-weight="bold" fill="#b3261e">A3 · S12 common, button 3</text>
+<text x="247" y="1229" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">LOW in turn, else Hi-Z · never HIGH</text>
+<rect x="252" y="1216" width="7" height="8" rx="0" fill="#ffffff" stroke="#b3261e" stroke-width="1.3"/>
+<line class="wire w-W23" x1="259" y1="1220" x2="622" y2="1220" stroke="#b3261e" stroke-width="1.7"/>
+<rect x="301" y="1214" width="34" height="12" rx="0" fill="#ffffff" stroke="#b3261e" stroke-width="1.3"/>
+<text x="318" y="1211" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#b3261e">RS12 150 Ω</text>
+<rect x="622" y="1216" width="8" height="8" rx="0" fill="#ffffff" stroke="#b3261e" stroke-width="1.3"/>
+<text x="620" y="1214" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">TB-E11 · BTN20-3 common</text>
+<line class="wire w-H12" x1="630" y1="1220" x2="718" y2="1220" stroke="#b3261e" stroke-width="1.7"/>
+<rect x="708" y="1172" width="192" height="58" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.3"/>
+<text x="712" y="1169" font-size="9.5" text-anchor="start" font-weight="bold" fill="#333333">Relay module CH6 · button 3</text>
+<circle cx="722" cy="1182" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<circle cx="722" cy="1220" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<line class="sym" x1="722" y1="1216.5" x2="736" y2="1189" stroke="#111111" stroke-width="1.8"/>
+<line class="sym" x1="722" y1="1185.5" x2="722" y2="1189" stroke="#111111" stroke-width="1.8"/>
+<text x="742" y="1186" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">NO6</text>
+<text x="742" y="1224" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">COM6</text>
+<line class="sym" x1="730" y1="1201" x2="800" y2="1201" stroke="#8a8a8a" stroke-width="1.2" stroke-dasharray="3,3"/>
+<rect x="800" y="1186" width="92" height="30" rx="0" fill="#f4f4f4" stroke="#111111" stroke-width="1.1"/>
+<text x="846" y="1198" font-size="9.5" text-anchor="middle" font-weight="bold" fill="#111111">coil IN6</text>
+<text x="846" y="1210" font-size="8.8" text-anchor="middle" font-weight="normal" fill="#111111">← D32 · LOW = ON</text>
+<line class="wire w-K13" x1="935" y1="1201" x2="893" y2="1201" stroke="#1f4e9e" stroke-width="1.7" marker-end="url(#ab)"/>
+<rect x="932" y="1197" width="7" height="8" rx="0" fill="#ffffff" stroke="#1f4e9e" stroke-width="1.3"/>
+<text x="946" y="1200" font-size="9.8" text-anchor="start" font-weight="bold" fill="#1f4e9e">D32 → IN6 · LOW = ON</text>
+<text x="946" y="1212" font-size="8.8" text-anchor="start" font-weight="normal" fill="#111111">250 ms press (btn g1/2)</text>
+<text x="247" y="1293" font-size="10.5" text-anchor="end" font-weight="bold" fill="#b3261e">A4 · S13 common, button 4</text>
+<text x="247" y="1305" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">LOW in turn, else Hi-Z · never HIGH</text>
+<rect x="252" y="1292" width="7" height="8" rx="0" fill="#ffffff" stroke="#b3261e" stroke-width="1.3"/>
+<line class="wire w-W24" x1="259" y1="1296" x2="622" y2="1296" stroke="#b3261e" stroke-width="1.7"/>
+<rect x="301" y="1290" width="34" height="12" rx="0" fill="#ffffff" stroke="#b3261e" stroke-width="1.3"/>
+<text x="318" y="1287" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#b3261e">RS13 150 Ω</text>
+<rect x="622" y="1292" width="8" height="8" rx="0" fill="#ffffff" stroke="#b3261e" stroke-width="1.3"/>
+<text x="620" y="1290" font-size="9" text-anchor="end" font-weight="normal" fill="#333333">TB-E12 · BTN20-2 common</text>
+<line class="wire w-H13" x1="630" y1="1296" x2="718" y2="1296" stroke="#b3261e" stroke-width="1.7"/>
+<rect x="708" y="1248" width="192" height="58" rx="0" fill="#ffffff" stroke="#111111" stroke-width="1.3"/>
+<text x="712" y="1245" font-size="9.5" text-anchor="start" font-weight="bold" fill="#333333">Relay module CH7 · button 4</text>
+<circle cx="722" cy="1258" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<circle cx="722" cy="1296" r="3.5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+<line class="sym" x1="722" y1="1292.5" x2="736" y2="1265" stroke="#111111" stroke-width="1.8"/>
+<line class="sym" x1="722" y1="1261.5" x2="722" y2="1265" stroke="#111111" stroke-width="1.8"/>
+<text x="742" y="1262" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">NO7</text>
+<text x="742" y="1300" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">COM7</text>
+<line class="sym" x1="730" y1="1277" x2="800" y2="1277" stroke="#8a8a8a" stroke-width="1.2" stroke-dasharray="3,3"/>
+<rect x="800" y="1262" width="92" height="30" rx="0" fill="#f4f4f4" stroke="#111111" stroke-width="1.1"/>
+<text x="846" y="1274" font-size="9.5" text-anchor="middle" font-weight="bold" fill="#111111">coil IN7</text>
+<text x="846" y="1286" font-size="8.8" text-anchor="middle" font-weight="normal" fill="#111111">← D33 · LOW = ON</text>
+<line class="wire w-K14" x1="935" y1="1277" x2="893" y2="1277" stroke="#1f4e9e" stroke-width="1.7" marker-end="url(#ab)"/>
+<rect x="932" y="1273" width="7" height="8" rx="0" fill="#ffffff" stroke="#1f4e9e" stroke-width="1.3"/>
+<text x="946" y="1276" font-size="9.8" text-anchor="start" font-weight="bold" fill="#1f4e9e">D33 → IN7 · LOW = ON</text>
+<text x="946" y="1288" font-size="8.8" text-anchor="start" font-weight="normal" fill="#111111">250 ms press (btn g1/3)</text>
+<rect x="1135" y="1052" width="250" height="288" rx="0" fill="#ffffff" stroke="#555555" stroke-width="1.2"/>
+<text x="1145" y="1071" font-size="11" text-anchor="start" font-weight="bold" fill="#111111">GROUP 1 BUTTONS (Uno sketch fw6)</text>
+<text x="1145" y="1090" font-size="9.3" text-anchor="start" font-weight="bold" fill="#111111">Button</text>
+<text x="1190" y="1090" font-size="9.3" text-anchor="start" font-weight="bold" fill="#111111">Relay</text>
+<text x="1230" y="1090" font-size="9.3" text-anchor="start" font-weight="bold" fill="#111111">Dose</text>
+<text x="1275" y="1090" font-size="9.3" text-anchor="start" font-weight="bold" fill="#111111">Flow time</text>
+<text x="1145" y="1105" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">1</text>
+<text x="1190" y="1105" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">CH4</text>
+<text x="1230" y="1105" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">30 cc</text>
+<text x="1275" y="1105" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">3 s</text>
+<text x="1145" y="1120" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">2</text>
+<text x="1190" y="1120" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">CH5</text>
+<text x="1230" y="1120" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">50 cc</text>
+<text x="1275" y="1120" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">5 s</text>
+<text x="1145" y="1135" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">3</text>
+<text x="1190" y="1135" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">CH6</text>
+<text x="1230" y="1135" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">70 cc</text>
+<text x="1275" y="1135" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">7 s</text>
+<text x="1145" y="1150" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">4</text>
+<text x="1190" y="1150" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">CH7</text>
+<text x="1230" y="1150" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">90 cc</text>
+<text x="1275" y="1150" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">9 s</text>
+<text x="1145" y="1165" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">5</text>
+<text x="1190" y="1165" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">CH8</text>
+<text x="1230" y="1165" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">none</text>
+<text x="1275" y="1165" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">on / off, cut-off 120 s</text>
+<text x="1145" y="1188" font-size="9" text-anchor="start" font-weight="normal" fill="#111111">Doses count flow pulses; times are at 18.5 Hz.</text>
+<text x="1145" y="1212" font-size="9.8" text-anchor="start" font-weight="bold" fill="#111111">Check before power (ohms, relays off)</text>
+<text x="1145" y="1227" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">NO4, NO5, NO6, NO7: joined, ≤ 1 Ω.</text>
+<text x="1145" y="1240" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">If open, link them at the relay screws.</text>
+<text x="1145" y="1257" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">COM4, COM5, COM6, COM7: open to each other.</text>
+<text x="1145" y="1274" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">A2–TB-E10, A3–TB-E11, A4–TB-E12: 150 Ω.</text>
+<text x="1145" y="1298" font-size="9.3" text-anchor="start" font-weight="bold" fill="#d97000">PROPOSED: not checked on the bench.</text>
+<text x="1145" y="1313" font-size="9.3" text-anchor="start" font-weight="normal" fill="#111111">Details: 08_group1_five_buttons.md</text>
+<g transform="translate(0,310)">
 <rect x="10" y="1050" width="1380" height="290" rx="0" fill="#fafafa" stroke="#999999" stroke-width="1"/>
 <text x="20" y="1069" font-size="12" text-anchor="start" font-weight="bold" fill="#111111">LEGEND AND NOTES</text>
 <line class="legend" x1="24" y1="1090" x2="74" y2="1090" stroke="#1f4e9e" stroke-width="1.9" marker-end="url(#ab)"/>
 <text x="84" y="1094" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Signal into an emulator input (HIL drives, emulator senses)</text>
 <line class="legend" x1="24" y1="1109" x2="74" y2="1109" stroke="#b3261e" stroke-width="1.9" marker-end="url(#ar)"/>
-<text x="84" y="1113" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Emulator-driven signal (outputs S06–S08, aux S09)</text>
+<text x="84" y="1113" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Emulator-driven signal (outputs S06–S08, key commons S09, S11–S13)</text>
 <line class="legend" x1="24" y1="1128" x2="74" y2="1128" stroke="#111111" stroke-width="1.9"/>
 <text x="84" y="1132" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Reference / ground (GND-E left of barrier, GND-M right)</text>
 <line class="legend" x1="24" y1="1147" x2="74" y2="1147" stroke="#d97000" stroke-width="1.9" stroke-dasharray="6,4"/>
@@ -580,17 +708,17 @@
 <text x="560" y="1290" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">harness termination (plug swap A or lead transfer B) and BTN20-1 junction</text>
 <text x="560" y="1303" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">(C3); [P5] V4 3.3 V pins; [P6] OPT resistor values, shared G (T0).</text>
 <text x="975" y="1090" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Basis (EA inputs): RS 1 kΩ limits a mis-set pin to ≤ 5 mA; RPU 2.2 kΩ gives</text>
-<text x="975" y="1103" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">2.3 mA contact wetting; RS9 150 Ω keeps a line LOW ≤ 0.6 V with both keys</text>
-<text x="975" y="1116" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">and limits D7 to ≤ 33 mA. Outputs S06–S08: see the OPT check below.</text>
-<text x="975" y="1135" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">No-bind / reserved: G1 B2–B4, G2 keys, HW key, EV2 (D23), EVHW (D25), heater</text>
+<text x="975" y="1103" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">2.3 mA contact wetting; RS9, RS11–RS13 150 Ω keep a line LOW ≤ 0.6 V</text>
+<text x="975" y="1116" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">and limit each common pin to ≤ 33 mA. Outputs S06–S08: see the OPT check below.</text>
+<text x="975" y="1135" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">No-bind / reserved: G2 keys, HW key, EV2 (D23), EVHW (D25), heater</text>
 <text x="975" y="1148" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">(D27), flow G2 (PC817 CH2, insulated). Emulator D0 / D1 / D13 are never used.</text>
 <text x="975" y="1167" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">S02 = Group 1 key 5, the continuous-coffee key by family convention (R01;</text>
 <text x="975" y="1180" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">BTN20 1↔7 mapping inferred). The dashboard label 'Stop' / btn_index 4 is a</text>
 <text x="975" y="1193" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">separate, dashboard-side meaning.</text>
 <text x="975" y="1212" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Board: user-selected Uno-compatible ATmega328P; CH340G and resonator clock</text>
 <text x="975" y="1225" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">inferred from the photo, to confirm (schedule B0b, B10). V4 3.3 V not used.</text>
-<text x="975" y="1244" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Schedule: 06_two_arduino_wiring.md (still lists bare-chip U1–U3) · SIG-1</text>
-<text x="975" y="1257" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">r2.1: 05_signal_table.md · design: 04_adapter_design.md (A1.1). Wire IDs are</text>
+<text x="975" y="1244" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Schedule: 06_two_arduino_wiring.md (still lists bare-chip U1–U3) · SIG-1 r3:</text>
+<text x="975" y="1257" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">08_group1_five_buttons.md · design: 04_adapter_design.md. Wire IDs are</text>
 <text x="975" y="1270" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">stored on each conductor as class w-&lt;ID&gt;. MW08–MW19 and MM04 replace</text>
 <text x="975" y="1283" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">W08–W19 and M01–M04 in this drawing only.</text>
 <text x="975" y="1302" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Status: PROPOSED. No continuity or bench check has been performed for this</text>
@@ -626,4 +754,5 @@
 <text x="716" y="1532" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Then D9 → D22 (ev1), D10 → D24 (evl). No test firmware: drive INx from Uno 5V / Uno GND. Pump alone</text>
 <text x="716" y="1545.5" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">&gt; 2 s logs pump-alone FAIL (ENV-16). Wrong flag → swapped leads or SO lead on (T3); ON &gt; 1.0 V → A1 channel.</text>
 <text x="702" y="1559" font-size="10" text-anchor="start" font-weight="normal" fill="#111111">Then B8a: unplug the Uno USB with outputs ON → pm = ev1 = evl = 0 within 500 ms. Only then run B7.</text>
+</g>
 </svg>

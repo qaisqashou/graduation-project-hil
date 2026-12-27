@@ -2,6 +2,8 @@
 
 > **November emulator study.** The setup and assumptions below belong to that run. For the working real board, see the [December bench status](../aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status) and [Group 1 flow result](../aurelia-hil/10_test_scenarios_and_fault_injection.md#group-1-bench-result).
 
+> **Five buttons, 26 December 2026.** [All five Group 1 buttons](08_group1_five_buttons.md) adds three key commons (A2–A4, 150 Ω each). Where the two differ, use the newer page. The linked drawing and schedule already include them.
+
 **Revision A1.1 (board selected by the user; pairs with SIG-1 r2.1 and BC-1 r1)** · 2026-11-27 · adapter specialist
 
 Revision A1 kept the A0 electrical feasibility study and added the reconciliation decisions, the bench reports E14/E15 and the research rows R09–R16 on the "817 Module", relay board and Arduino reset. A1.1 records the user's board selection (V1, an Uno-compatible ATmega328P clone) and adds clone-specific notes. No pin, level or part changed. Pin bindings are fixed by [05_signal_table.md](05_signal_table.md) (SIG-1 r2.1). The connection drawing is [06_two_arduino_wiring.svg](06_two_arduino_wiring.svg). The terminal-to-terminal schedule, continuity checks and bring-up steps are in [06_two_arduino_wiring.md](06_two_arduino_wiring.md). Everything remains PROPOSED. No wiring, firmware, upload or commit was made.

@@ -2,6 +2,8 @@
 
 > **November emulator study.** The setup and assumptions below belong to that run. For the working real board, see the [December bench status](../aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status) and [Group 1 flow result](../aurelia-hil/10_test_scenarios_and_fault_injection.md#group-1-bench-result).
 
+> **Five buttons, 26 December 2026.** [All five Group 1 buttons](08_group1_five_buttons.md) extends this document. Where they differ, use the newer page.
+
 **SIG-1 r2.1 (pairs with BC-1 r1 and adapter A1.1)** · 2026-11-27 · agreed reconciliation table, PROPOSED (not wiring-verified)
 
 This is the single versioned table that binds the logical contract ([03_behavior_contract.md](03_behavior_contract.md), BC-1 r1 §2) to the physical adapter ([04_adapter_design.md](04_adapter_design.md), Revision A1.1). SIG-1 r2 changed only meaning cells and labels relative to r1. SIG-1 r2.1 records the user's board selection. **No pin, level or part changed in either.** Wiring: [06_two_arduino_wiring.md](06_two_arduino_wiring.md) and [06_two_arduino_wiring.svg](06_two_arduino_wiring.svg). Evidence rows E## are in [01_evidence.md](01_evidence.md); research rows R## are in [02_research.md](02_research.md).
@@ -33,6 +35,9 @@ Direction is from the controller (emulator) perspective. The "Meaning" and "Logi
 | S07 | OUT_EV1 | OUT | Group 1 solenoid valve | ON / OFF | D9 | D9 | As S06 | As S06 (RPD2) |
 | S08 | OUT_EVL | OUT | Boiler fill valve | ON / OFF | D10 | D10 | As S06 | As S06 (RPD3) |
 | S09 | DRV_BTN_COM1 | OUT (aux) | Common for S01/S02 sensing | ASSERTED (from `setup()`) / RELEASED during reset (tri-state, R15): no key can read PRESSED | D7 | D7 | ASSERTED = LOW (≤ 0.1 V at the pin; BTN20-1 net ≤ 0.32 V for one key, ≤ 0.6 V for both) / reset: tri-state | `OUTPUT` LOW from `setup()` |
+| S11 | DRV_BTN_COM12 | OUT (aux) | Common for Group 1 key 2 (SIG-1 r3; the key is read on S01) | In turn / Hi-Z | A2 | A2 | LOW for about 0.5 ms in turn / Hi-Z / reset: Hi-Z. Never HIGH. | Switched between `OUTPUT` LOW and `INPUT`. S09 is scanned the same way in SIG-1 r3. |
+| S12 | DRV_BTN_COM3 | OUT (aux) | Common for Group 1 key 3 (SIG-1 r3; the key is read on S01) | In turn / Hi-Z | A3 | A3 | LOW for about 0.5 ms in turn / Hi-Z / reset: Hi-Z. Never HIGH. | Switched between `OUTPUT` LOW and `INPUT`. S09 is scanned the same way in SIG-1 r3. |
+| S13 | DRV_BTN_COM2 | OUT (aux) | Common for Group 1 key 4 (SIG-1 r3; the key is read on S01) | In turn / Hi-Z | A4 | A4 | LOW for about 0.5 ms in turn / Hi-Z / reset: Hi-Z. Never HIGH. | Switched between `OUTPUT` LOW and `INPUT`. S09 is scanned the same way in SIG-1 r3. |
 | S10 | DRV_NTC_EXC (optional) | OUT (aux) | Excitation for reading S05 | ON while sampling (≥ 5 ms per sample; proposed one sample per 500 ms) / OFF | A1 | A1 (D55) | ON = HIGH / OFF = LOW / reset: Hi-Z (no excitation) | `OUTPUT` |
 
 ## 2. HIL-side endpoint, conditioning and status
@@ -48,6 +53,9 @@ Direction is from the controller (emulator) perspective. The "Meaning" and "Logi
 | S07 | U2 → RC2 → TB-M2 → **Mega D22** (LOW = `ev1` 1) | As S06 | D9 → RL2 680 Ω → U2 | **AC detector CH5 (L5/N5 → SO5) bypassed; SO5 lead lifted from D22** | As S06 | Map L44, L58 |
 | S08 | U3 → RC3 → TB-M3 → **Mega D24** (LOW = `evl` 1) | As S06 | D10 → RL3 680 Ω → U3 | **AC detector CH2 (L2/N2 → SO2) bypassed; SO2 lead lifted from D24** | As S06. **In scope (SIG-1 r1).** | Map L41, L55 |
 | S09 | Relay **COM4 + COM8** net (formerly BTN20 pin 1) | GND-E | D7 → RS9 150 Ω → TB-E1. This limits D7 to ≤ 33 mA if the net is ever driven, and keeps lines ≤ 0.6 V with both keys pressed. | None | Junction location (harness or Aurelia header) is pending (C3) | A1 §5 |
+| S11 | Mega D31 → relay IN5 → **COM5** (formerly BTN20 pin 12); NO5 joins the S01 line | GND-E | A2 → RS11 150 Ω → TB-E10 | None | Proposed; C3b | [08](08_group1_five_buttons.md#3-wiring-to-add) |
+| S12 | Mega D32 → relay IN6 → **COM6** (formerly BTN20 pin 3); NO6 joins the S01 line | GND-E | A3 → RS12 150 Ω → TB-E11 | None | Proposed; C3b | [08](08_group1_five_buttons.md#3-wiring-to-add) |
+| S13 | Mega D33 → relay IN7 → **COM7** (formerly BTN20 pin 2); NO7 joins the S01 line | GND-E | A4 → RS13 150 Ω → TB-E12 | None | Proposed; C3b | [08](08_group1_five_buttons.md#3-wiring-to-add) |
 | S10 | Relay COM1 + COM2 net (formerly Inputs pin 18) | GND-E | A1 → RX 100 Ω → TB-E8 | None | Optional | A1 §5 S05 |
 
 ## 3. Reserved and no-bind
@@ -57,7 +65,7 @@ Direction is from the controller (emulator) perspective. The "Meaning" and "Logi
 | RSV-01 | IN_FLOW_G2 | 817 Module OUT2 / output G beside OUT2 (formerly Inputs 23 / 22) | Leads insulated. The CH2 jumper must also be OFF (DP6). | D3 (INT1 / INT5) |
 | RSV-02 | OUT_EV2 | Mega D23 (detector SO4 lead lifted) | Unbound. Telemetry `ev2 = 0` means unbound. | D11 |
 | RSV-03 | OUT_EVHW | Mega D25 (detector SO1 lead lifted) | Unbound | D12 |
-| RSV-04 | G1 B2–B4 | Relay CH5–CH7 → BTN20 commons 12 / 3 / 2 to line 5 | Unbound. BTN20 pins 2, 3 and 12 insulated. | A2–A4 as scanned commons |
+| RSV-04 | G1 B2–B4 | Relay CH5–CH7 → BTN20 commons 12 / 3 / 2 to line 5 | Unbound in SIG-1 r2.1. **Bound to A2-A4 in SIG-1 r3**, see [08](08_group1_five_buttons.md#3-wiring-to-add). | A2–A4 as scanned commons |
 | RSV-05 | G2 B1–B5, HW key | CH9–CH14 → BTN20 16 / 18 / 17 / 13 | Unbound | V2 only |
 | RSV-06 | Heater demand | Mega D27 (unwired) | Unbound | — |
 | — | Never used on the emulator | D0 / D1 (USB serial, EMU-LOG), D13 (bootloader LED blink) | Reserved | — |
@@ -126,6 +134,7 @@ None of these has been performed yet. The checks are defined in [06_two_arduino_
 
 | Version | Date | Change |
 |---|---|---|
+| SIG-1 r3 | 2026-12-26 | Five Group 1 buttons. Added S11–S13 on A2–A4 (former RSV-04). S01 is the shared line for keys 1–4. S09 is scanned instead of steadily LOW. No existing pin moved. The binding block in section 4 is still the r2.1 text; the current one is in `EmulatorConfig.h` part 2. |
 | SIG-1 r2.1 | 2026-11-27 | **Board model confirmed by the user**: V1 = Uno-compatible clone, ATmega328P (SMD), `arduino:avr:uno`; CH340G and resonator clock inferred from the photo, to confirm. Decision 6, column headers, the §4 heading and the binding-block comments updated, with `SIG_TABLE_VERSION "SIG-1 r2.1"`. Pairs BC-1 r1 + adapter A1.1. **No pin, level, part or gate changed.** |
 | SIG-1 r2 | 2026-11-27 | Pairs **BC-1 r1 + adapter A1**. Meaning cells updated from BC-1 r1 §2: S01 is a dose key; S02 is G1 key 5 = continuous-coffee key by family convention (R01, BTN20 1↔7 mapping inferred), with the dashboard label "Stop" / `btn_index 4` kept separate; S03 is open-collector class (R08, I-1); S06 = S07 OR S08; S09 tri-state in reset (R15). Binding block version string `SIG-1 r2`. **No pin, level, part or gate changed.** Terminal schedule now in 06_two_arduino_wiring.md. |
 | SIG-1 r1 | 2026-11-27 | First agreed table. Pairs BC-1 r0 with adapter A1. S08 in scope. One S03 threshold. S05/S10 optional on A0/A1. S02 bound to CH8 1/7 with X2 open. S09 D7. Uno R3 provisional. S03 conditioning changed from A0 (10 kΩ) to 47 kΩ with `INPUT` after the module's 3 kΩ series resistor was confirmed (E14/E15, R09). |

@@ -2,6 +2,8 @@
 
 > **November emulator study.** The setup and assumptions below belong to that run. For the working real board, see the [December bench status](../aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status) and [Group 1 flow result](../aurelia-hil/10_test_scenarios_and_fault_injection.md#group-1-bench-result).
 
+> **Five buttons, 26 December 2026.** [All five Group 1 buttons](08_group1_five_buttons.md) extends this document. Where they differ, use the newer page.
+
 **Contract version `BC-1 r1.1`** · 2026-11-27 · behavior specialist · r1 behavior, now reconciled with signal table SIG-1 r2 (§8.2)
 
 Slice: Group 1 button 1 (G1 B1) on the Nuova Simonelli Aurelia Plus `04900714 / 8NS00714`, as defined in [01_evidence.md](01_evidence.md) §1. Inputs:

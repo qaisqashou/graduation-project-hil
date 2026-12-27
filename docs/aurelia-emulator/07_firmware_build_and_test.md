@@ -2,6 +2,8 @@
 
 > **November emulator study.** The setup and assumptions below belong to that run. For the working real board, see the [December bench status](../aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status) and [Group 1 flow result](../aurelia-hil/10_test_scenarios_and_fault_injection.md#group-1-bench-result).
 
+> **Five buttons, 26 December 2026.** [All five Group 1 buttons](08_group1_five_buttons.md) extends this document. Where they differ, use the newer page.
+
 **Run EMU-G1B1** · 27 November 2026 · Firmware candidate **fw3** · **BC-1 r1.1** and **SIG-1 r2.1**
 
 The [emulator sketch](../../other-projects/aurelia_emulator/aurelia_emulator.ino) runs on a second Arduino. The Mega uses the existing [HIL firmware](../../hil_firmware/hil_firmware.ino).

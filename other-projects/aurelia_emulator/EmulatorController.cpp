@@ -1,4 +1,4 @@
-// EmulatorController.cpp -- portable controller for run EMU-G1B1. Implements BC-1 r1.1.
+// EmulatorController.cpp -- portable controller for Group 1 keys 1-5. Implements BC-1 r1.1 extended by BC-2 r1.
 // See EmulatorController.h. No Arduino.h, no STL, no heap, no exceptions.
 //
 // Citation key: Txx / Pxx / Ixx / Xx / Cx = BC-1 r1.1 (docs/aurelia-emulator/03_behavior_contract.md);
@@ -18,7 +18,7 @@ EmuParams EmuParams::defaults() {
   p.keyDebounceMs    = emu_cfg::P02_T_KEY_DEBOUNCE_MS;
   p.pulseMinIdleMs   = emu_cfg::P06_T_PULSE_MIN_MS;
   p.pulseMinPulseMs  = emu_cfg::P06_T_PULSE_MIN_MS;
-  p.dosePulses       = emu_cfg::P07_DOSE_PULSES_G1B1;
+  for (uint8_t i = 0; i < 4; i++) p.dosePulses[i] = emu_cfg::dosePulsesFromCc(emu_cfg::P07_DOSE_CC_G1[i]);
   p.doserWindowMs    = emu_cfg::P08_T_DOSER_WINDOW_MS;
   p.doserMinPulses   = emu_cfg::P09_DOSER_MIN_PULSES;
   p.doserErrAction   = emu_cfg::P10_DOSER_ERR_ACTION;
@@ -27,7 +27,9 @@ EmuParams EmuParams::defaults() {
   p.flowStallMs      = emu_cfg::P14_T_FLOW_STALL_MS;
   p.key5InDose       = emu_cfg::P15_KEY5_IN_DOSE;
   p.key5InIdle       = emu_cfg::P16_KEY5_IN_IDLE;
-  p.key1InDelivery   = emu_cfg::P17_KEY1_IN_DELIVERY;
+  p.doseKeyInDelivery = emu_cfg::P17_DOSE_KEY_IN_DELIVERY;
+  p.otherKeyInDose   = emu_cfg::P32_OTHER_DOSE_KEY_IN_DOSE;
+  p.key5RestartsAfterCutoff = emu_cfg::P33_KEY5_RESTARTS_AFTER_OWN_CUTOFF;
   p.lpFilterMs       = emu_cfg::P20_T_LP_FILTER_MS;
   p.refillMaxMs      = emu_cfg::P21_T_REFILL_MAX_MS;
   p.refillInDelivery = emu_cfg::P23_REFILL_IN_DELIVERY;
@@ -95,10 +97,9 @@ EmulatorController::EmulatorController()
       region_(REGION_BOOT), g1_(G1_IDLE), lvl_(LVL_OK),
       latestUs_(0), usValid_(false),
       tBoot_(0), tOn_(0), tRefill_(0), tLastPulse_(0), n_(0), doserChecked_(false),
-      k1PressedAt_(0), k2PressedAt_(0), k1HoldLogged_(false), k2HoldLogged_(false),
+      doseKey_(0), cutWasCont_(false), holdLogged_(0),
       outEv1_(false), outEvl_(false), outPm_(false), lastCause_(CAUSE_NONE) {
-  k1_.reset(false, 0);
-  k2_.reset(false, 0);
+  for (uint8_t i = 0; i < 5; i++) { key_[i].reset(false, 0); keyPressedAt_[i] = 0; }
   lp_.reset(false, 0);
   pf_.reset();
 }
@@ -129,8 +130,9 @@ void EmulatorController::begin(uint32_t nowMs, const EmuParams& params, EmuLogFn
   region_ = REGION_BOOT;
   g1_ = G1_IDLE;
   lvl_ = LVL_OK;
-  k1_.reset(false, nowMs);
-  k2_.reset(false, nowMs);
+  for (uint8_t i = 0; i < 5; i++) { key_[i].reset(false, nowMs); keyPressedAt_[i] = nowMs; }
+  holdLogged_ = 0;
+  doseKey_ = 0;
   lp_.reset(false, nowMs);  // "The level reads DRY until the first stable reading" (BC-1 4.3)
   pf_.reset();
   usValid_ = false;
@@ -138,8 +140,6 @@ void EmulatorController::begin(uint32_t nowMs, const EmuParams& params, EmuLogFn
   tOn_ = tRefill_ = tLastPulse_ = nowMs;
   n_ = 0;
   doserChecked_ = false;
-  k1PressedAt_ = k2PressedAt_ = nowMs;
-  k1HoldLogged_ = k2HoldLogged_ = false;
   outEv1_ = outEvl_ = outPm_ = false;
   lastCause_ = CAUSE_NONE;
   emit(EV_BOOT, CAUSE_X3_RESET, 0, ACT_NONE, MODE_NONE, 0);  // T41: cause X3 is logged on the boot banner
@@ -151,21 +151,25 @@ void EmulatorController::onS03Edge(uint32_t tUs, bool pulseLevel) {
   pf_.edge(tUs, pulseLevel, p_.pulseMinIdleMs * 1000UL, p_.pulseMinPulseMs * 1000UL);
 }
 
-void EmulatorController::startDelivery(uint32_t now, EmuMode mode) {
+void EmulatorController::startDelivery(uint32_t now, EmuMode mode, uint8_t key) {
+  doseKey_ = (mode == MODE_DOSE) ? key : 0;
   g1_ = (mode == MODE_DOSE) ? G1_ONSET : G1_CONT;  // T20/T21/T22 (dose), T32 (continuous)
   tOn_ = now;
   n_ = 0;  // I5: n restarts at 0 at every onset
   doserChecked_ = false;
   tLastPulse_ = now;
-  emit(EV_DLV_ON, CAUSE_NONE, 0, ACT_NONE, mode, 0);
+  emit(EV_DLV_ON, CAUSE_NONE, key, ACT_NONE, mode, 0);
 }
 
 // Common end of a delivery: T26, T28, T30, T30c, T31, T25 (P10 = STOP). EV1 OFF; PM follows via the output equation (T38).
-void EmulatorController::endDelivery(uint32_t now, G1State next, EmuEvent ev, EmuCause cause, uint8_t mode) {
+void EmulatorController::endDelivery(uint32_t now, G1State next, EmuEvent ev, EmuCause cause, uint8_t mode, uint8_t stopKey) {
   (void)now;
   g1_ = next;
   lastCause_ = cause;
-  emit(ev, cause, 0, ACT_NONE, mode, 0);  // carries n_ (the pulse count at the end)
+  // carries n_ (the pulse count at the end) and the key that ended it: a dose key press, else the dose key that started it
+  emit(ev, cause, stopKey ? stopKey : doseKey_, ACT_NONE, mode, 0);
+  doseKey_ = 0;
+  cutWasCont_ = (mode == MODE_CONT);
 }
 
 // T12 / T36: refill limit -> HALT. EV1, EVL, PM OFF. Only a reset recovers (T13, P22, E20, E07).
@@ -174,6 +178,7 @@ void EmulatorController::haltLevelError(uint32_t now) {
   if (!delivering(g1_)) n_ = 0;
   region_ = REGION_HALT;
   g1_ = G1_IDLE;
+  doseKey_ = 0;
   lastCause_ = CAUSE_C4_LEVEL_ERR;
   emit(EV_LEVEL_ERR, CAUSE_C4_LEVEL_ERR, 0, ACT_NONE, MODE_NONE, 0);
 }
@@ -202,11 +207,11 @@ void EmulatorController::onPulse(uint32_t now) {
   switch (g1_) {
     case G1_ONSET:
     case G1_DOSE:
-      if (n_ >= p_.dosePulses) endDelivery(now, G1_IDLE, EV_DOSE_DONE, CAUSE_C1_DOSE_DONE, MODE_DOSE);  // T26, C1
+      if (n_ >= doseTarget()) endDelivery(now, G1_IDLE, EV_DOSE_DONE, CAUSE_C1_DOSE_DONE, MODE_DOSE);  // T26, C1
       break;
     case G1_NOFLOW:
       // T29: P11 = IGNORE keeps the delivery running; P11 = COUNT lets late flow finish the dose (pending U5).
-      if (p_.latePulses == emu_cfg::LATE_PULSES_COUNT && n_ >= p_.dosePulses)
+      if (p_.latePulses == emu_cfg::LATE_PULSES_COUNT && n_ >= doseTarget())
         endDelivery(now, G1_IDLE, EV_DOSE_DONE, CAUSE_C1_DOSE_DONE, MODE_DOSE);
       break;
     default:  // G1_CONT: counts for the log only (T23, T33)
@@ -214,17 +219,21 @@ void EmulatorController::onPulse(uint32_t now) {
   }
 }
 
-// S02 (G1 key 5 = continuous key by family convention R01; dashboard "Stop"). T30, T30c, T32, T34.
+// Key 5, S02 (the manual/continuous key; dashboard "Stop"). T30, T30c, T32, T34.
 void EmulatorController::onKey5(uint32_t now) {
   switch (g1_) {
-    case G1_ERRLATCH:  // T34 / P19: consumed as an acknowledgement
+    case G1_ERRLATCH:  // T34 / P19: consumed as an acknowledgement; P33: after key 5's own cut-off it also restarts the water
       g1_ = G1_IDLE;
       emit(EV_KEY, CAUSE_NONE, 5, ACT_ACK, MODE_NONE, 0);
+      if (cutWasCont_ && p_.key5RestartsAfterCutoff && p_.key5InIdle == emu_cfg::KEY5_IDLE_START_CONTINUOUS) {
+        emit(EV_KEY, CAUSE_NONE, 5, ACT_START_CONT, MODE_NONE, 0);
+        startDelivery(now, MODE_CONT, 5);
+      }
       break;
     case G1_IDLE:      // T32 / P16
       if (p_.key5InIdle == emu_cfg::KEY5_IDLE_START_CONTINUOUS) {
         emit(EV_KEY, CAUSE_NONE, 5, ACT_START_CONT, MODE_NONE, 0);
-        startDelivery(now, MODE_CONT);
+        startDelivery(now, MODE_CONT, 5);
       } else {
         emit(EV_KEY, CAUSE_NONE, 5, ACT_IGNORE, MODE_NONE, 0);
       }
@@ -248,25 +257,28 @@ void EmulatorController::onKey5(uint32_t now) {
   }
 }
 
-// S01 (G1 key 1, a dose key). T20-T22, T31, T34.
-void EmulatorController::onKey1(uint32_t now) {
+// Dose keys 1..4. T20-T22, T31, T34 (BC-1 defined them for key 1; BC-2 r1 applies them to all four).
+void EmulatorController::onDoseKey(uint32_t now, uint8_t key) {
   switch (g1_) {
     case G1_ERRLATCH:  // T34 / P19
       g1_ = G1_IDLE;
-      emit(EV_KEY, CAUSE_NONE, 1, ACT_ACK, MODE_NONE, 0);
+      emit(EV_KEY, CAUSE_NONE, key, ACT_ACK, MODE_NONE, 0);
       break;
     case G1_IDLE:      // T20 (T21 during refill, T22 cold/probe missing: P24, P25 allow the start)
-      emit(EV_KEY, CAUSE_NONE, 1, ACT_START, MODE_NONE, 0);
-      startDelivery(now, MODE_DOSE);
+      emit(EV_KEY, CAUSE_NONE, key, ACT_START, MODE_NONE, 0);
+      startDelivery(now, MODE_DOSE, key);
       break;
-    default:           // T31 / P17: a second press in any delivering state
-      if (p_.key1InDelivery == emu_cfg::KEY_STOP) {
-        emit(EV_KEY, CAUSE_NONE, 1, ACT_STOP, g1_ == G1_CONT ? MODE_CONT : MODE_DOSE, 0);
-        endDelivery(now, G1_IDLE, EV_STOP_B1, CAUSE_X2_STOP_B1, g1_ == G1_CONT ? MODE_CONT : MODE_DOSE);
+    default: {         // T31: P17 for the key that started the dose (and in continuous), P32 for another dose key
+      const uint8_t mode = (g1_ == G1_CONT) ? MODE_CONT : MODE_DOSE;
+      const uint8_t rule = (g1_ == G1_CONT || key == doseKey_) ? p_.doseKeyInDelivery : p_.otherKeyInDose;
+      if (rule == emu_cfg::KEY_STOP) {
+        emit(EV_KEY, CAUSE_NONE, key, ACT_STOP, mode, 0);
+        endDelivery(now, G1_IDLE, EV_STOP_DOSE_KEY, CAUSE_X2_STOP_DOSE_KEY, mode, key);
       } else {
-        emit(EV_KEY, CAUSE_NONE, 1, ACT_IGNORE, g1_ == G1_CONT ? MODE_CONT : MODE_DOSE, 0);
+        emit(EV_KEY, CAUSE_NONE, key, ACT_IGNORE, mode, 0);
       }
       break;
+    }
   }
 }
 
@@ -287,32 +299,32 @@ void EmulatorController::computeOutputs(uint32_t now) {
 }
 
 // One evaluation, BC-1 section 4.4:
-//   1 sample and condition; 2 timers (refill, delivery, doser window); 3 accepted pulses; 4 level; 5 keys (S02 before S01); 6 outputs.
-void EmulatorController::update(uint32_t nowMs, uint32_t nowUs, bool s01Pressed, bool s02Pressed, bool s04Wet) {
+//   1 sample and condition; 2 timers (refill, delivery, doser window); 3 accepted pulses; 4 level; 5 keys (key 5 before 1..4); 6 outputs.
+void EmulatorController::update(uint32_t nowMs, uint32_t nowUs, uint8_t keys, bool s04Wet) {
   nowMs_ = nowMs;
   lastCause_ = CAUSE_NONE;
 
   // ---- 1. sample and condition every input -------------------------------------------------
   if (!usValid_) { latestUs_ = nowUs; usValid_ = true; }
   else if ((int32_t)(nowUs - latestUs_) > 0) latestUs_ = nowUs;  // never poll earlier than an already-seen edge
-  const int8_t e1 = k1_.sample(s01Pressed, nowMs, p_.keyDebounceMs);  // P02
-  const int8_t e2 = k2_.sample(s02Pressed, nowMs, p_.keyDebounceMs);
+  uint8_t pressed = 0;  // keys newly accepted as PRESSED in this evaluation
+  for (uint8_t k = 1; k <= 5; k++) {
+    if (key_[k - 1].sample((keys & keyBit(k)) != 0, nowMs, p_.keyDebounceMs) > 0) {  // P02
+      pressed |= keyBit(k);
+      keyPressedAt_[k - 1] = nowMs;
+      holdLogged_ &= (uint8_t)~keyBit(k);
+    }
+  }
   lp_.sample(s04Wet, nowMs, p_.lpFilterMs);                            // P20; the filtered state is read in step 4
   pf_.poll(latestUs_, p_.pulseMinIdleMs * 1000UL, p_.pulseMinPulseMs * 1000UL);
-  bool press1 = (e1 > 0);
-  bool press2 = (e2 > 0);
   uint16_t pulses = pf_.takeAccepted();
-  if (press1) { k1PressedAt_ = nowMs; k1HoldLogged_ = false; }
-  if (press2) { k2PressedAt_ = nowMs; k2HoldLogged_ = false; }
 
   // T42 / P31: a key held PRESSED for P31 logs KEY_HOLD once (log only; programming is not emulated).
-  if (k1_.stable() && !k1HoldLogged_ && elapsedAtLeast(nowMs, k1PressedAt_, p_.keyHoldMs)) {
-    k1HoldLogged_ = true;
-    emit(EV_KEY_HOLD, CAUSE_NONE, 1, ACT_NONE, MODE_NONE, 0);
-  }
-  if (k2_.stable() && !k2HoldLogged_ && elapsedAtLeast(nowMs, k2PressedAt_, p_.keyHoldMs)) {
-    k2HoldLogged_ = true;
-    emit(EV_KEY_HOLD, CAUSE_NONE, 5, ACT_NONE, MODE_NONE, 0);
+  for (uint8_t k = 1; k <= 5; k++) {
+    if (key_[k - 1].stable() && !(holdLogged_ & keyBit(k)) && elapsedAtLeast(nowMs, keyPressedAt_[k - 1], p_.keyHoldMs)) {
+      holdLogged_ |= keyBit(k);
+      emit(EV_KEY_HOLD, CAUSE_NONE, k, ACT_NONE, MODE_NONE, 0);
+    }
   }
 
   // ---- BOOT: T02 ignore everything until P01; T03/T04 at t = P01 ----------------------------
@@ -382,12 +394,13 @@ void EmulatorController::update(uint32_t nowMs, uint32_t nowUs, bool s01Pressed,
     emit(EV_REFILL_OFF, CAUSE_NONE, 0, ACT_NONE, MODE_NONE, 0);
   }
 
-  // ---- 5. keys: S02 before S01; both newly accepted -> only S02 (P18, T40) ---------------------
-  if (press2) {
-    onKey5(nowMs);
-    if (press1) emit(EV_KEY, CAUSE_NONE, 1, ACT_IGNORE, MODE_NONE, 0);  // tie rule, key 1 dropped
-  } else if (press1) {
-    onKey1(nowMs);
+  // ---- 5. keys: only one per evaluation, key 5 first, then the lowest dose key (P18, T40) ----------
+  bool taken = false;
+  if (pressed & keyBit(5)) { onKey5(nowMs); taken = true; }
+  for (uint8_t k = 1; k <= 4; k++) {
+    if (!(pressed & keyBit(k))) continue;
+    if (taken) emit(EV_KEY, CAUSE_NONE, k, ACT_IGNORE, MODE_NONE, 0);  // tie rule, dropped
+    else { onDoseKey(nowMs, k); taken = true; }
   }
 
   // ---- 6. compute the outputs (I2: once per evaluation), write the ones that changed, log --------

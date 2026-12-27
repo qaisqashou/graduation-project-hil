@@ -1,4 +1,4 @@
-// replay.h -- host replay harness for the Aurelia emulator controller (BC-1 r1.1 worked examples).
+// replay.h -- host replay harness for the Aurelia emulator controller (BC-1 r1.1 worked examples, BC-2 r1 keys 1-5).
 // Host-only (uses the STL). Compiles the SAME controller source the sketch uses.
 //
 // The harness steps a 1 ms test clock. At each tick it sets the raw inputs from timestamped development input
@@ -36,17 +36,18 @@ static const int PM = 0, EV1 = 1, EVL = 2;
 class Sim {
  public:
   Sim() : p(emu::EmuParams::defaults()), pre(3000), endT(1000), ms0(123456u), us0(7890123u),
-          prevOut{false, false, false} {}
+          prevOut{false, false, false} {
+    p.dosePulses[0] = 150;   // the BC-1 worked examples are written for a 150-pulse key 1; BC-2 tests set their own
+  }
 
   emu::EmuParams p;
   int pre, endT;
   uint32_t ms0, us0;                    // clock origin at tick s = -pre
-  std::vector<Iv> k1, k2, dry;          // S01 closed, S02 closed, S04 DRY (default WET)
+  std::vector<Iv> key[5], dry;          // key[k-1] = key k closed; S04 DRY (default WET)
   std::vector<Train> trains;
   std::vector<Forced> forced;
   std::vector<int> resets;              // emulator resets at these scenario times (T41)
   bool dryAlways = false;               // S04 DRY for the whole run (boot scenarios)
-  bool k1Always = false, k2Always = false;
 
   emu::EmulatorController ctrl;
   std::vector<OutEdge> edges;
@@ -63,8 +64,9 @@ class Sim {
     Train t; t.t0 = t0; t.period = period; t.count = count; t.gated = gated; t.dead = false;
     trains.push_back(t);
   }
-  void press1(int a, int b) { Iv v = {a, b}; k1.push_back(v); }
-  void press2(int a, int b) { Iv v = {a, b}; k2.push_back(v); }
+  void press(int k, int a, int b) { Iv v = {a, b}; key[k - 1].push_back(v); }
+  void press1(int a, int b) { press(1, a, b); }   // S01 = key 1
+  void press2(int a, int b) { press(5, a, b); }   // S02 = key 5
   void dryIv(int a, int b) { Iv v = {a, b}; dry.push_back(v); }
   void force(int a, int b, bool pulse) { Forced f = {a, b, pulse}; forced.push_back(f); }
 
@@ -83,7 +85,9 @@ class Sim {
       const bool raw = rawPulse(s);
       if (raw != prevRaw) { ctrl.onS03Edge(us, raw); prevRaw = raw; }
       curS_ = s;
-      ctrl.update(ms, us, in(k1, s) || k1Always, in(k2, s) || k2Always, !(in(dry, s) || dryAlways));
+      uint8_t keys = 0;
+      for (uint8_t k = 1; k <= 5; k++) if (in(key[k - 1], s)) keys |= emu::keyBit(k);
+      ctrl.update(ms, us, keys, !(in(dry, s) || dryAlways));
       noteOut(s);
     }
   }
@@ -168,7 +172,7 @@ static inline const char* causeName(unsigned c) {
     case emu::CAUSE_C3_DOSER_STOP: return "C3 DOSER_STOP (controller, doser window)";
     case emu::CAUSE_C4_LEVEL_ERR: return "C4 LEVEL_ERR (fault, refill 90 s)";
     case emu::CAUSE_X1_STOP_B5: return "X1 STOP_B5 (dashboard Stop = S02)";
-    case emu::CAUSE_X2_STOP_B1: return "X2 STOP_B1 (second S01 press)";
+    case emu::CAUSE_X2_STOP_DOSE_KEY: return "X2 STOP_DOSE_KEY (dose key pressed again)";
     case emu::CAUSE_X3_RESET: return "X3 RESET";
     default: return "none";
   }
