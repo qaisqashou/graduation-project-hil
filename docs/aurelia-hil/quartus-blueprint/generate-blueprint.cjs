@@ -209,16 +209,16 @@ const mega = overview.add(box('Arduino_Mega', 'mega_controller', 480, 224, 360, 
     port('D2_TEMP_COLD', 'right', 96, 'output'), port('D3_TEMP_HOT', 'right', 144, 'output'),
     port('D4_LEVEL_FULL', 'right', 192, 'output'), port('D5_FLOW_G1', 'right', 544, 'output'),
     port('D6_FLOW_G2', 'right', 592, 'output'), port('D22_SENSE_EV1', 'right', 976, 'input'),
-    port('D23_SENSE_EV2', 'right', 1024, 'input'), port('D26_SENSE_PM', 'right', 1072, 'input'),
+    port('D27_SENSE_HEATER', 'right', 1024, 'input'), port('D26_SENSE_PM', 'right', 1072, 'input'),
     port('D24_SENSE_EVL', 'right', 1120, 'input'), port('D25_SENSE_EVHW', 'right', 1168, 'input'),
-    port('D27_OPTIONAL', 'right', 1264, 'input'),
+    port('D23_UNWIRED', 'right', 1264, 'input'),
     ...buttonMapping.map((button, i) => port(buttonArduinoPort(button), 'right', 1536 + i * 48, 'output'))], [
     note('DIGITAL OUTPUTS -> RELAYS', 32, 56, 10, true),
     note('Never enable D2 + D3 together.', 32, 248), note('Normalize module active level.', 32, 280),
     note('DIGITAL OUTPUTS -> PULSES', 32, 488, 10, true),
     note('Good flow: regular pulses.', 32, 672), note('No flow: stop pulses.', 32, 704),
     note('DIGITAL INPUTS <- DETECTORS', 32, 920, 10, true),
-    note('D27: unwired in first build.', 32, 1304), note('Power / logic GND: sheet 3.', 32, 1336),
+    note('D23: unwired.', 32, 1304), note('Power / logic GND: sheet 3.', 32, 1336),
     note('BUTTON OUTPUTS -> RELAYS', 32, 1456, 10, true),
     note('D30-D40: relay IN4-IN14.', 32, 2064),
     note('Momentary press; default released.', 32, 2096),
@@ -241,14 +241,14 @@ const pc = overview.add(box('PC817_Module_2CH', 'flow_emulator', 1080, 688, 440,
     note('CH1: P26-P25; CH2: P23-P22', 32, 320),
   ], true));
 const detector = overview.add(box('AC_Detector_5CH', 'output_telemetry', 1080, 1120, 440, 464,
-  [port('SO5_EV1', 'left', 80, 'output'), port('SO4_EV2', 'left', 128, 'output'),
+  [port('SO5_EV1', 'left', 80, 'output'), port('SO4_HEATER', 'left', 128, 'output'),
     port('SO3_PM', 'left', 176, 'output'), port('SO2_EVL', 'left', 224, 'output'),
     port('SO1_EVHW', 'left', 272, 'output'), port('L5_EV1', 'right', 80),
-    port('L4_EV2', 'right', 128), port('L3_PM', 'right', 176),
+    port('L4_HEATER', 'right', 128), port('L3_PM', 'right', 176),
     port('L2_EVL', 'right', 224), port('L1_EVHW', 'right', 272),
     port('N_ALL_CHANNELS', 'right', 320)], [
     note('LOGIC OUTPUTS', 32, 52, 8, true), note('220/230 VAC INPUTS', 248, 52, 8, true),
-    note('As built: L1-L5 <- P7,P6,P5,P2,P1; N1-N5 -> main N.', 32, 368),
+    note('As built: L1-L5 <- P7,P6,P5,P10,P1; N1-N5 -> main N.', 32, 368),
     note('Rated isolation required; read-only.', 32, 400),
   ], true));
 const buttonBank = overview.add(box('Relay_16CH_CH4_to_CH14', 'button_contacts', 1080, 1680, 440, 704,
@@ -265,7 +265,7 @@ const board = overview.add(box('Aurelia_Board_04900714', 'board_under_test', 180
     port('P26_DOS1', 'left', 544, 'input'), port('P25_GND1', 'left', 592),
     port('P23_DOS2', 'left', 640, 'input'), port('P22_GND2', 'left', 688),
     port('P27_FLOW_SUPPLY_UNUSED', 'left', 736), port('P1_EV1', 'left', 976, 'output'),
-    port('P2_EV2', 'left', 1024, 'output'), port('P5_PM', 'left', 1072, 'output'),
+    port('P10_ON_OFF', 'left', 1024, 'output'), port('P5_PM', 'left', 1072, 'output'),
     port('P6_EVL', 'left', 1120, 'output'), port('P7_EVHW', 'left', 1168, 'output'),
     port('NEUTRAL', 'left', 1216),
     ...buttonMatrixPins.map((pin, i) => port(pin.name, 'left', 1536 + i * 48))], [
@@ -296,7 +296,7 @@ for (const [from, to] of [['P26_DOS1', 'P26_DOS1'], ['P25_GND1', 'P25_GND1'], ['
 }
 const acMapping = [
   ['SO5_EV1', 'D22_SENSE_EV1', 'L5_EV1', 'P1_EV1'],
-  ['SO4_EV2', 'D23_SENSE_EV2', 'L4_EV2', 'P2_EV2'],
+  ['SO4_HEATER', 'D27_SENSE_HEATER', 'L4_HEATER', 'P10_ON_OFF'],
   ['SO3_PM', 'D26_SENSE_PM', 'L3_PM', 'P5_PM'],
   ['SO2_EVL', 'D24_SENSE_EVL', 'L2_EVL', 'P6_EVL'],
   ['SO1_EVHW', 'D25_SENSE_EVHW', 'L1_EVHW', 'P7_EVHW'],
@@ -312,7 +312,7 @@ for (const button of buttonMapping) {
 for (const pin of buttonMatrixPins) overview.connect(buttonBank, pin.name, board, pin.name);
 overview.label('SIGNAL DIRECTION: Arduino -> relay/PC817 -> board inputs; board AC outputs -> detector -> Arduino.', 64, 2448, 11, true);
 overview.label('Dashed lines represent isolation. BTN20 means the separate 20-pin button ribbon, not the AC-output connector.', 64, 2488, 11);
-overview.label('Optional D27 / SO6 is unwired. One 16CH relay board: IN1-IN3 sensors, IN4-IN14 buttons, IN15-IN16 spare.', 64, 2528, 11);
+overview.label('Mega D23 and detector SO6-SO8 are unwired. One 16CH relay board: IN1-IN3 sensors, IN4-IN14 buttons, IN15-IN16 spare.', 64, 2528, 11);
 overview.label('Sheet 2: sensor contacts. Sheet 3: power. Sheet 4: all 11 button COM/NO pairs. Wiring authority: document 20.', 64, 2568, 11);
 overview.label('Physical button mapping follows document 15. Firmware/dashboard button commands are not implemented by this drawing.', 64, 2608, 11);
 

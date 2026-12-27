@@ -56,7 +56,7 @@ Dashboard (Pi) --USB-- HIL Mega --D30/D34/D4--> 16-ch relay CH4/CH8/CH3 ==dry co
                           |
                           +<--D26/D22/D24-- adapter opto U1/U2/U3 transistors <==isolated== EMULATOR D8/D9/D10 (LED side)
 
-AC detector: SO1-SO5 leads lifted from Mega D25/D24/D26/D23/D22 (stage BYPASSED); AC side de-energized.
+AC detector: SO1-SO5 leads lifted from Mega D25/D24/D26/D27/D22 (stage BYPASSED); AC side de-energized.
 Aurelia: mains removed; BTN20 and Inputs (13-27) harness moved to the emulator adapter.
 817 Module: CH1 and CH2 input-G/output-G jumpers OFF (DP6).
 ```
@@ -247,7 +247,7 @@ Reserve / no-bind: RSV-01 flow G2 (D3), RSV-02 EV2 (D11), RSV-03 EVHW (D12), RSV
 | Stage | In emulator runs | Consequence for comparison |
 |---|---|---|
 | AC detector CH3, CH5, CH2 (L3/L5/L2 inputs, optos, filtering, SO stage) | **BYPASSED**, not tested | Detector latency and 50 Hz ripple, its response to the 156–166 VAC unloaded OFF leakage [M], and its active level are not exercised. The leakage may explain idle `pm = 1` (E17, I-4). The substitute switches within microseconds. |
-| AC detector CH1, CH4 | SO leads lifted | `ev2 = 0`, `evhw = 0` mean unbound |
+| AC detector CH1, CH4 | SO leads lifted | `heater = 0`, `evhw = 0` mean unbound. `ev2` has no detector channel and also reads 0. |
 | Relay CH3, CH4, CH8 coil drive and contacts | Exercised | Contacts carry 2.3 mA DC instead of the Aurelia's matrix current or AC LP excitation |
 | 817 Module CH1 | Exercised | Output at 5 V and about 0.1 mA through its 3 kΩ, instead of about 11.4 V into a ~1 kΩ board pull-up. The emulator receives pulses the real board rejected (E12/E18). |
 | Mega flow generation, D22/D24/D26 inputs, dashboard | Exercised, unchanged sketch | Mega must run `2f03029` or later (check B9) |
@@ -346,6 +346,7 @@ DP1–DP6, with actions and restore checks, are in [06 §6](06_two_arduino_wirin
 
 | Revision | Date | Change |
 |---|---|---|
+| A1.1 correction | 2026-12-27 | Detector SO4 goes to Mega D27 (Heater Enable, Outputs pin 10), so its lead is lifted from D27 and returned there. No emulator pin changed. |
 | A0 | 2026-11-27 | Draft, pre-reconciliation: electrical feasibility, proposed binding, bypass, contention/backfeed, checks C1–C10 and B0–B9. |
 | A1.1 | 2026-11-27 | **Board selected by the user**: V1 = Uno-compatible clone, ATmega328P SMD, `arduino:avr:uno`. V2 kept as the alternative; V4 not used. Added clone notes in §3: CH340 enumeration (VID:PID 1A86:7523 typical), identifying the board versus the HIL Mega before any upload, wrong-board protection, DTR auto-reset, and resonator clock ±0.5 % measured by B10. CH340 and resonator are inferred from the photo, to confirm. Pairs SIG-1 r2.1. **No pin, level or part changed.** |
 | A1 | 2026-11-27 | Reconciled with SIG-1 r1/r2 and BC-1 r1. S08 in scope. S02 bound to CH8 = BTN20 1/7 with X2 open (gate C1b), and S02 described as the continuous key (R01). One S03 threshold (2 ms/2 ms). S03 re-selected from 10 kΩ to **47 kΩ with `INPUT`** after E14/E15 and R09 showed a 3 kΩ series collector resistor; computed V_LOW 0.42 V / 0.53 V worst, V_HIGH ≥ 4.70 V, rise ≤ 0.4 ms. **CH1/CH2 jumpers OFF = DP6.** Ground decision extended to module jumpers. Research facts added: JD-VCC backfeed (R13), reset tri-state and 0.5 s bootloader (R14/R15), detector polarity variants (R12). Checks moved to 06 §4–§6. X8 added. Uno R3 kept as the provisional target. |

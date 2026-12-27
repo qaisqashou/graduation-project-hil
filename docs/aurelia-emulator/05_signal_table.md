@@ -63,11 +63,11 @@ Direction is from the controller (emulator) perspective. The "Meaning" and "Logi
 | ID | Signal | HIL-side terminal | Status in SIG-1 r2.1 | Future pin (V1/V2) |
 |---|---|---|---|---|
 | RSV-01 | IN_FLOW_G2 | 817 Module OUT2 / output G beside OUT2 (formerly Inputs 23 / 22) | Leads insulated. The CH2 jumper must also be OFF (DP6). | D3 (INT1 / INT5) |
-| RSV-02 | OUT_EV2 | Mega D23 (detector SO4 lead lifted) | Unbound. Telemetry `ev2 = 0` means unbound. | D11 |
+| RSV-02 | OUT_EV2 | Mega D23 (no detector lead) | Unbound. Telemetry `ev2 = 0` means unbound. | D11 |
 | RSV-03 | OUT_EVHW | Mega D25 (detector SO1 lead lifted) | Unbound | D12 |
 | RSV-04 | G1 B2–B4 | Relay CH5–CH7 → BTN20 commons 12 / 3 / 2 to line 5 | Unbound in SIG-1 r2.1. **Bound to A2-A4 in SIG-1 r3**, see [08](08_group1_five_buttons.md#3-wiring-to-add). | A2–A4 as scanned commons |
 | RSV-05 | G2 B1–B5, HW key | CH9–CH14 → BTN20 16 / 18 / 17 / 13 | Unbound | V2 only |
-| RSV-06 | Heater demand | Mega D27 (unwired) | Unbound | — |
+| RSV-06 | Heater Enable (`ON/OFF`) | Mega D27 (detector SO4 lead lifted) | Unbound. Telemetry `heater = 0` means unbound. | — |
 | — | Never used on the emulator | D0 / D1 (USB serial, EMU-LOG), D13 (bootloader LED blink) | Reserved | — |
 
 ## 4. Firmware binding block (SIG-1 r2.1)
@@ -126,7 +126,7 @@ None of these has been performed yet. The checks are defined in [06_two_arduino_
 |---|---|---|
 | G1 | C1b passes (COM8 → BTN20 pos 1, NO8 → pos 7) | Closes X2. Otherwise S02 would be G1 key 4. |
 | G2 | C4: 817 Module input G ↔ output G reads OL on CH1 and CH2 (jumpers OFF, DP6) | Keeps GND-E and GND-M separate. In real runs it also keeps Aurelia GND1/GND2 off Mega GND. |
-| G3 | C6: detector SO1–SO5 leads lifted from D25/D24/D26/D23/D22 | Gives each Mega input a single defined source |
+| G3 | C6: detector SO1–SO5 leads lifted from D25/D24/D26/D27/D22 | Gives each Mega input a single defined source |
 | G4 | C8 and C10: no GND-E ↔ GND-M or GND-E ↔ machine-neutral path through the adapter | Ground decision (A1 §4) |
 | G5 | B0: < 1 VAC across detector L–N screws with mains unplugged | No mains in an emulator run |
 
@@ -134,6 +134,7 @@ None of these has been performed yet. The checks are defined in [06_two_arduino_
 
 | Version | Date | Change |
 |---|---|---|
+| SIG-1 r3 correction | 2026-12-27 | RSV-02, RSV-06 and G3: detector SO4 goes to Mega D27 (Heater Enable). No emulator pin changed. |
 | SIG-1 r3 | 2026-12-26 | Five Group 1 buttons. Added S11–S13 on A2–A4 (former RSV-04). S01 is the shared line for keys 1–4. S09 is scanned instead of steadily LOW. No existing pin moved. The binding block in section 4 is still the r2.1 text; the current one is in `EmulatorConfig.h` part 2. |
 | SIG-1 r2.1 | 2026-11-27 | **Board model confirmed by the user**: V1 = Uno-compatible clone, ATmega328P (SMD), `arduino:avr:uno`; CH340G and resonator clock inferred from the photo, to confirm. Decision 6, column headers, the §4 heading and the binding-block comments updated, with `SIG_TABLE_VERSION "SIG-1 r2.1"`. Pairs BC-1 r1 + adapter A1.1. **No pin, level, part or gate changed.** |
 | SIG-1 r2 | 2026-11-27 | Pairs **BC-1 r1 + adapter A1**. Meaning cells updated from BC-1 r1 §2: S01 is a dose key; S02 is G1 key 5 = continuous-coffee key by family convention (R01, BTN20 1↔7 mapping inferred), with the dashboard label "Stop" / `btn_index 4` kept separate; S03 is open-collector class (R08, I-1); S06 = S07 OR S08; S09 tri-state in reset (R15). Binding block version string `SIG-1 r2`. **No pin, level, part or gate changed.** Terminal schedule now in 06_two_arduino_wiring.md. |

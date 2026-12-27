@@ -79,7 +79,7 @@
 <line x1="840" y1="1200" x2="824" y2="1200" stroke="#454b50" stroke-width="1.5" />
 <text x="714" y="1202.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D22_SENSE_EV1</text>
 <line x1="840" y1="1248" x2="824" y2="1248" stroke="#454b50" stroke-width="1.5" />
-<text x="714" y="1250.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D23_SENSE_EV2</text>
+<text x="692" y="1250.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D27_SENSE_HEATER</text>
 <line x1="840" y1="1296" x2="824" y2="1296" stroke="#454b50" stroke-width="1.5" />
 <text x="721" y="1298.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D26_SENSE_PM</text>
 <line x1="840" y1="1344" x2="824" y2="1344" stroke="#454b50" stroke-width="1.5" />
@@ -87,7 +87,7 @@
 <line x1="840" y1="1392" x2="824" y2="1392" stroke="#454b50" stroke-width="1.5" />
 <text x="707" y="1394.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D25_SENSE_EVHW</text>
 <line x1="840" y1="1488" x2="824" y2="1488" stroke="#454b50" stroke-width="1.5" />
-<text x="721" y="1490.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D27_OPTIONAL</text>
+<text x="728" y="1490.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D23_UNWIRED</text>
 <line x1="840" y1="1760" x2="824" y2="1760" stroke="#454b50" stroke-width="1.5" />
 <text x="743" y="1762.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D30_G1_B1</text>
 <line x1="840" y1="1808" x2="824" y2="1808" stroke="#454b50" stroke-width="1.5" />
@@ -117,7 +117,7 @@
 <text x="512" y="906.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Good flow: regular pulses.</text>
 <text x="512" y="938.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">No flow: stop pulses.</text>
 <text x="512" y="1157" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">DIGITAL INPUTS &lt;- DETECTORS</text>
-<text x="512" y="1538.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D27: unwired in first build.</text>
+<text x="512" y="1538.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D23: unwired.</text>
 <text x="512" y="1570.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Power / logic GND: sheet 3.</text>
 <text x="512" y="1693" font-family="Arial, sans-serif" font-size="13.33" font-weight="700" fill="#24292d">BUTTON OUTPUTS -&gt; RELAYS</text>
 <text x="512" y="2298.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">D30-D40: relay IN4-IN14.</text>
@@ -179,7 +179,7 @@
 <line x1="1080" y1="1200" x2="1096" y2="1200" stroke="#454b50" stroke-width="1.5" />
 <text x="1112" y="1202.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">SO5_EV1</text>
 <line x1="1080" y1="1248" x2="1096" y2="1248" stroke="#454b50" stroke-width="1.5" />
-<text x="1112" y="1250.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">SO4_EV2</text>
+<text x="1112" y="1250.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">SO4_HEATER</text>
 <line x1="1080" y1="1296" x2="1096" y2="1296" stroke="#454b50" stroke-width="1.5" />
 <text x="1112" y="1298.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">SO3_PM</text>
 <line x1="1080" y1="1344" x2="1096" y2="1344" stroke="#454b50" stroke-width="1.5" />
@@ -189,7 +189,7 @@
 <line x1="1520" y1="1200" x2="1504" y2="1200" stroke="#454b50" stroke-width="1.5" />
 <text x="1444" y="1202.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">L5_EV1</text>
 <line x1="1520" y1="1248" x2="1504" y2="1248" stroke="#454b50" stroke-width="1.5" />
-<text x="1444" y="1250.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">L4_EV2</text>
+<text x="1423" y="1250.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">L4_HEATER</text>
 <line x1="1520" y1="1296" x2="1504" y2="1296" stroke="#454b50" stroke-width="1.5" />
 <text x="1452" y="1298.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">L3_PM</text>
 <line x1="1520" y1="1344" x2="1504" y2="1344" stroke="#454b50" stroke-width="1.5" />
@@ -200,7 +200,7 @@
 <text x="1387" y="1442.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">N_ALL_CHANNELS</text>
 <text x="1112" y="1182.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="700" fill="#24292d">LOGIC OUTPUTS</text>
 <text x="1328" y="1182.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="700" fill="#24292d">220/230 VAC INPUTS</text>
-<text x="1112" y="1498.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">As built: L1-L5 &lt;- P7,P6,P5,P2,P1; N1-N5 -&gt; main N.</text>
+<text x="1112" y="1498.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">As built: L1-L5 &lt;- P7,P6,P5,P10,P1; N1-N5 -&gt; main N.</text>
 <text x="1112" y="1530.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">Rated isolation required; read-only.</text>
 <rect x="1096" y="1680" width="408" height="704" fill="white" stroke="#454b50" stroke-width="1.5"/>
 <rect x="1097" y="1681" width="406" height="46" fill="#edf3f3"/>
@@ -281,7 +281,7 @@
 <line x1="1800" y1="1200" x2="1816" y2="1200" stroke="#454b50" stroke-width="1.5" />
 <text x="1832" y="1202.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P1_EV1</text>
 <line x1="1800" y1="1248" x2="1816" y2="1248" stroke="#454b50" stroke-width="1.5" />
-<text x="1832" y="1250.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P2_EV2</text>
+<text x="1832" y="1250.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P10_ON_OFF</text>
 <line x1="1800" y1="1296" x2="1816" y2="1296" stroke="#454b50" stroke-width="1.5" />
 <text x="1832" y="1298.4" font-family="Arial, sans-serif" font-size="10.664" font-weight="400" fill="#24292d">P5_PM</text>
 <line x1="1800" y1="1344" x2="1816" y2="1344" stroke="#454b50" stroke-width="1.5" />
@@ -331,7 +331,7 @@
 <text x="368" y="299.7" font-family="Arial, sans-serif" font-size="11.997" font-weight="400" fill="#24292d">USB serial</text>
 <text x="64" y="2462.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="700" fill="#24292d">SIGNAL DIRECTION: Arduino -&gt; relay/PC817 -&gt; board inputs; board AC outputs -&gt; detector -&gt; Arduino.</text>
 <text x="64" y="2502.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Dashed lines represent isolation. BTN20 means the separate 20-pin button ribbon, not the AC-output connector.</text>
-<text x="64" y="2542.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Optional D27 / SO6 is unwired. One 16CH relay board: IN1-IN3 sensors, IN4-IN14 buttons, IN15-IN16 spare.</text>
+<text x="64" y="2542.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Mega D23 and detector SO6-SO8 are unwired. One 16CH relay board: IN1-IN3 sensors, IN4-IN14 buttons, IN15-IN16 spare.</text>
 <text x="64" y="2582.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Sheet 2: sensor contacts. Sheet 3: power. Sheet 4: all 11 button COM/NO pairs. Wiring authority: document 20.</text>
 <text x="64" y="2622.3" font-family="Arial, sans-serif" font-size="14.663" font-weight="400" fill="#24292d">Physical button mapping follows document 15. Firmware/dashboard button commands are not implemented by this drawing.</text>
 </svg>

@@ -131,7 +131,7 @@ These rows show data that was found in the PDFs after checking `docs/references/
 |---|---|
 | Board | Sticker confirms 04900714, AVR4VIP-220V, Rel. 6.3. |
 | Pump | **Open.** The dashboard and AC detector LED stay ON. See [pump evidence](10_test_scenarios_and_fault_injection.md#pump-evidence). |
-| Brew, refill and hot water | Both groups, refill and hot water operate according to the user. EV1, EV2, EVL and EVHW have separate detector channels. |
+| Brew, refill and hot water | Both groups, refill and hot water operate according to the user. EV1, EVL, EVHW and PM have separate detector channels. EV2 is not connected to the detector. |
 | Sensor inputs | The rig emulates level, temperature and flow. Pressure is modeled. The heater input on D27 is assigned to detector channel 4. No bench reading is recorded. |
 
 <details>

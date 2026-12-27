@@ -33,12 +33,12 @@
 <text x="1184" y="406" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">SO3</text>
 <text x="1364" y="406" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">D26</text>
 <rect x="48" y="424" width="1504" height="50" rx="8" fill="#edf3fa"/>
-<text x="64" y="458" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Pin 2</text>
-<text x="314" y="458" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Group 2 valve EV2</text>
+<text x="64" y="458" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Pin 10</text>
+<text x="314" y="458" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Heater Enable (ON/OFF)</text>
 <text x="694" y="458" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">L4</text>
 <text x="874" y="458" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">N4 -&gt; AC Neutral</text>
 <text x="1184" y="458" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">SO4</text>
-<text x="1364" y="458" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">D23</text>
+<text x="1364" y="458" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">D27</text>
 <rect x="48" y="476" width="1504" height="50" rx="8" fill="#ffffff"/>
 <text x="64" y="510" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Pin 1</text>
 <text x="314" y="510" font-family="Arial" font-size="20" font-weight="normal" fill="#172b4d">Group 1 valve EV1</text>

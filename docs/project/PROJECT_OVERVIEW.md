@@ -377,7 +377,7 @@ Rules:
 
 ### Evidence and project deliverables
 
-- Keep connector photos, wiring tables, startup defaults and module checks with the measurements for each setup. The heater input is outside the five connected detector channels.
+- Keep connector photos, wiring tables, startup defaults and module checks with the measurements for each setup. Heater Enable (Outputs pin 10) uses detector channel 4 and still needs a recorded bench reading.
 - Record timestamped normal and fault runs, initial conditions and timing resolution. Evaluate the diagnosis against those records. Keep slow-flow calibration separate from normal flow operation.
 - The [emulator candidate](../aurelia-emulator/07_firmware_build_and_test.md) has source, revision records and host replay results. Physical adapter testing and comparison against reserved runs require their own evidence.
 - Retain the semester 2 virtual interface and second-board demonstration in the plan.

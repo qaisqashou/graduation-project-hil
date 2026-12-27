@@ -2,7 +2,7 @@
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
-The sheets show the original PC817 module. The [current flow map](../20_current_wiring_map.md#flowmeter-interface) records the LCA710 now used for Group 1. The sheets also show EV2 on detector channel 4. That channel now reads Heater Enable, from Outputs pin 10 to Mega D27.
+The sheets show the original PC817 module. The [current flow map](../20_current_wiring_map.md#flowmeter-interface) records the LCA710 now used for Group 1. Detector channel 4 reads Heater Enable, from Outputs pin 10 to Mega D27.
 
 Open **aurelia_hil_blueprint.qpf** in Quartus Prime Lite 25.1, then double-click
 **aurelia_hil_blueprint.bdf** in the Project Navigator's Files tab. Use the
@@ -51,7 +51,7 @@ used only to inspect connectivity; it is not an implementation of the boxes.
 
 `validate-blueprint.cjs` checks 46 independent overview connections, 9 sensor
 relay detail groups, 21 button detail groups and 4 power groups against the native
-converter output. It also checks that optional D27 and unused flow supply P27
+converter output. It also checks that unwired D23 and unused flow supply P27
 remain disconnected and that distinct rails are not shorted together.
 
 The generated visual previews were inspected for framing, readable labels and
@@ -80,12 +80,12 @@ independently bench-verify the board or module wiring.
   connect to P26/P25 and OUT2/G to P23/P22; P27 is unused by the emulator.
   Verify isolated collector/emitter topology, jumpers, input drive and board
   pulse-to-ground acceptance before powered hardware connection.
-- Detector inputs are as built: L1/L2/L3/L4/L5 connect to EVHW/EVL/PM/EV2/EV1
-  (board pins 7/6/5/2/1), and outputs SO1/SO2/SO3/SO4/SO5 connect to
-  D25/D24/D26/D23/D22, so each signal keeps its Arduino pin. N1-N5 are joined
+- Detector inputs are as built: L1/L2/L3/L4/L5 connect to EVHW/EVL/PM/Heater Enable/EV1
+  (board pins 7/6/5/10/1), and outputs SO1/SO2/SO3/SO4/SO5 connect to
+  D25/D24/D26/D27/D22. N1-N5 are joined
   to the machine's main Neutral; `N_ALL_CHANNELS` is the diagram shorthand for
   that joined neutral.
-- D27 and optional AC detector L6/N6 (SO6) are unwired. The initial pressure-switch
+- D23 and AC detector L6/N6 (SO6) are unwired. EV2 is not monitored. The initial pressure-switch
   value remains computed by the Raspberry Pi simulation.
 - External +5 V powers the relay's separate VCC screw terminal and detector
   VCC; external 0 V joins their logic grounds and Arduino GND. Relay header

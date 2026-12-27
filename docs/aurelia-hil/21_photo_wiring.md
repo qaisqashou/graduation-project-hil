@@ -2,11 +2,11 @@
 
 [21_main_board_photo.png](21_main_board_photo.png) shows the real Aurelia test bench with a photo of each part and every Group 1 wire drawn from pin to pin. It covers the Aurelia board, Mega, 16-relay board, 8-channel AC detector, LCA710, 5 V supply, laptop, resistors and cables.
 
-**Scope:** Group 1, hot water, temperature, water level, pump, fill valve and Heater Enable. Group 2 is left out because the project presents Group 1 only. Its connections stay in the [wiring map](20_current_wiring_map.md): relays 9-13, Mega D6 and D35-D39, Inputs 22 and 23. The Group 2 valve EV2 (Outputs 2) is no longer monitored.
+**Scope:** Group 1, hot water, temperature, water level, pump, fill valve and Heater Enable. Group 2 is left out because the project presents Group 1 only. Its connections stay in the [wiring map](20_current_wiring_map.md): relays 9-13, Mega D6 and D35-D39, Inputs 22 and 23. The Group 2 valve EV2 (Outputs 2) is not monitored.
 
 **Danger:** the Aurelia Outputs, Power Input and the detector's L/N screws carry 220-234 V AC. Switch off and unplug the mains before touching any wire. Use mains-rated wire there.
 
-**Status, 27 December 2026:** a script compared the drawing with the 54 rows of the [connection tables](CIRCUIT_CONNECTIONS.md) that belong to this scope, with two changes from the wiring map (LCA710 for Group 1 flow, and Heater Enable on detector channel 4), and found no difference. The other 19 connected rows belong to Group 2. The Mega pins were also compared with the [sketch](../../hil_firmware/hil_firmware.ino). This checks the drawing, not the bench. If the picture and the wiring map ever differ, use the wiring map.
+**Status, 27 December 2026:** a script compared the drawing with the 54 rows of the [connection tables](CIRCUIT_CONNECTIONS.md) that belong to this scope, with two changes from the wiring map (LCA710 for Group 1 flow, and Heater Enable on detector channel 4), and found no difference. The connection tables now include the Heater Enable change too. The other 19 connected rows belong to Group 2. The Mega pins were also compared with the [sketch](../../hil_firmware/hil_firmware.ino). This checks the drawing, not the bench. If the picture and the wiring map ever differ, use the wiring map.
 
 ## Check these on the bench
 

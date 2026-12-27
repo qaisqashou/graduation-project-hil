@@ -59,7 +59,7 @@ relay.save('relay_module_wiring');
 const detector = guide('ECB-HIL-AI - 220/230 VAC Detector',
   'ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards', 1170);
 detector.text('Machine AC side: all N1-N5 connect to confirmed AC Neutral (N).', 48, 185, 26, true);
-const outputs = rows.filter((row) => /^Pin [76521]$/.test(row[0]) && /^L[1-5]$/.test(row[2]));
+const outputs = rows.filter((row) => /^Pin (?:7|6|5|10|1)$/.test(row[0]) && /^L[1-5]$/.test(row[2]));
 assert.equal(outputs.length, 5);
 const signals = rows.filter((row) => /^SO[1-5]$/.test(row[0]));
 detector.table(['Main-board output', 'Function', 'Detector L', 'Detector N', 'Signal', 'Arduino'],

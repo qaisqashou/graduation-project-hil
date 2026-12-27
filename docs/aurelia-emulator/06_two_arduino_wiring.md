@@ -22,7 +22,7 @@ Drawing: [06_two_arduino_wiring.svg](06_two_arduino_wiring.svg) ([PNG](06_two_ar
 | EA | Emulator adapter (perfboard, proposed) | J-EMU (leads to EMU); TB-E1…TB-E12 (contact-side block, GND-E domain; TB-E10…E12 are for buttons 2–4); TB-M1…TB-M4 (Mega-side block, GND-M domain); U1–U3 PC817 DIP-4 (pin 1 anode, 2 cathode, 3 emitter, 4 collector) |
 | RLY | HIL 16-channel relay module, low-level trigger | Logic header IN1–IN8, GND; contact screws COM1–COM8, NO1–NO8; power screws VCC/GND |
 | OPT | HIL "817 Module" PC817 board | Input screws IN1 and G beside IN1 (IN2/G); output screws OUT1 and G beside OUT1 (OUT2/G); CH1/CH2 jumpers |
-| MEGA | HIL Arduino Mega 2560 (sketch ≥ `2f03029`, unchanged) | Digital header D2–D5, D22–D26, D30–D34; power header GND |
+| MEGA | HIL Arduino Mega 2560 (sketch ≥ `2f03029`, unchanged) | Digital header D2–D5, D22–D27, D30–D34; power header GND |
 | DET | HIL 8-channel AC detector | Logic header SO1–SO5 leads (lifted), VCC/GND |
 | BTN20 harness / Inputs harness | Existing HIL conductors that ran from the relay/OPT screws to the Aurelia BTN20 header and Inputs (13→27) connector | Re-terminated on EA TB-E (Option A or B, **pending**) |
 
@@ -145,7 +145,7 @@ Levels are DC volts at the named terminal, measured against the reference given.
 | L-SO5 | (S07 bypass) | DET SO5 lead | Was MEGA D22 → PH5 | — | — | Not connected | Bypassed | DP4 | Required |
 | L-SO2 | (S08 bypass) | DET SO2 lead | Was MEGA D24 → PH2 | — | — | Not connected | Bypassed | DP4 | Required |
 | L-SO1 | (RSV-03) | DET SO1 lead | Was MEGA D25 → PH1 | — | — | D25 left on the Mega pull-up: `evhw` 0 = unbound | — | DP4 | Required |
-| L-SO4 | (RSV-02) | DET SO4 lead | Was MEGA D23 → PH4 | — | — | D23: `ev2` 0 = unbound | — | DP4 | Required |
+| L-SO4 | (RSV-06) | DET SO4 lead | Was MEGA D27 → PH4 | — | — | D27: `heater` 0 = unbound | — | DP4 | Required |
 | Z01 | RSV-04/05 | Harness conductors for BTN20 pos 13, 16, 17, 18 (relay CH9–CH14). Pos 2, 3 and 12 moved to TB-E12, E11 and E10 in SIG-1 r3 | Insulated, not connected to EA | — | — | Floating | Prevents stray contacts reaching emulator nets | DP2 | Required |
 | Z02 | RSV-01 | Harness for Inputs pos 22 / 23 (OPT G beside OUT2 / OUT2) | Insulated | — | — | Floating | CH2 jumper also OFF (DP6) | DP3, DP6 | Required |
 | Z03 | — | Aurelia Outputs (12→1) connector and detector L1–L5/N1–N5 wiring | Unplugged from the unpowered Aurelia, or left on it with mains removed | Machine neutral | Mains (de-energized) | B0 < 1 VAC | Machine domain; never joined to GND-E or GND-M | DP1, DP5 | Required |
@@ -178,7 +178,7 @@ The same conductors read from the HIL side toward the emulator. A voltage named 
 | MEGA · power header · GND | — | ref | M04 → TB-M4 → W11 / W15 / W19 (U1–U3 emitters) | none (isolated by U1–U3) | 0 V | GND-M |
 | MEGA · D30 / D34 / D4 / D5 (/ D3, D2) | — | S01 / S02 / S04 / S03 (/ S05) | K01 / K02 / K03 / K04 (/ K05, K06) → relay coil or OPT LED, then across the barrier as above | EMU D4 / D5 / D6 / D2 (/ A0) | LOW = ON (relays); HIGH = ON (D5) | GND-M |
 | MEGA · D31 / D32 / D33 | — | S11 / S12 / S13 | K12 / K13 / K14 → relay coils IN5 / IN6 / IN7, then contacts CH5–CH7 | EMU D4, with A2 / A3 / A4 as commons | LOW = ON | GND-M |
-| MEGA · D23 / D25 | (was DET SO4 / SO1) | RSV-02 / RSV-03 | None (L-SO4 / L-SO1 parked) | — | ≈ 5 V (pull-up) = unbound | GND-M |
+| MEGA · D27 / D25 | (was DET SO4 / SO1) | RSV-06 / RSV-03 | None (L-SO4 / L-SO1 parked) | — | ≈ 5 V (pull-up) = unbound | GND-M |
 
 ### 3.1 Drawing cross-reference
 
@@ -272,7 +272,7 @@ Every source must be off: mains plug out, Mega USB out, emulator USB out and P-X
 | C4b | OPT OUT1 ↔ G beside OUT1, both meter polarities, LED unpowered | OL or ≥ 1 MΩ | Unexpected component; revise S03 |
 | C4c | OPT OUT1 screw ↔ CH1 PC817 chip pin 4 (collector) | 2.85–3.15 kΩ (the "302" resistor, R09/E14) | Topology differs from the public description; recompute RPU3 |
 | C4d | OPT OUT1 and G beside OUT1 ↔ MEGA GND; OUT1 ↔ IN1 | OL | Output not isolated |
-| **C6 (gate, DP4)** | MEGA D22, D23, D24, D25, D26 ↔ the parked SO5, SO4, SO2, SO1, SO3 lead ends | OL | Bypass incomplete |
+| **C6 (gate, DP4)** | MEGA D22, D24, D25, D26, D27 ↔ the parked SO5, SO2, SO1, SO3, SO4 lead ends | OL | Bypass incomplete |
 | C7 | U1/U2/U3 pin 3 ↔ TB-M4; U pin 4 ↔ TB-M1/M2/M3; TB-M1/M2/M3 ↔ MEGA D26/D22/D24; TB-M4 ↔ MEGA GND | ≤ 1 Ω; 1.00 kΩ ± 5 %; ≤ 1 Ω; ≤ 1 Ω | Wrong part or route |
 | **C8 (gate)** | EA GND-E rail and VCC-E rail ↔ TB-M1…TB-M4; U pins 1/2 ↔ U pins 3/4; EMU GND ↔ MEGA GND (both USB out, adapter connected) | OL | The adapter links GND-E and GND-M; find it |
 | C9 | J-EMU D4 ↔ TB-E2, D5 ↔ TB-E3, D6 ↔ TB-E4, D2 ↔ TB-E6: 1.00 kΩ. TB-E2/E3/E4 ↔ J-EMU 5V: 2.2 kΩ. TB-E6 ↔ J-EMU 5V: 47 kΩ. J-EMU D7 ↔ TB-E1, A2 ↔ TB-E10, A3 ↔ TB-E11, A4 ↔ TB-E12: 150 Ω. TB-E5, TB-E7 ↔ J-EMU GND: ≤ 1 Ω. | ± 5 % (≤ 1 Ω for links) | Wrong part or route |
@@ -311,7 +311,7 @@ There is no mains anywhere and the Aurelia is disconnected. Each step reads DC v
 | DP1 | Machine/board mains plug out; B0 | After DP2–DP6 are restored | — |
 | DP2 | BTN20 harness off the Aurelia; H01–H04 onto TB-E1…E3; H11–H13 onto TB-E10…E12; Z01 insulated | Back onto the Aurelia BTN20 | R1: TB-E1…E3 and TB-E10…E12 empty; GND-E ↔ any relay contact OL |
 | DP3 | Inputs harness off the Aurelia; H05–H08 onto TB-E4…E7 (H09/H10 optional); Z02 insulated | Back onto the Aurelia Inputs connector | R1 |
-| DP4 | SO1–SO5 leads lifted to park header PH1–PH5; M01–M03 fitted to D26/D22/D24; M04 to Mega GND | M01–M04 removed; SO leads back on D25/D24/D26/D23/D22 | R2: MEGA D26 ↔ SO3 ≤ 1 Ω (same for each pair); MEGA D26 ↔ U1 pin 4 OL |
+| DP4 | SO1–SO5 leads lifted to park header PH1–PH5; M01–M03 fitted to D26/D22/D24; M04 to Mega GND | M01–M04 removed; SO leads back on D25/D24/D26/D27/D22 | R2: MEGA D26 ↔ SO3 ≤ 1 Ω (same for each pair); MEGA D26 ↔ U1 pin 4 OL |
 | DP5 | Aurelia Outputs (12→1) unplugged (preferred) | Re-fit | — |
 | DP6 | 817 Module CH1 and CH2 jumpers **OFF** (removed 2026-11-23 per E14; confirm with C4) | **Stay OFF.** The real run needs them off too (map: output G must not join Arduino GND). | R3: C4 again before the real run |
 
@@ -334,6 +334,7 @@ For a real-board run, the detector SO active level is a seller claim (LOW = 220 
 
 | Version | Date | Change |
 |---|---|---|
+| SIG-1 r3 correction | 2026-12-27 | L-SO4, C6 and DP4: the SO4 lead comes off Mega D27 and goes back to D27 (Heater Enable). The drawing note changed to match. |
 | Schedule for SIG-1 r3 | 2026-12-26 | Added buttons 2–4: W22–W24, H11–H16, K12–K14, RS11–RS13, TB-E10…E12, checks C3b and B3b. D7 is scanned instead of steadily LOW. Z01 keeps only pos 13, 16, 17, 18. No existing wire moved. |
 | Schedule for SIG-1 r2.1 | 2026-11-27 | Board selected by the user (V1 Uno-compatible ATmega328P + CH340, `arduino:avr:uno`); V4 dropped. Added B0b (board identification by COM port and VID:PID) and B10 (emulator clock error versus the Mega and host). Revision labels moved to SIG-1 r2.1 / A1.1. **No wire, terminal, part or level changed.** |
 | Schedule for SIG-1 r2 | 2026-11-27 | First terminal schedule (forward and reverse) for SIG-1 r2 / BC-1 r1 / adapter A1. Continuity checks C1–C12 and bring-up B0–B9 carried over from A0 and updated: S03 47 kΩ with `INPUT`, DP6 jumpers, S08 in scope, S02 continuous-key wording, reset tri-state (R15). Drawing conductors tagged with wire IDs. |

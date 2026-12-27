@@ -863,7 +863,7 @@ These are board outputs that the Arduino reads through a rated 220/230 VAC optoc
 | Refill valve `EVL` | Pin 6 to Neutral | `L2` (output `SO2` -> D24) |
 | Hot-water valve `EVHW` | Pin 7 to Neutral | `L1` (output `SO1` -> D25) |
 | Heater Enable `ON/OFF` | Pin 10 to Neutral | `L4` (output `SO4` -> D27) |
-| Group 2 valve `EV2` | Pin 2 to Neutral | Not monitored. Channel 4 now reads Heater Enable. |
+| Group 2 valve `EV2` | Pin 2 to Neutral | Not connected to the detector |
 
 `N1` to `N5` are joined to the machine's main Neutral. Full as-built wiring: [18_full_hil_connection_blueprint.md](18_full_hil_connection_blueprint.md).
 

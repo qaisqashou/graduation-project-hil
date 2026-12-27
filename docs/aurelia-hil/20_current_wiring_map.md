@@ -44,7 +44,7 @@ BTN20 means the **separate 20-pin button ribbon**, not the AC-output connector o
 | SO1 | Arduino D25 | Hot-water valve EVHW |
 | SO2 | Arduino D24 | Refill valve EVL |
 | SO3 | Arduino D26 | Pump PM |
-| SO4 | Arduino D27 (was D23) | Heater Enable (ON/OFF) |
+| SO4 | Arduino D27 | Heater Enable (ON/OFF) |
 | SO5 | Arduino D22 | Group 1 valve EV1 |
 | Left VCC | Disconnected | Duplicate power terminal unused |
 | SO6-SO8 | Disconnected | Spare |
@@ -58,10 +58,10 @@ Confirm the detector accepts 5 V and the two header GND terminals share a rail. 
 | Pin 7 | Hot-water valve EVHW | L1 | Orange |
 | Pin 6 | Refill valve EVL | L2 | Green |
 | Pin 5 | Pump PM | L3 | Red |
-| Pin 10 (was pin 2) | Heater Enable (ON/OFF) | L4 | Not recorded |
+| Pin 10 | Heater Enable (ON/OFF) | L4 | Not recorded |
 | Pin 1 | Group 1 valve EV1 | L5 | Cyan |
 
-On 27 December 2026 the operator moved detector channel 4 from the Group 2 valve EV2 to Heater Enable. No bench reading of the new channel is recorded yet. Outputs pin 2 and Mega D23 no longer connect to the detector, so EV2 is not monitored.
+Detector channel 4 (L4, SO4) reads Heater Enable from Outputs pin 10. The operator made this connection on 27 December 2026. No bench reading of it is recorded yet. Outputs pin 2 and Mega D23 are not connected to the detector, so the Group 2 valve EV2 is not monitored.
 
 Join detector **N1-N5 to machine Neutral (N)**. Machine Neutral is separate from Arduino GND and external supply 0 V. L6-L8/N6-N8 remain unused. Use a detector rated for the measured machine AC voltage.
 

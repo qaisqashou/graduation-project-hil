@@ -12,7 +12,7 @@ The current dashboard version should focus on:
 - Water level sensor.
 - Group 1 water flow sensor.
 - Group 2 water flow sensor.
-- Read-only board output status: `EV1`, `EV2`, `EVL`, `EVHW`, `PM`, and Pressure Switch / heating demand.
+- Read-only board output status: `EV1`, `EVL`, `EVHW`, `PM` and Heater Enable. The Pressure Switch and Heater Demand are simulated.
 
 The Interactive page provides Group 1, Group 2 and Hot Water controls. Keep PM read-only. The AC detector LED and dashboard both stay ON in the current report.
 
@@ -22,7 +22,7 @@ The dashboard controls simulated board inputs and reads real board outputs.
 
 | Direction | Examples | Dashboard Behavior |
 |---|---|---|
-| Board output read by HIL | `EV1`, `EV2`, `EVL`, `EVHW`, `PM`, heating demand | Show status only. Do not let the user force these ON/OFF. |
+| Board output read by HIL | `EV1`, `EVL`, `EVHW`, `PM`, Heater Enable | Show status only. Do not let the user force these ON/OFF. |
 | Simulated input sent to board | Temperature sensor, water level, flowmeter pulses | Let the user select the simulated state. |
 | Automatic derived state | Pressure Switch | Show status computed from virtual pressure/temperature and confirmed by telemetry when available. |
 
@@ -206,7 +206,7 @@ The Arduino Mega reads these signals through rated isolated AC detector inputs. 
 | Dashboard Card | Board Output | Detection Method |
 |---|---|---|
 | `EV1` | Group 1 valve / solenoid | Isolated AC detector input |
-| `EV2` | Group 2 valve / solenoid | Isolated AC detector input |
+| Heater Enable | `ON/OFF`, Outputs pin 10 | Isolated AC detector input, channel 4 (`SO4` to D27) |
 | `EVL` | Boiler refill valve / solenoid | Isolated AC detector input |
 | `EVHW` | Hot-water valve / solenoid | Isolated AC detector input |
 | `PM` | Pump motor command | Isolated AC detector input |
@@ -310,7 +310,6 @@ The read-only board-output area should show:
 | Card | User Can Change? |
 |---|---:|
 | `EV1` Group 1 solenoid | No |
-| `EV2` Group 2 solenoid | No |
 | `EVL` refill solenoid | No |
 | `EVHW` hot-water solenoid | No |
 | `PM` pump | No |

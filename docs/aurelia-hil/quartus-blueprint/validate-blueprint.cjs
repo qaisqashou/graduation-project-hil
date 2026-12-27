@@ -62,12 +62,12 @@ const overview = verify('aurelia_hil_blueprint', 7, [
   [['flow_emulator', 'P23_DOS2'], ['board_under_test', 'P23_DOS2']],
   [['flow_emulator', 'P22_GND2'], ['board_under_test', 'P22_GND2']],
   [['output_telemetry', 'SO5_EV1'], ['mega_controller', 'D22_SENSE_EV1']],
-  [['output_telemetry', 'SO4_EV2'], ['mega_controller', 'D23_SENSE_EV2']],
+  [['output_telemetry', 'SO4_HEATER'], ['mega_controller', 'D27_SENSE_HEATER']],
   [['output_telemetry', 'SO3_PM'], ['mega_controller', 'D26_SENSE_PM']],
   [['output_telemetry', 'SO2_EVL'], ['mega_controller', 'D24_SENSE_EVL']],
   [['output_telemetry', 'SO1_EVHW'], ['mega_controller', 'D25_SENSE_EVHW']],
   [['output_telemetry', 'L5_EV1'], ['board_under_test', 'P1_EV1']],
-  [['output_telemetry', 'L4_EV2'], ['board_under_test', 'P2_EV2']],
+  [['output_telemetry', 'L4_HEATER'], ['board_under_test', 'P10_ON_OFF']],
   [['output_telemetry', 'L3_PM'], ['board_under_test', 'P5_PM']],
   [['output_telemetry', 'L2_EVL'], ['board_under_test', 'P6_EVL']],
   [['output_telemetry', 'L1_EVHW'], ['board_under_test', 'P7_EVHW']],
@@ -77,7 +77,7 @@ const overview = verify('aurelia_hil_blueprint', 7, [
   ]),
   ...expectedMatrixPins.map(([, name]) => [['button_contacts', name], ['board_under_test', name]]),
 ]);
-assert(!overview.get('mega_controller').has('D27_OPTIONAL'), 'Optional D27 must remain disconnected');
+assert(!overview.get('mega_controller').has('D23_UNWIRED'), 'D23 must remain disconnected');
 assert(!overview.get('board_under_test').has('P27_FLOW_SUPPLY_UNUSED'), 'Flow supply P27 must remain disconnected');
 
 verify('relay_sensor_detail', 7, [

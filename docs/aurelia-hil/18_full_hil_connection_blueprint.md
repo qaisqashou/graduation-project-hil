@@ -37,7 +37,8 @@ The current dashboard version includes:
 | Signal / Function | Direction | Included Now? |
 |---|---|---:|
 | `EV1` Group 1 solenoid output | Board -> HIL | Yes, read-only |
-| `EV2` Group 2 solenoid output | Board -> HIL | Yes, read-only |
+| Heater Enable (`ON/OFF`) output | Board -> HIL | Yes, read-only |
+| `EV2` Group 2 solenoid output | Board -> HIL | No, not connected to the detector |
 | `EVL` refill solenoid output | Board -> HIL | Yes, read-only |
 | `EVHW` hot-water solenoid output | Board -> HIL | Yes, read-only |
 | `PM` pump output | Board -> HIL | Yes, read-only |
@@ -117,7 +118,7 @@ Based on the current docs, the first build needs these blocks.
 | USB cable, Raspberry Pi to Arduino Mega | 1 | Serial communication and possibly Arduino logic power. |
 | 16-channel 5 V relay module | 1; 14 channels used | IN1-IN2 temperature, IN3 level, IN4-IN14 buttons; IN15-IN16 spare. |
 | Isolated flow drivers | 2 channels mapped | Group 1 uses the LCA710. Group 2 works according to the operator. Its driver model is unspecified. |
-| Rated 220/230 VAC detector / optocoupler input module | 5 channels required, 6 if pressure telemetry is added | Reads `EV1`, `EV2`, `EVL`, `EVHW`, `PM`, optional pressure/heating telemetry. |
+| Rated 220/230 VAC detector / optocoupler input module | 5 channels required | Reads `EV1`, `EVL`, `EVHW`, `PM` and Heater Enable. |
 | Precision resistor `150 kOhm`, 1 percent preferred | 1 | Cold temperature sensor emulation. |
 | Precision resistor `5 kOhm`, 1 percent preferred | 1 | Hot temperature sensor emulation. |
 | External 5 V supply | 1, selected 5 V / 2 A; capacity to verify | Powers relay board and detector logic; flow driver inputs are driven by Arduino D5/D6. |
@@ -264,7 +265,7 @@ Use pullups or module-defined logic as required by the detector board.
 | Arduino Pin | Signal Name | Module Output | Meaning After Firmware Normalization |
 |---|---|---|---|
 | D22 | `SENSE_EV1` | AC detector SO5 | `EV1` Group 1 solenoid ON/OFF |
-| D23 | `SENSE_EV2` | None (was SO4) | Not connected, so `ev2` reads 0 |
+| D23 | `SENSE_EV2` | None | Not connected, so `ev2` reads 0 |
 | D24 | `SENSE_EVL` | AC detector SO2 | Refill solenoid ON/OFF |
 | D25 | `SENSE_EVHW` | AC detector SO1 | Hot-water solenoid ON/OFF |
 | D26 | `SENSE_PM` | AC detector SO3 | Pump ON/OFF |
@@ -458,7 +459,6 @@ Arduino low-voltage side:
 
 Current detector order:
 L1-L5 = EVHW, EVL, PM, Heater Enable, EV1; SO1-SO5 = D25, D24, D26, D27, D22.
-The original order had EV2 (Outputs pin 2) on L4 and SO4 on D23.
 Confirm the printed SO labels, 5 V rating and continuity between the two header GND terminals.
 
 Measured output behavior:
@@ -486,7 +486,7 @@ Telemetry null = unknown / not wired / not validated
 Dashboard behavior:
 
 ```text
-EV1, EV2, EVL, EVHW, PM are read-only.
+EV1, EVL, EVHW, PM, Heater Enable are read-only.
 The user cannot force them ON/OFF from the dashboard.
 ```
 
@@ -565,12 +565,12 @@ The dashboard should show as read-only:
 
 ```text
 EV1
-EV2
 EVL
 EVHW
 PM
-Pressure Switch
-Heater / heating demand if telemetry exists
+Heater Enable
+Pressure Switch (simulated)
+Heater Demand (simulated)
 ```
 
 ## Arduino Mega Firmware Responsibilities
@@ -659,7 +659,7 @@ Use this order. Do not connect everything at once.
 3. Connect one detector channel at a time.
 4. Start with one output, such as EV1.
 5. Confirm detector logic and firmware normalization.
-6. Repeat for EV2, EVL, EVHW, and PM.
+6. Repeat for EVL, EVHW, PM, and Heater Enable.
 ```
 
 ### Stage 7: Full Dashboard Loop

@@ -1,6 +1,6 @@
 # Circuit Connections
 
-> **Drawing history.** The PC817 labels below describe the source drawing. The operator replaced the Group 1 interface with an LCA710. On 27 December 2026 detector channel 4 moved from EV2 (Outputs 2, D23) to Heater Enable (Outputs 10, D27). See the [current map](20_current_wiring_map.md#flowmeter-interface) and [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result).
+> **Drawing history.** The PC817 labels below describe the source drawing. The operator replaced the Group 1 interface with an LCA710. Detector channel 4 reads Heater Enable (Outputs 10 to L4, S04 to D27). The tables below use this connection. The source drawing still shows the earlier route. See the [current map](20_current_wiring_map.md#flowmeter-interface) and [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result).
 
 ## 1. Circuit Overview
 
@@ -63,7 +63,7 @@ The remaining vertices are 52 callout/text objects, four drawing groups, nine st
 | 8-channel AC detector | S01 | Arduino Mega 2560 | D25 |
 | 8-channel AC detector | S02 | Arduino Mega 2560 | D24 |
 | 8-channel AC detector | S03 | Arduino Mega 2560 | D26 |
-| 8-channel AC detector | S04 | Arduino Mega 2560 | D23 |
+| 8-channel AC detector | S04 | Arduino Mega 2560 | D27 |
 | 8-channel AC detector | S05 | Arduino Mega 2560 | D22 |
 | 16 Relay Module Low Level Trigger | NO1 | 5Khom resistor | Relay-side lead |
 | 5Khom resistor | Board-side lead | Aurelia control board | Inputs 15 |
@@ -98,7 +98,7 @@ The remaining vertices are 52 callout/text objects, four drawing groups, nine st
 | Aurelia control board | Outputs 7 | 8-channel AC detector | AC pair 1, left screw (L1) |
 | Aurelia control board | Outputs 6 | 8-channel AC detector | AC pair 2, left screw (L2) |
 | Aurelia control board | Outputs 5 | 8-channel AC detector | AC pair 3, left screw (L3) |
-| Aurelia control board | Outputs 2 | 8-channel AC detector | AC pair 4, left screw (L4) |
+| Aurelia control board | Outputs 10 | 8-channel AC detector | AC pair 4, left screw (L4) |
 | Aurelia control board | Outputs 1 | 8-channel AC detector | AC pair 5, left screw (L5) |
 | Aurelia control board | Power Input − (middle) | 8-channel AC detector | AC pair 1, right screw (N1) |
 | Aurelia control board | Power Input − (middle) | 8-channel AC detector | AC pair 2, right screw (N2) |
@@ -145,7 +145,7 @@ D-numbers follow the diagram’s external number callouts. See Section 8 for pho
 | 8-channel AC detector | S01 | Arduino Mega 2560 | D25 |
 | 8-channel AC detector | S02 | Arduino Mega 2560 | D24 |
 | 8-channel AC detector | S03 | Arduino Mega 2560 | D26 |
-| 8-channel AC detector | S04 | Arduino Mega 2560 | D23 |
+| 8-channel AC detector | S04 | Arduino Mega 2560 | D27 |
 | 8-channel AC detector | S05 | Arduino Mega 2560 | D22 |
 
 ### 16 Relay Module Low Level Trigger Connections
@@ -241,7 +241,7 @@ Inputs, Outputs, BTN20 and Power Input are separate connector groups. The printe
 | Aurelia control board | Outputs 7 | 8-channel AC detector | AC pair 1, left screw (L1) |
 | Aurelia control board | Outputs 6 | 8-channel AC detector | AC pair 2, left screw (L2) |
 | Aurelia control board | Outputs 5 | 8-channel AC detector | AC pair 3, left screw (L3) |
-| Aurelia control board | Outputs 2 | 8-channel AC detector | AC pair 4, left screw (L4) |
+| Aurelia control board | Outputs 10 | 8-channel AC detector | AC pair 4, left screw (L4) |
 | Aurelia control board | Outputs 1 | 8-channel AC detector | AC pair 5, left screw (L5) |
 | Aurelia control board | Power Input − (middle) | 8-channel AC detector | AC pair 1, right screw (N1) |
 | Aurelia control board | Power Input − (middle) | 8-channel AC detector | AC pair 2, right screw (N2) |
@@ -274,12 +274,12 @@ AC terminal pairs count left to right in the orientation shown. L/N names come f
 | 8-channel AC detector | S01 | Arduino Mega 2560 | D25 |
 | 8-channel AC detector | S02 | Arduino Mega 2560 | D24 |
 | 8-channel AC detector | S03 | Arduino Mega 2560 | D26 |
-| 8-channel AC detector | S04 | Arduino Mega 2560 | D23 |
+| 8-channel AC detector | S04 | Arduino Mega 2560 | D27 |
 | 8-channel AC detector | S05 | Arduino Mega 2560 | D22 |
 | Aurelia control board | Outputs 7 | 8-channel AC detector | AC pair 1, left screw (L1) |
 | Aurelia control board | Outputs 6 | 8-channel AC detector | AC pair 2, left screw (L2) |
 | Aurelia control board | Outputs 5 | 8-channel AC detector | AC pair 3, left screw (L3) |
-| Aurelia control board | Outputs 2 | 8-channel AC detector | AC pair 4, left screw (L4) |
+| Aurelia control board | Outputs 10 | 8-channel AC detector | AC pair 4, left screw (L4) |
 | Aurelia control board | Outputs 1 | 8-channel AC detector | AC pair 5, left screw (L5) |
 | Aurelia control board | Power Input − (middle) | 8-channel AC detector | AC pair 1, right screw (N1) |
 | Aurelia control board | Power Input − (middle) | 8-channel AC detector | AC pair 2, right screw (N2) |
@@ -335,7 +335,7 @@ The first four rows show the external 5 V supply leads with user-confirmed polar
 | Aurelia control board (AC sense source) | Outputs 7 | 8-channel AC detector | AC pair 1, left screw (L1) |
 | Aurelia control board (AC sense source) | Outputs 6 | 8-channel AC detector | AC pair 2, left screw (L2) |
 | Aurelia control board (AC sense source) | Outputs 5 | 8-channel AC detector | AC pair 3, left screw (L3) |
-| Aurelia control board (AC sense source) | Outputs 2 | 8-channel AC detector | AC pair 4, left screw (L4) |
+| Aurelia control board (AC sense source) | Outputs 10 | 8-channel AC detector | AC pair 4, left screw (L4) |
 | Aurelia control board (AC sense source) | Outputs 1 | 8-channel AC detector | AC pair 5, left screw (L5) |
 
 There is no drawn feed to the Mega USB port, barrel jack or 5V pin. The relay input header's `5V` position has no external wire. The detector's unused left `VCC` is an open stub. The PC817 photo shows individual `IN`/`G` pairs and no dedicated supply lead. The outer Aurelia `Power Input` positions labeled `+` lack external wires. The board's middle `−` position connects to the detector neutral routing described below.
@@ -413,7 +413,7 @@ Route groups describe the XML geometry. Where the XML and rendered line end shor
 | S01 | D25 | A127, A166, A164, A158, A226 |
 | S02 | D24 | A128, A171, A168, A224, A159 |
 | S03 | D26 | A129, A172, A169, A228, A160 |
-| S04 | D23 | A130, A165, A163, A162, A222 |
+| S04 | D27 (drawn to D23) | A130, A165, A163, A162, A222 |
 | S05 | D22 | A131, A170, A167, A220, A161 |
 | T-H | `NO1` to the `5Khom` resistor's relay-side lead | A6 |
 | T-C | Relay-side lead | A8 |
@@ -434,7 +434,7 @@ Route groups describe the XML geometry. Where the XML and rendered line end shor
 | AC1 | AC pair 1, left screw (L1) | A101, A100, A91 |
 | AC2 | AC pair 2, left screw (L2) | A103, A102, A89 |
 | AC3 | AC pair 3, left screw (L3) | A105, A104, A92 |
-| AC4 | AC pair 4, left screw (L4) | A106, A107, A94 |
+| AC4 | AC pair 4, left screw (L4), from Outputs 10 (drawn from Outputs 2) | A106, A107, A94 |
 | AC5 | AC pair 5, left screw (L5) | A108, A109, A96 |
 | AC-N | 8-channel AC detector AC pair 1, right screw (N1), 8-channel AC detector AC pair 2, right screw (N2), 8-channel AC detector AC pair 3, right screw (N3), 8-channel AC detector AC pair 4, right screw (N4), 8-channel AC detector AC pair 5, right screw (N5) | A88, A90, A93, A95, A97, A98, A99 |
 | V-REL | Supply positive, upper-left → VCC (power screw) | A275, A274 |
@@ -576,6 +576,7 @@ Four detector logic leads are intentionally open in the figure. Its left `VCC` a
 |---|---|---|---|
 | 2 | Arduino Mega 2560 D2 → 16 Relay Module Low Level Trigger Input 2 | **NEEDS VERIFICATION** | A278 stops 10 drawing units before the upper edge of the D2 callout. Its alignment indicates D2. The underlying board-photo socket also differs from the callout. |
 | 7 | Arduino Mega 2560 D33 → 16 Relay Module Low Level Trigger Input 7 | **NEEDS VERIFICATION** | A251 begins 10 drawing units beyond the right edge of the D33 callout. Its alignment supports the route to relay input 7. |
+| 28 | 8-channel AC detector S04 → Arduino Mega 2560 D27 | **NEEDS VERIFICATION** | The XML route A130/A165/A163/A162/A222 ends at D23. No bench reading of the D27 connection is recorded. |
 | 42 | `COM7` → BTN20 2 | **NEEDS VERIFICATION** | The associated XML path A39/A38 ends at BTN20 3. |
 | 44 | `COM8` → BTN20 1 | **NEEDS VERIFICATION** | The associated XML path A42/A41 ends at BTN20 2. |
 | 45 | `NO8` → BTN20 7 | **NEEDS VERIFICATION** | The associated XML path A43/A32 ends at BTN20 5. The separate A40 branch remains documented for NO7 → BTN20 5. |
@@ -584,6 +585,7 @@ Four detector logic leads are intentionally open in the figure. Its left `VCC` a
 | 48 | `NO9` → BTN20 16 | **NEEDS VERIFICATION** | The XML route from A48 ends at BTN20 1. |
 | 49 | `COM9` → BTN20 1 | **NEEDS VERIFICATION** | The XML route from A60 approaches BTN20 16. A60 stops 5.75 drawing units from the A53 rail centerline. |
 | 59 | `NO14` (intended contact) → BTN20 17 | **NEEDS VERIFICATION** | The user confirmed BTN20 pin 17 for hot water. A85/A84/A83/A82 reaches pin 17. Verify which relay screw carries A85. The drawing review identified `NC14`, while the project map specifies `NO14`. |
+| 63 | Aurelia control board Outputs 10 → 8-channel AC detector AC pair 4, left screw (L4) | **NEEDS VERIFICATION** | The XML route A106/A107/A94 starts at Outputs 2. No bench reading of the Outputs 10 connection is recorded. |
 | 66 | Aurelia control board Power Input − (middle) → 8-channel AC detector AC pair 2, right screw (N2) | **NEEDS VERIFICATION** | A88 stops at y=2400, 5 drawing units below the A98 bus centerline. The rendered end has a fine gap. Check continuity to the board-side neutral. |
 | 67 | Aurelia control board Power Input − (middle) → 8-channel AC detector AC pair 3, right screw (N3) | **NEEDS VERIFICATION** | A93 stops at y=2400, 5 drawing units below the A98 bus centerline. The rendered end has a fine gap. Check continuity to the board-side neutral. |
 | 68 | Aurelia control board Power Input − (middle) → 8-channel AC detector AC pair 4, right screw (N4) | **NEEDS VERIFICATION** | A95 stops at y=2400, 5 drawing units below the A98 bus centerline. The rendered end has a fine gap. Check continuity to the board-side neutral. |
@@ -606,10 +608,10 @@ A **wire segment** is one draw.io conductor edge object and can contain several 
 | Non-zero straight wire legs in the XML | 289 | 291 stored wire legs, with two zero-length legs from repeated waypoints. Retraced legs are stored strokes, not extra wires. |
 | Distinct routed electrical nets identified | 52 | Route groups shown in Section 7. The five small gaps in the neutral and BTN20 16 routes are flagged. Open stubs are excluded. |
 | Component-to-component routes documented | 73 | Each pair of external terminals is represented once. One shared route group can produce several rows. |
-| Connections documented without a row-level discrepancy | 59 | Assignments supported by the drawing or the user's manual inspection, with no open discrepancy in the row. |
-| Connections requiring manual verification | 14 | Seven corrected relay routes differ from their XML endpoints, including the Relay 9 route with a gap. One Relay 14 contact type and six additional rows with drawn gaps also need verification. |
+| Connections documented without a row-level discrepancy | 57 | Assignments supported by the drawing or the user's manual inspection, with no open discrepancy in the row. |
+| Connections requiring manual verification | 16 | Seven corrected relay routes differ from their XML endpoints, including the Relay 9 route with a gap. The two detector channel 4 rows also differ from the drawing. One Relay 14 contact type and six additional rows with drawn gaps also need verification. |
 | Unresolved terminal labels in the wiring table | 0 | The user supplied the contact IDs for the three formerly unnamed relay entries. Route pairing and continuity are tracked separately. |
-| Rows with user-confirmed wiring information | 20 | The user confirmed 19 complete assignments and the BTN20 endpoint of row 59. These rows overlap the two row-level status counts above. |
+| Rows with user-confirmed wiring information | 22 | The user confirmed 21 complete assignments and the BTN20 endpoint of row 59. These rows overlap the two row-level status counts above. |
 | Open stubs | 4 | Four additional table rows end without a second component. |
 
 Every XML edge is assigned exactly once to a route group, an open stub or a non-wire symbol. The main, component, power and ground tables use the same documented assignments. The route index keeps the original edge sequences and identifies the drawn destination where it differs. Each main-table terminal pair is unique. Physical continuity, module ratings and live behavior remain unmeasured by this review.
@@ -636,6 +638,8 @@ These entries record the user’s wiring corrections and confirmations. For Rela
 | 16 Relay Module Low Level Trigger | Originally NC13 → BTN20 18, then NO13 → BTN20 17 | NO13 → Aurelia BTN20 18 (Group 2 button 5) | User-confirmed · matches XML endpoint |
 | 16 Relay Module Low Level Trigger | COM14 → Aurelia BTN20 13 | COM14 → Aurelia BTN20 13 (hot-water common) | User-confirmed · reconfirmed |
 | 16 Relay Module Low Level Trigger | NC14 → Aurelia BTN20 17 in the drawing review | NO14 (intended contact) → Aurelia BTN20 17 (hot water) | User-confirmed BTN20 pin · physical relay screw unverified |
+| 8-channel AC detector | S04 → Arduino Mega 2560 D23 | S04 → Arduino Mega 2560 D27 (Heater Enable) | User-confirmed · XML route discrepancy open |
+| 8-channel AC detector | Aurelia Outputs 2 → AC pair 4, left screw (L4) | Aurelia Outputs 10 → AC pair 4, left screw (L4) | User-confirmed · XML route discrepancy open |
 | power supply 5V 2A | Unknown (upper-left, VCC lead) → Relay module VCC (power screw) | Positive (upper-left, VCC lead) → Relay module VCC (power screw) | User-confirmed |
 | power supply 5V 2A | Unknown (upper-right, GND lead) → Relay module GND (power screw) | Negative (upper-right, GND lead) → Relay module GND (power screw) | User-confirmed |
 | power supply 5V 2A | Unknown (lower-left, VCC lead) → 8-channel AC detector VCC (right end of logic header) | Positive (lower-left, VCC lead) → 8-channel AC detector VCC (right end of logic header) | User-confirmed |

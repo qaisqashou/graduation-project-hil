@@ -239,7 +239,7 @@ This is a navigation summary of [document 20](../aurelia-hil/20_current_wiring_m
 | EVHW detector | D25 / SO1 | L1 from P7 |
 | EVL detector | D24 / SO2 | L2 from P6 |
 | PM detector | D26 / SO3 | L3 from P5 |
-| EV2 detector | None (D23 unwired) | Not monitored since 27 December 2026 |
+| EV2 detector | None (D23 unwired) | Not monitored |
 | EV1 detector | D22 / SO5 | L5 from P1 |
 | Heater detector | D27 / SO4 | L4 from P10 |
 
