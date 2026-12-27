@@ -47,14 +47,14 @@ const int PIN_BTN_G2_5 = 39; // IN13
 const int PIN_BTN_HW   = 40; // IN14
 
 // --- Input Pins (Arduino reading outputs from the Control Board) ---
-// 220 VAC detector module, as built: board pin 7/6/5/2/1 -> L1/L2/L3/L4/L5,
+// 220 VAC detector module, as built: board pin 7/6/5/10/1 -> L1/L2/L3/L4/L5,
 // N1-N5 -> main Neutral. SO outputs are active LOW (LOW = 230 V present).
 const int PIN_SENSE_EV1    = 22; // SO5 <- L5 <- board pin 1 (Group 1 Valve)
-const int PIN_SENSE_EV2    = 23; // SO4 <- L4 <- board pin 2 (Group 2 Valve)
+const int PIN_SENSE_EV2    = 23; // not connected since channel 4 moved to the heater; reads 0 (Group 2 Valve)
 const int PIN_SENSE_EVL    = 24; // SO2 <- L2 <- board pin 6 (Fill Valve)
 const int PIN_SENSE_EVHW   = 25; // SO1 <- L1 <- board pin 7 (Hot Water Valve)
 const int PIN_SENSE_PM     = 26; // SO3 <- L3 <- board pin 5 (Pump Motor)
-const int PIN_SENSE_HEATER = 27; // SO6 <- L6/N6 (Heater Demand, optional - not wired yet)
+const int PIN_SENSE_HEATER = 27; // SO4 <- L4 <- board pin 10 (Heater Enable ON/OFF)
 
 // --- Internal State ---
 int pm = 0, ev1 = 0, ev2 = 0, evl = 0, evhw = 0, heater = 0;

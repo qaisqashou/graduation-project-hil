@@ -21,7 +21,7 @@ export const TEST_CASES = [
     id: 'POWER_ON_001',
     name: 'Power On Sequence',
     description:
-      `Verify the espresso machine control board activates heater demand on a cold power-on when water level is present. Confirms NTC emulation (${TEMP_COLD_KOHM} kOhm relay-selected resistor) and LP relay are working.`,
+      `Verify the espresso machine control board allows heating (Heater Enable, Outputs pin 10) on a cold power-on when water level is present. Confirms NTC emulation (${TEMP_COLD_KOHM} kOhm relay-selected resistor) and LP relay are working.`,
     preconditions: [
       `Boiler temperature: COLD (${TEMP_COLD_KOHM} kOhm resistor emulated by HIL)`,
       'Water level probe (LP): FULL (dry-contact relay closed, pin 13 to pin 14)',
@@ -35,10 +35,10 @@ export const TEST_CASES = [
       { index: 2, instruction: 'Set G1 flow to NO FLOW',                     signal: 'flow1',       value: 'no_flow', isFault: false },
       { index: 3, instruction: 'Set G2 flow to NO FLOW',                     signal: 'flow2',       value: 'no_flow', isFault: false },
       { index: 4, instruction: 'Power on the machine (manual action outside dashboard)', signal: null, value: null, isFault: false },
-      { index: 5, instruction: 'Observe board outputs - heater demand should activate',  signal: null, value: null, isFault: false },
+      { index: 5, instruction: 'Check the Aurelia display reads HEATING; Heater Enable should be ON if pin 10 is wired',  signal: null, value: null, isFault: false },
     ],
     expectedOutputs: { heater: 1, pm: 0, ev1: 0, ev2: 0, evl: 0 },
-    passCriteria: 'heater = 1 within 15 seconds of machine power-on',
+    passCriteria: 'Aurelia display reads HEATING within 15 seconds of power-on, and heater = 1 (Heater Enable) if pin 10 is wired',
     faultMode: 'none',
     safetyNotes: [
       'Ensure machine is powered through proper isolation before connecting HIL.',
@@ -181,20 +181,20 @@ export const TEST_CASES = [
     id: 'HEATER_NO_RISE_001',
     name: 'Heater No Rise Fault',
     description:
-      `Simulate a heater fault: heater demand is active but the virtual temperature does not rise (NTC emulation stuck at COLD = ${TEMP_COLD_KOHM} kOhm). Verifies the board detects the heater-no-rise condition.`,
+      `Simulate a heater fault: the simulated Heater Demand stays ON but the virtual temperature does not rise, while the NTC emulation holds COLD (${TEMP_COLD_KOHM} kOhm). Shows how the board responds to a persistent cold reading.`,
     preconditions: [
-      'Boiler temperature: COLD',
+      'Virtual boiler: COLD (use Reset Simulation on the Simulation page first)',
       'Machine power: ON',
     ],
     steps: [
       { index: 0, instruction: 'Set simulated temperature to COLD',                          signal: 'temperature', value: 'cold',          isFault: false },
       { index: 1, instruction: 'INJECT FAULT: Set fault mode to heater_no_rise',             signal: 'faultMode',   value: 'heater_no_rise', isFault: true  },
-      { index: 2, instruction: 'Observe: board activates heater demand (heater = 1)',         signal: null,          value: null,             isFault: false },
-      { index: 3, instruction: 'Verify: temperature reading stays COLD despite heater = ON', signal: null,          value: null,             isFault: false },
-      { index: 4, instruction: 'Observe: board fault response to persistent cold reading',   signal: null,          value: null,             isFault: false },
+      { index: 2, instruction: 'Observe: simulated Heater Demand is ON, Pressure Switch shows FAULT: NO RISE', signal: null,          value: null,             isFault: false },
+      { index: 3, instruction: 'Verify: virtual boiler temperature does not rise', signal: null,          value: null,             isFault: false },
+      { index: 4, instruction: 'Observe the Aurelia display: board response to a persistent cold reading', signal: null,          value: null,             isFault: false },
     ],
     expectedOutputs: { heater: 1 },
-    passCriteria: 'heater = 1 AND temp stays cold (fault mode active) -> board raises heater fault evidence',
+    passCriteria: 'Board response read from the Aurelia display. Heater Demand is simulated, so it is not evidence about the board',
     faultMode: 'heater_no_rise',
     safetyNotes: [
       'DANGER: In a real machine, heater on with no temperature rise is a critical safety condition.',

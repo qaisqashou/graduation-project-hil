@@ -35,7 +35,7 @@ const RULES = {
   POWER_ON_001: [
     {
       condition: (m) => m.heater === false,
-      cause: 'Heater demand did not activate after cold power-on with water level full.',
+      cause: 'Heater Enable (Outputs pin 10) did not turn ON after cold power-on with water level full.',
       likelyCauses: [
         `NTC temperature sensor emulation circuit not reporting COLD (${TEMP_COLD_KOHM} kOhm) correctly.`,
         'Water level probe (LP) relay circuit not reporting FULL (pin 13 to pin 14 contact).',
@@ -174,14 +174,13 @@ const RULES = {
   HEATER_NO_RISE_001: [
     {
       condition: (m, faultMode) => m.heaterNoRise === true || faultMode === 'heater_no_rise',
-      cause: 'Heater demand is active but temperature reading stays COLD - heater_no_rise fault.',
+      cause: 'Injected heater_no_rise fault: simulated Heater Demand is ON but the virtual boiler does not heat.',
       likelyCauses: [
         `Temperature sensor emulation stuck on COLD (${TEMP_COLD_KOHM} kOhm relay, fault mode active).`,
-        'NTC resistor relay not switching to HOT value despite heater command from board.',
+        'On a real machine: failed heating element, contactor, pressure switch or safety thermostat.',
         'Board firmware may not implement heater-no-rise fault detection.',
-        'Isolated heater AC detector may not be confirming heater state correctly.',
       ],
-      evidence: EVIDENCE_TYPES.CONFIRMED,
+      evidence: EVIDENCE_TYPES.ASSUMPTION,
       safetyLevel: SAFETY_LEVELS.DANGER,
       safetyNote:
         'CRITICAL: In a real machine, heater active with no temperature rise is a serious safety condition. Thermal fuse or NTC failure may be present.',

@@ -287,8 +287,9 @@ Pressure switch about 228-237 VAC = heating demand active / pressure low
 Dashboard logic:
 
 ```text
-Virtual pressure/temp below target -> pressure_switch = 1 / ON / heating demand
-Virtual pressure/temp reaches target -> pressure_switch = 0 / OFF / OK
+Virtual pressure below 1.0 bar -> pressure_switch = 1 / ON / heating demand, Heater Demand ON
+Virtual pressure reaches 1.2 bar -> pressure_switch = 0 / OFF / OK, Heater Demand OFF
+Between the limits -> both keep their previous state
 Heater command active but virtual pressure/temp does not rise -> heater_no_rise fault evidence
 ```
 
@@ -313,7 +314,9 @@ The read-only board-output area should show:
 | `EVL` refill solenoid | No |
 | `EVHW` hot-water solenoid | No |
 | `PM` pump | No |
-| Heater / heating demand | No |
+| Heater Enable (`ON/OFF`, Outputs pin 10), `NOT WIRED` until connected | No |
+
+Heater Demand is simulated and belongs with the Pressure Switch, outside the board-output area.
 
 ## Minimal Serial State
 

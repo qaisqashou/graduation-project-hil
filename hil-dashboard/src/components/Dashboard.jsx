@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
   AlignVerticalSpaceAround, Fan, Thermometer, Beaker, Waves,
-  Power, RotateCcw, FlaskConical, Play, Link, Unlink, Wand2, Gauge,
+  Power, RotateCcw, FlaskConical, Play, Link, Unlink, Wand2, Gauge, Flame,
 } from 'lucide-react';
 import { useHil } from '../context/HilContext';
 import { CMD, buildSensorCommand, flowStateToHz } from '../domain/serialProtocol';
@@ -74,14 +74,22 @@ const Dashboard = () => {
   };
 
   // ── Pressure switch display ────────────────────────────────────────────────
-  const psState = simulation.pressureSwitchState;
   const psStyles = {
     ok:              { text: 'text-hilGreen', bg: 'bg-hilGreen/10',   border: 'border-hilGreen/20',   dot: 'bg-hilGreen',   label: 'OK - Pressure Satisfied' },
     heating_demand:  { text: 'text-red-400',  bg: 'bg-red-400/10',    border: 'border-red-400/20',    dot: 'bg-red-400',    label: 'HEATING DEMAND / LOW' },
     heater_no_rise:  { text: 'text-orange-400', bg: 'bg-orange-400/10', border: 'border-orange-400/20', dot: 'bg-orange-400', label: 'FAULT: NO RISE' },
     unknown:         { text: 'text-gray-400', bg: 'bg-gray-800/50',   border: 'border-gray-700/50',   dot: 'bg-gray-500',   label: 'UNKNOWN' },
   };
-  const ps = psStyles[psState] ?? psStyles.unknown;
+  const ps = psStyles[simulation.pressureSwitchState] ?? psStyles.unknown;
+
+  // Heater Demand and the pressure switch come from the same calculation (boilerModel.js).
+  const demandStyle = simulation.heaterDemand ? psStyles.heating_demand : psStyles.unknown;
+  const boilerCards = [
+    { label: 'HEATER DEMAND',      icon: Flame,       style: demandStyle, value: simulation.heaterDemand ? 'ON' : 'OFF' },
+    { label: 'PRESSURE SWITCH',    icon: Gauge,       style: ps,          value: ps.label },
+    { label: 'BOILER PRESSURE',    icon: Gauge,       style: ps,          value: `${simulation.boilerPressureBar.toFixed(2)} bar` },
+    { label: 'BOILER TEMPERATURE', icon: Thermometer, style: ps,          value: `${simulation.boilerTempC.toFixed(1)} °C` },
+  ];
 
   // ── Elapsed time formatter ─────────────────────────────────────────────────
   const elapsed = (() => {
@@ -95,8 +103,8 @@ const Dashboard = () => {
     { key: 'ev1',    label: 'GROUP 1 VALVE\n(EV1)',    icon: AlignVerticalSpaceAround, isValve: true,  activeColor: 'text-hilGreen' },
     { key: 'ev2',    label: 'GROUP 2 VALVE\n(EV2)',    icon: AlignVerticalSpaceAround, isValve: true,  activeColor: 'text-hilGreen' },
     { key: 'evl',    label: 'FILL VALVE\n(EVL)',       icon: AlignVerticalSpaceAround, isValve: true,  activeColor: 'text-blue-400' },
-    { key: 'heater', label: 'HEATER\nDEMAND',          icon: Thermometer,              isValve: false, activeColor: 'text-red-400' },
     { key: 'pm',     label: 'PUMP\n(PM)',               icon: Fan,                      isValve: false, activeColor: 'text-hilGreen' },
+    { key: 'heater', label: 'HEATER ENABLE\n(ON/OFF, pin 10)', icon: Power,             isValve: false, activeColor: 'text-red-400' },
   ];
 
   return (
@@ -199,11 +207,11 @@ const Dashboard = () => {
         <p className="text-[11px] font-bold tracking-widest text-gray-400 border-b border-gray-800/80 pb-3 mb-5">
           BOARD OUTPUTS - READ BY HIL (ISOLATED AC DETECTION) - READ ONLY
         </p>
-        <div className="grid grid-cols-6 gap-4">
+        <div className="grid grid-cols-5 gap-4">
           {outputCards.map(({ key, label, icon: Icon, isValve, activeColor }) => {
             const val = boardOutputs[key];
             const isActive = val === 1;
-            const display = isActive ? (isValve ? 'OPEN' : 'ON') : (isValve ? 'CLOSED' : 'OFF');
+            const display = val === null ? 'NOT WIRED' : isActive ? (isValve ? 'OPEN' : 'ON') : (isValve ? 'CLOSED' : 'OFF');
             const dotColor = activeColor.replace('text-', 'bg-');
             return (
               <div key={key} className="bg-[#131316] border border-gray-800/80 rounded-2xl p-4 flex flex-col items-center justify-between h-[170px]">
@@ -220,16 +228,27 @@ const Dashboard = () => {
               </div>
             );
           })}
+        </div>
+      </div>
 
-          {/* Pressure Switch - auto computed, NOT a toggle */}
-          <div className="bg-[#131316] border border-gray-800/80 rounded-2xl p-4 flex flex-col items-center justify-between h-[170px]">
-            <span className="text-[9px] font-bold tracking-widest text-gray-400 text-center leading-tight">PRESSURE SWITCH{'\n'}(AUTO)</span>
-            <Gauge className={`w-11 h-11 stroke-[1] ${ps.text}`} />
-            <div className={`px-2 py-0.5 rounded-full text-[8px] font-bold flex items-center gap-1 border ${ps.bg} ${ps.text} ${ps.border} text-center`}>
-              <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${ps.dot}`} />
-              <span className="text-center">{ps.label}</span>
+      {/* ── 4b. SIMULATED BOILER (automatic, not board readings) ────────────── */}
+      <div className="bg-hilCard/40 border border-gray-800/60 rounded-2xl p-6">
+        <p className="text-[11px] font-bold tracking-widest text-purple-400 border-b border-gray-800/80 pb-3 mb-5">
+          SIMULATED BOILER - CALCULATED BY THE DASHBOARD - AUTOMATIC, NOT READ FROM THE BOARD
+        </p>
+        <div className="grid grid-cols-4 gap-4">
+          {boilerCards.map(({ label, icon: Icon, style, value }) => (
+            <div key={label} className="bg-[#131316] border border-gray-800/80 rounded-2xl p-4 flex flex-col items-center justify-between h-[170px]">
+              <span className="text-[9px] font-bold tracking-widest text-gray-400 text-center leading-tight">
+                {label}<br /><span className="text-purple-400">SIMULATED</span>
+              </span>
+              <Icon className={`w-11 h-11 stroke-[1] ${style.text}`} />
+              <div className={`px-2 py-1 rounded-full text-[10px] font-bold flex items-center gap-1.5 border text-center ${style.bg} ${style.text} ${style.border}`}>
+                <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${style.dot}`} />
+                {value}
+              </div>
             </div>
-          </div>
+          ))}
         </div>
       </div>
 

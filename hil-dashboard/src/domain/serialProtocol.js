@@ -25,6 +25,10 @@ export const FLOW_NONE_HZ = 0;
 export const TEMP_COLD_KOHM = 150;
 export const TEMP_HOT_KOHM = 5;
 
+// Heater Enable: board Outputs pin 10 (ON/OFF) -> detector L4 -> SO4 -> Mega D27 (telemetry "heater").
+// Set to true only after that channel is wired. Until then D27 floats high and always reads 0.
+export const HEATER_ENABLE_WIRED = false;
+
 // Serial baud rate
 export const BAUD_RATE = 115200;
 
@@ -50,7 +54,7 @@ export function parseTelemetry(line) {
       ev1:              obj.ev1             ?? null,   // 1=open, 0=closed
       ev2:              obj.ev2             ?? null,
       evl:              obj.evl             ?? null,
-      heater:           obj.heater          ?? null,   // 1=on, 0=off
+      heater:           obj.heater          ?? null,   // D27, see HEATER_ENABLE_WIRED
       evhw:             obj.evhw            ?? null,
       pressureSwitch:   obj.pressure_switch ?? null,   // 'ok'|'heating_demand'|'unknown'
       lp:               obj.lp              ?? null,   // 'normal'|'low'

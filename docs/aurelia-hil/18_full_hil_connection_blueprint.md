@@ -264,13 +264,13 @@ Use pullups or module-defined logic as required by the detector board.
 | Arduino Pin | Signal Name | Module Output | Meaning After Firmware Normalization |
 |---|---|---|---|
 | D22 | `SENSE_EV1` | AC detector SO5 | `EV1` Group 1 solenoid ON/OFF |
-| D23 | `SENSE_EV2` | AC detector SO4 | `EV2` Group 2 solenoid ON/OFF |
+| D23 | `SENSE_EV2` | None (was SO4) | Not connected, so `ev2` reads 0 |
 | D24 | `SENSE_EVL` | AC detector SO2 | Refill solenoid ON/OFF |
 | D25 | `SENSE_EVHW` | AC detector SO1 | Hot-water solenoid ON/OFF |
 | D26 | `SENSE_PM` | AC detector SO3 | Pump ON/OFF |
-| D27 | `SENSE_HEATING_DEMAND` | Optional AC detector output | Pressure-switch / heating demand telemetry, if wired |
+| D27 | `PIN_SENSE_HEATER` | AC detector SO4 | Heater Enable: board `ON/OFF` output |
 
-If the Pressure Switch is software-only in the current version, leave D27 unwired and report `pressure_switch` from simulation logic.
+The Pressure Switch and Heater Demand are simulated in the dashboard. D27 reads Heater Enable from detector channel 4.
 
 ## Temperature / Heat Sensor Wiring
 
@@ -438,7 +438,7 @@ Board output mapping (as built):
 | `EVHW` hot-water solenoid | Pin 7 | `L1` |
 | `EVL` refill solenoid | Pin 6 | `L2` |
 | `PM` pump | Pin 5 | `L3` |
-| `EV2` Group 2 solenoid | Pin 2 | `L4` |
+| Heater Enable (`ON/OFF`) | Pin 10 | `L4` |
 | `EV1` Group 1 solenoid | Pin 1 | `L5` |
 
 `N1` to `N5` are joined together and connected to the machine's main Neutral (`N`).
@@ -450,14 +450,15 @@ Arduino low-voltage side:
 | `SO1` | D25 | `evhw` |
 | `SO2` | D24 | `evl` |
 | `SO3` | D26 | `pm` |
-| `SO4` | D23 | `ev2` |
+| `SO4` | D27 | `heater` |
 | `SO5` | D22 | `ev1` |
 | Right `VCC` / right `GND` | External +5 V / external 0 V | Detector logic power |
 | Left `GND` | Arduino GND | Shared logic reference |
 | Left `VCC`; `SO6-SO8` | Disconnected | Duplicate supply / spare outputs |
 
-This detector order is the canonical/original project connection order:
-L1-L5 = EVHW, EVL, PM, EV2, EV1; SO1-SO5 = D25, D24, D26, D23, D22.
+Current detector order:
+L1-L5 = EVHW, EVL, PM, Heater Enable, EV1; SO1-SO5 = D25, D24, D26, D27, D22.
+The original order had EV2 (Outputs pin 2) on L4 and SO4 on D23.
 Confirm the printed SO labels, 5 V rating and continuity between the two header GND terminals.
 
 Measured output behavior:
@@ -508,11 +509,13 @@ Dashboard logic value:
 Software behavior:
 
 ```text
-If virtual pressure/temp is below target:
-  pressure_switch = 1
+If virtual pressure is below 1.0 bar:
+  pressure_switch = 1, Heater Demand = ON
 
-If virtual pressure/temp reaches target:
-  pressure_switch = 0
+If virtual pressure reaches 1.2 bar:
+  pressure_switch = 0, Heater Demand = OFF
+
+Between 1.0 and 1.2 bar both keep their previous state.
 
 If heater command is active but virtual pressure/temp does not rise:
   fault = heater_no_rise
@@ -522,7 +525,9 @@ Optional read-only telemetry later:
 
 | Signal | Board Point | Detector | Arduino Pin |
 |---|---|---|---|
-| Heating demand / pressure-switch telemetry | Pressure-switch two terminals | Rated AC detector `L6/N6` -> `SO6` | D27 |
+| Heater Enable (`ON/OFF`) | Outputs pin 10 to Neutral | Rated AC detector `L4/N4` -> `SO4` | D27 |
+
+Heater Enable means the board allows heating. It does not show the pressure-switch state. Pin 10 read 0.040 VAC around `REFILL ERROR` and 233.2 VAC while the display showed heating.
 
 Measured behavior from previous docs:
 
@@ -678,7 +683,7 @@ For the canonical connection map (document 20):
 | flow driver pulse outputs | 2 |
 | AC detector inputs | 5 connected; CH6-CH8 unused |
 | Arduino digital outputs | 16: D2-D6 and D30-D40 |
-| Arduino digital inputs | 5: D22-D26; D27 unwired |
+| Arduino digital inputs | 5: D22 and D24-D27; D23 unwired |
 
 The 11 button channels are included in the selected wiring:
 

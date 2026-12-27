@@ -132,7 +132,7 @@ These rows show data that was found in the PDFs after checking `docs/references/
 | Board | Sticker confirms 04900714, AVR4VIP-220V, Rel. 6.3. |
 | Pump | **Open.** The dashboard and AC detector LED stay ON. See [pump evidence](10_test_scenarios_and_fault_injection.md#pump-evidence). |
 | Brew, refill and hot water | Both groups, refill and hot water operate according to the user. EV1, EV2, EVL and EVHW have separate detector channels. |
-| Sensor inputs | The rig emulates level, temperature and flow. Pressure is modeled. The heater input on D27 is unwired. |
+| Sensor inputs | The rig emulates level, temperature and flow. Pressure is modeled. The heater input on D27 is assigned to detector channel 4. No bench reading is recorded. |
 
 <details>
 <summary>Original parts research and verification questions</summary>
@@ -252,7 +252,7 @@ The operator report describes normal operation. Each formal pass requires a run 
 | Group 2 brewing | Read EV2 and PM commands, then emulate flowmeter feedback | D6 with EV2 and PM | Reported working | Tests group 2 control |
 | Boiler water level | Emulate LP level-probe low/full state | LP relay selects low or full | Reported working | Tests level and fill logic |
 | Boiler filling | Read PM and EVL commands and update virtual boiler level | EVL and PM drive the virtual fill model | Reported working | Tests boiler filling operation |
-| Boiler heating | Model boiler temperature | D27 has no detector connection | Simulated | Separates the model from a heater reading |
+| Boiler heating | Model boiler temperature | D27 is assigned to detector channel 4 | Simulated | Separates the model from a heater reading |
 | Pressure feedback | Derive pressure from virtual temperature | Dashboard calculation | Simulated | Models pressure behavior |
 | Temperature feedback | Switch hot and cold resistances | Relay contacts on Inputs 18 and 15 | Reported working | Represents the temperature probe |
 | Hot water / mixer valve | Hot water button and EVHW feedback | Detector channel 1 | Reported working | Tests hot water |

@@ -63,8 +63,8 @@ const AIDiagnostics = () => {
     // Build mismatch: { signalName: false } for each signal that doesn't match
     if (diagExpected) {
       for (const [k, v] of Object.entries(diagExpected)) {
+        if (diagActual[k] === null) continue; // not wired: no evidence either way
         diagMismatch[k] = diagActual[k] === v;
-        if (!diagMismatch[k]) diagMismatch[k] = false;
       }
     }
     if (diagFaultMode === 'heater_no_rise') diagMismatch.heaterNoRise = true;
@@ -77,7 +77,8 @@ const AIDiagnostics = () => {
       diagExpected = row.expected_outputs ?? {};
       diagActual = row.actual_outputs ?? {};
       for (const [k, v] of Object.entries(diagExpected)) {
-        diagMismatch[k] = diagActual[k] === v ? true : false;
+        if (diagActual[k] === null) continue; // not wired: no evidence either way
+        diagMismatch[k] = diagActual[k] === v;
       }
       if (diagFaultMode === 'heater_no_rise') diagMismatch.heaterNoRise = true;
     }
@@ -187,6 +188,14 @@ const AIDiagnostics = () => {
               <div className="grid grid-cols-4 gap-3">
                 {Object.entries(diagExpected).map(([sig, exp]) => {
                   const actual = diagActual?.[sig];
+                  if (actual === null) {
+                    return (
+                      <div key={sig} className="p-3 rounded-xl border border-gray-700/50 bg-gray-800/30">
+                        <p className="text-[10px] font-bold text-gray-400 mb-1">{sig.toUpperCase()}</p>
+                        <p className="text-xs text-gray-500">NOT WIRED - not checked</p>
+                      </div>
+                    );
+                  }
                   const match = actual === exp;
                   return (
                     <div key={sig} className={`p-3 rounded-xl border ${match ? 'border-hilGreen/20 bg-hilGreen/5' : 'border-red-400/20 bg-red-400/5'}`}>

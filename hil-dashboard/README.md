@@ -58,11 +58,11 @@ The [flow interface map](../docs/aurelia-hil/20_current_wiring_map.md#flowmeter-
 
 | Page | Purpose |
 |------|---------|
-| **Overview** | Quick live health view. All status indicators come from real state — no fake green lights. |
+| **Overview** | Quick live health view. Board outputs come from telemetry. The Simulated Boiler cards (Heater Demand, Pressure Switch, pressure, temperature) are calculated and labelled as simulated. |
 | **Test Runner** | Run the automatic Group 1 button tests (buttons 1–5), or step through the 7 documented HIL demo tests. Record Pass/Fail/Needs Review results. |
 | **Live Signals** | Engineer signal map. Every signal with direction, pin, interface method, evidence status. |
 | **Interactive** | Visual interface of the coffee machine to trigger physical button presses and controls. |
-| **Simulation** | Virtual machine state: temperature, pressure, flow rates, pressure switch. Fault injection. |
+| **Simulation** | Virtual machine state: temperature, pressure, flow rates, pressure switch, Heater Demand. Fault injection. |
 | **Logs** | Test evidence log table. Export JSON or CSV for analysis. |
 | **AI Diagnostics** | Rule-based diagnosis: mismatch analysis, likely causes, evidence labels, safety warnings. |
 
@@ -139,12 +139,12 @@ The Arduino Mega firmware translates dashboard commands into:
 | Feature | Status |
 |---------|--------|
 | Web Serial connection | **Real** — connects to Arduino Mega |
-| Board output monitoring | EV1, EV2, EVL, EVHW and PM come from the detector. D27 is unwired, so the heater field cannot confirm heater state. |
+| Board output monitoring | EV1, EVL, EVHW and PM come from the detector. Heater Enable uses detector channel 4 (Outputs pin 10, L4, SO4, D27) and shows NOT WIRED until you turn it on: once that channel is wired, set `HEATER_ENABLE_WIRED` to `true` in `serialProtocol.js`. EV2 is no longer wired to the detector and always reads CLOSED. |
 | Temperature sensor emulation | **Real** — relay command sent |
 | Water level emulation | **Real** — relay command sent |
 | Flow emulation | **Real** — isolated pulse command sent |
-| Pressure switch state | **Computed** — from virtual boiler temperature |
-| Virtual boiler physics | **Simulation** — temperature/pressure computed client-side |
+| Heater Demand and pressure switch | **Simulated** — one calculation drives both: ON / HEATING DEMAND below 1.0 bar, OFF / OK at 1.2 bar. No real heater is switched. |
+| Virtual boiler physics | **Simulation** — saturated-steam pressure from the virtual temperature. Hot water (EVHW + PM) also cools it. The 1.0/1.2 bar limits and cooling rates are chosen values, not machine measurements. |
 | Test logs and export | **Real** — stored in React state, export to JSON/CSV |
 | AI Diagnostics | **Rule-based** — no AI API yet |
 | Button emulation (G1/G2/HW) | **Real** — via `btn_press` command to Arduino relays on Interactive page |
@@ -170,6 +170,7 @@ src/
 │   └── HilContext.jsx       # Central HIL state (useReducer + physics tick + serial)
 ├── domain/
 │   ├── serialProtocol.js    # Message format, parser, command builder
+│   ├── boilerModel.js       # Simulated boiler, pressure switch and Heater Demand
 │   ├── testCases.js         # 7 documented HIL test cases
 │   └── diagnosisRules.js    # Rule-based diagnosis engine
 ├── hooks/

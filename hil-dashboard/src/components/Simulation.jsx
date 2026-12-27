@@ -1,5 +1,6 @@
-import { Settings2, Gauge, Zap, RotateCcw, AlertTriangle } from 'lucide-react';
+import { Settings2, Gauge, Flame, Zap, RotateCcw, AlertTriangle } from 'lucide-react';
 import { useHil } from '../context/HilContext';
+import { COLD_BOILER, HEATER_ON_BELOW_BAR, HEATER_OFF_AT_BAR } from '../domain/boilerModel';
 import { CMD, TEMP_COLD_KOHM, TEMP_HOT_KOHM, buildSensorCommand, flowStateToHz } from '../domain/serialProtocol';
 
 // ─── Gauge bar ────────────────────────────────────────────────────────────────
@@ -10,7 +11,7 @@ const GaugeBar = ({ label, value, max, unit, color = 'bg-hilOrange', warnThresho
     <div>
       <div className="flex justify-between mb-1">
         <span className="text-xs font-bold text-gray-400 tracking-wider">{label}</span>
-        <span className={`text-xs font-bold ${isWarn ? 'text-red-400' : 'text-hilGreen'}`}>{value} {unit}</span>
+        <span className={`text-xs font-bold ${isWarn ? 'text-red-400' : 'text-hilGreen'}`}>{Number(value.toFixed(2))} {unit}</span>
       </div>
       <div className="h-2 w-full bg-gray-800 rounded-full overflow-hidden">
         <div
@@ -57,7 +58,7 @@ const PressureSwitchCard = ({ state }) => {
     <div className={`p-3 rounded-xl border flex items-center gap-3 ${s.cls}`}>
       <Gauge className="w-5 h-5 flex-shrink-0" />
       <div>
-        <p className="text-[10px] font-bold tracking-widest opacity-70 mb-0.5">PRESSURE SWITCH (AUTO)</p>
+        <p className="text-[10px] font-bold tracking-widest opacity-70 mb-0.5">PRESSURE SWITCH (SIMULATED)</p>
         <p className="text-sm font-bold">{s.label}</p>
       </div>
     </div>
@@ -100,7 +101,7 @@ const Simulation = () => {
 
   const resetSimulation = () => {
     dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { temperature: 'cold', lp: 'low', flow1Hz: 0, flow2Hz: 0 } });
-    dispatch({ type: 'SET_SIMULATION', payload: { faultMode: 'none', boilerTempC: 20, boilerPressureBar: 0, machineState: 'standby', pressureSwitchState: 'unknown' } });
+    dispatch({ type: 'SET_SIMULATION', payload: { faultMode: 'none', machineState: 'standby', ...COLD_BOILER } });
     sendCommand(buildSensorCommand(CMD.SET_TEMP, 'cold'));
     sendCommand(buildSensorCommand(CMD.SET_LP, 'low'));
     sendCommand(buildSensorCommand(CMD.SET_FLOW1, 'no_flow'));
@@ -140,7 +141,7 @@ const Simulation = () => {
           </span>
         </div>
         <p className="text-gray-400 text-sm">
-          Virtual boiler state is computed from board outputs (heater, EVL commands) and fault mode. Controls update real HIL hardware state.
+          The boiler level follows the board's EVL, EVHW and PM outputs. Temperature, pressure, the pressure switch and Heater Demand are simulated. Sensor controls update real HIL hardware state.
           No manual button emulation in this version.
         </p>
       </div>
@@ -287,7 +288,7 @@ const Simulation = () => {
 
             <div className="grid grid-cols-2 gap-5 mb-5">
               <div className="flex flex-col gap-4">
-                <GaugeBar label="BOILER TEMPERATURE" value={simulation.boilerTempC} max={100} unit="deg C" color="bg-red-500" warnThreshold={95} />
+                <GaugeBar label="BOILER TEMPERATURE" value={simulation.boilerTempC} max={140} unit="deg C" color="bg-red-500" warnThreshold={130} />
                 <GaugeBar label="BOILER PRESSURE" value={simulation.boilerPressureBar} max={2} unit="bar" color="bg-hilOrange" warnThreshold={1.5} />
               </div>
               <div className="flex flex-col gap-4">
@@ -309,7 +310,21 @@ const Simulation = () => {
             </div>
 
             {/* Pressure Switch auto status */}
-            <PressureSwitchCard state={simulation.pressureSwitchState} />
+            <div className="grid grid-cols-2 gap-3">
+              <PressureSwitchCard state={simulation.pressureSwitchState} />
+              <div className={`p-3 rounded-xl border flex items-center gap-3 ${
+                simulation.heaterDemand ? 'border-red-400/30 bg-red-400/5 text-red-400' : 'border-gray-700/50 bg-gray-800/30 text-gray-400'
+              }`}>
+                <Flame className="w-5 h-5 flex-shrink-0" />
+                <div>
+                  <p className="text-[10px] font-bold tracking-widest opacity-70 mb-0.5">HEATER DEMAND (SIMULATED)</p>
+                  <p className="text-sm font-bold">{simulation.heaterDemand ? 'ON' : 'OFF'}</p>
+                </div>
+              </div>
+            </div>
+            <p className="text-xs text-gray-500 mt-2">
+              Turns ON below {HEATER_ON_BELOW_BAR.toFixed(1)} bar and OFF at {HEATER_OFF_AT_BAR.toFixed(1)} bar. No real heater is switched.
+            </p>
           </div>
 
           {/* Board command → simulation mapping */}
@@ -317,7 +332,7 @@ const Simulation = () => {
             <h3 className="text-sm font-bold text-white mb-3">Board Command - Simulation Response</h3>
             <div className="grid grid-cols-3 gap-3 text-xs">
               {[
-                { signal: 'Heater (HE)', boardVal: boardOutputs.heater, desc: 'Raises boiler temp', active: boardOutputs.heater === 1 },
+                { signal: 'Heater Enable (pin 10)', boardVal: boardOutputs.heater, desc: 'Board allows heating', active: boardOutputs.heater === 1 },
                 { signal: 'Fill Valve (EVL)', boardVal: boardOutputs.evl, desc: 'Fills boiler level', active: boardOutputs.evl === 1 },
                 { signal: 'G1 Valve (EV1)', boardVal: boardOutputs.ev1, desc: 'Opens G1 group', active: boardOutputs.ev1 === 1 },
                 { signal: 'G2 Valve (EV2)', boardVal: boardOutputs.ev2, desc: 'Opens G2 group', active: boardOutputs.ev2 === 1 },
@@ -325,7 +340,7 @@ const Simulation = () => {
               ].map(({ signal, boardVal, desc, active }) => (
                 <div key={signal} className={`p-3 rounded-xl border ${active ? 'border-hilGreen/20 bg-hilGreen/5' : 'border-gray-800/50'}`}>
                   <p className={`font-bold mb-0.5 ${active ? 'text-hilGreen' : 'text-gray-400'}`}>{signal}</p>
-                  <p className="text-gray-500">{boardVal === 1 ? 'ON' : 'OFF'} - {desc}</p>
+                  <p className="text-gray-500">{boardVal === null ? 'NOT WIRED' : boardVal === 1 ? 'ON' : 'OFF'} - {desc}</p>
                 </div>
               ))}
             </div>

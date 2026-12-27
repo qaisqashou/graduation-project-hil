@@ -1,7 +1,8 @@
 import { createContext, useContext, useReducer, useEffect, useCallback, useRef } from 'react';
 import { useSerial } from '../hooks/useSerial';
 import { useAutoTestRunner } from './useAutoTestRunner';
-import { CMD, buildSensorCommand, FLOW_GOOD_HZ, FLOW_NONE_HZ } from '../domain/serialProtocol';
+import { CMD, buildSensorCommand, FLOW_GOOD_HZ, FLOW_NONE_HZ, HEATER_ENABLE_WIRED } from '../domain/serialProtocol';
+import { COLD_BOILER, stepBoiler } from '../domain/boilerModel';
 import {
   getGroupButton, GROUPS, STOP_BUTTON_INDEX, HOT_WATER_GROUP,
   TELEMETRY_STALE_MS, VALVE_OPEN_TIMEOUT_MS, VALVE_CLOSE_TIMEOUT_MS, failedBrewChecks,
@@ -30,7 +31,7 @@ const initialState = {
     ev1: 0,                                // 1=open, 0=closed  (Group 1 valve)
     ev2: 0,                                // Group 2 valve
     evl: 0,                                // Fill valve
-    heater: 0,                             // Heater demand
+    heater: null,                          // Heater Enable (Outputs pin 10); null = not wired
     evhw: 0,                               // Hot-water valve (optional)
     pressureSwitchTelemetry: 'unknown',    // 'unknown'|'ok'|'heating_demand'
   },
@@ -43,9 +44,9 @@ const initialState = {
   simulation: {
     machineState: 'standby', // 'standby'|'filling'|'heating'|'g1_brewing'|'g2_brewing'|'fault'
     boilerLevelPct: LEVEL_LOW_PCT, // rises while the board fills (EVL + PM), drives LP automatically
-    boilerTempC: 20.0,
-    boilerPressureBar: 0.0,
-    pressureSwitchState: 'unknown', // computed: 'ok'|'heating_demand'|'heater_no_rise'|'unknown'
+    // Simulated: boilerTempC, boilerPressureBar, heaterDemand,
+    // pressureSwitchState ('ok'|'heating_demand'|'heater_no_rise')
+    ...COLD_BOILER,
     faultMode: 'none',   // 'none'|'no_flow_g1'|'no_flow_g2'|'level_low'|'level_stuck'|'heater_no_rise'
     heatingSpeedCPerSec: 1.5,
     fillRatePctPerSec: 6.6,   // ~10 s from LOW to FULL
@@ -119,13 +120,15 @@ function hilReducer(state, action) {
 // ─── Physics Simulation Tick ──────────────────────────────────────────────────
 
 /**
- * Runs every second. Updates virtual boiler temperature, pressure, pressure-switch
- * state, and machine phase from the current board outputs and fault mode.
+ * Runs every second. Updates the virtual boiler (temperature, pressure, pressure switch and
+ * Heater Demand, see boilerModel.js), its level, and the machine phase.
  * Does NOT auto-recover water level - that is controlled by the user or the test runner.
  */
 function applyPhysicsTick(state, now) {
   const { boardOutputs, simulation, activeTest, connection } = state;
-  let { boilerTempC, boilerPressureBar, boilerLevelPct, pressureSwitchState, machineState, faultMode, heatingSpeedCPerSec } = simulation;
+  let { boilerLevelPct } = simulation;
+  let machineState;
+  const { faultMode } = simulation;
   // Board outputs are kept after the link drops, so the level only follows them while frames arrive.
   const outputsLive = connection.serial === 'connected' && connection.lastTelemetryAt !== null
     && now - connection.lastTelemetryAt <= TELEMETRY_STALE_MS;
@@ -140,36 +143,18 @@ function applyPhysicsTick(state, now) {
     boilerLevelPct = Math.max(boilerLevelPct - simulation.drainRatePctPerSec, 0);
   }
 
-  // ── Temperature physics ──
-  if (boardOutputs.heater === 1 && faultMode !== 'heater_no_rise') {
-    boilerTempC = Math.min(boilerTempC + heatingSpeedCPerSec, 100);
-  } else if (boardOutputs.heater === 0) {
-    boilerTempC = Math.max(boilerTempC - 0.05, 20); // slow cool-down
-  }
-  // heater_no_rise: temperature stays at whatever it currently is
+  // ── Temperature, pressure, pressure switch and Heater Demand (simulated) ──
+  const drawingHotWater = outputsLive && boardOutputs.evhw === 1 && boardOutputs.pm === 1;
+  const boiler = stepBoiler(simulation, drawingHotWater);
 
-  // ── Pressure computed from temperature ──
-  boilerPressureBar = boilerTempC > 60 ? ((boilerTempC - 60) / 40) * 1.2 : 0;
-
-  // ── Pressure switch state ──
-  if (boilerPressureBar >= 1.0) {
-    pressureSwitchState = 'ok';
-  } else if (boardOutputs.heater === 1 && faultMode === 'heater_no_rise') {
-    pressureSwitchState = 'heater_no_rise';
-  } else if (boardOutputs.heater === 1) {
-    pressureSwitchState = 'heating_demand';
-  } else {
-    pressureSwitchState = 'unknown';
-  }
-
-  // ── Machine phase from board outputs ──
+  // ── Machine phase from board outputs, then from the simulated heater ──
   if (boardOutputs.ev1 === 1) {
     machineState = 'g1_brewing';
   } else if (boardOutputs.ev2 === 1) {
     machineState = 'g2_brewing';
   } else if (boardOutputs.evl === 1) {
     machineState = 'filling';
-  } else if (boardOutputs.heater === 1) {
+  } else if (boiler.heaterDemand) {
     machineState = 'heating';
   } else {
     machineState = 'standby';
@@ -190,10 +175,8 @@ function applyPhysicsTick(state, now) {
     ...state,
     simulation: {
       ...simulation,
-      boilerTempC: Math.round(boilerTempC * 10) / 10,
-      boilerPressureBar: Math.round(boilerPressureBar * 100) / 100,
+      ...boiler,
       boilerLevelPct: Math.round(boilerLevelPct * 10) / 10,
-      pressureSwitchState,
       machineState,
     },
     activeTest: newActiveTest,
@@ -220,7 +203,7 @@ export function HilProvider({ children }) {
       if (d.ev1      !== null) boardUpdate.ev1      = d.ev1;
       if (d.ev2      !== null) boardUpdate.ev2      = d.ev2;
       if (d.evl      !== null) boardUpdate.evl      = d.evl;
-      if (d.heater   !== null) boardUpdate.heater   = d.heater;
+      if (HEATER_ENABLE_WIRED && d.heater !== null) boardUpdate.heater = d.heater;
       if (d.evhw     !== null) boardUpdate.evhw     = d.evhw;
       if (d.pressureSwitch !== null) boardUpdate.pressureSwitchTelemetry = d.pressureSwitch;
 

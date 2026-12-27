@@ -26,7 +26,7 @@ The serial-connected application lives in `hil-dashboard/`. The two `other-proje
 | Real-board operation | Operator report, 19 December 2026 | Both groups and other in-scope functions work. The only reported issue is [PM staying ON on the dashboard and detector LED](../aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status). |
 | Button commands | The Mega sketch sets `G1_BUTTON1_ONLY = false` | Both groups and hot water are enabled in source |
 | Flow frequency | Brew uses 27 ms per half-cycle (about 18.5 Hz). Meter test uses 2 s per half-cycle (0.25 Hz). | Telemetry reports the generator setting. Board pulse count is unknown. |
-| Heater | Selected map leaves D27 unwired; sketch reads it with a pull-up and may report zero | An unwired input is not a verified heater-OFF measurement |
+| Heater | Selected map puts Heater Enable on detector channel 4: Outputs pin 10, L4, SO4, D27 | No bench reading is recorded. With no detector signal the pull-up also reports zero. |
 | G1 duration | The Aurelia controls G1 Single | A second press during delivery sends Group 1 Stop |
 | AI | `diagnosisRules.js` implements local rules | Do not describe an LLM/API/knowledge-retrieval service as completed |
 | Acceptance criteria | Shared scope says 80% evidence-linked explanations; root presentation/PDF says 75%; notes and an output variant say 80% | Record the conflict and source; do not invent agreement or approval |
@@ -239,9 +239,9 @@ This is a navigation summary of [document 20](../aurelia-hil/20_current_wiring_m
 | EVHW detector | D25 / SO1 | L1 from P7 |
 | EVL detector | D24 / SO2 | L2 from P6 |
 | PM detector | D26 / SO3 | L3 from P5 |
-| EV2 detector | D23 / SO4 | L4 from P2 |
+| EV2 detector | None (D23 unwired) | Not monitored since 27 December 2026 |
 | EV1 detector | D22 / SO5 | L5 from P1 |
-| Heater detector | D27 reserved | Unwired |
+| Heater detector | D27 / SO4 | L4 from P10 |
 
 IN15/IN16 and flow supply P27 are unused by the selected emulator connections. Button-matrix commons are not logic ground. Detector N1–N5 belong to AC neutral, not MCU ground.
 

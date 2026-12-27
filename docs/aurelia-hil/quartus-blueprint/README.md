@@ -2,7 +2,7 @@
 
 > Project: **ECB-HIL-AI: AI-Assisted HIL Testing for Electronic Control Boards**
 
-The sheets show the original PC817 module. The [current flow map](../20_current_wiring_map.md#flowmeter-interface) records the LCA710 now used for Group 1.
+The sheets show the original PC817 module. The [current flow map](../20_current_wiring_map.md#flowmeter-interface) records the LCA710 now used for Group 1. The sheets also show EV2 on detector channel 4. That channel now reads Heater Enable, from Outputs pin 10 to Mega D27.
 
 Open **aurelia_hil_blueprint.qpf** in Quartus Prime Lite 25.1, then double-click
 **aurelia_hil_blueprint.bdf** in the Project Navigator's Files tab. Use the

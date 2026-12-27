@@ -1,6 +1,6 @@
 # Circuit Connections
 
-> **Drawing history.** The PC817 labels below describe the source drawing. The operator replaced the Group 1 interface with an LCA710. See the [current map](20_current_wiring_map.md#flowmeter-interface) and [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result).
+> **Drawing history.** The PC817 labels below describe the source drawing. The operator replaced the Group 1 interface with an LCA710. On 27 December 2026 detector channel 4 moved from EV2 (Outputs 2, D23) to Heater Enable (Outputs 10, D27). See the [current map](20_current_wiring_map.md#flowmeter-interface) and [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result).
 
 ## 1. Circuit Overview
 

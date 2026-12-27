@@ -24,7 +24,7 @@ const ResultBadge = ({ result }) => {
 const formatOutputs = (obj) => {
   if (!obj) return '-';
   return Object.entries(obj)
-    .map(([k, v]) => `${k.toUpperCase()}=${v === 1 ? 'ON' : v === 0 ? 'OFF' : v}`)
+    .map(([k, v]) => `${k.toUpperCase()}=${v === 1 ? 'ON' : v === 0 ? 'OFF' : v === null ? 'NOT WIRED' : v}`)
     .join(' | ');
 };
 

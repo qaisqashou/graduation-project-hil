@@ -38,6 +38,7 @@ See the [two-semester scope](../project/TWO_SEMESTER_SCOPE.md). Semester 1 retai
 | [18_full_hil_connection_blueprint.md](18_full_hil_connection_blueprint.md) | End-to-end wiring blueprint for the board, Raspberry Pi 5, Arduino Mega, relay module, isolated flow interface, AC detectors, and sensor emulators. |
 | [19_hil_dashboard_followup_review.md](19_hil_dashboard_followup_review.md) | Follow-up review of the implemented dashboard, reproduced behavior bugs, requirement coverage, and work identified at that revision. |
 | [20_current_wiring_map.md](20_current_wiring_map.md) | Canonical single 16-channel relay map, detector inputs/outputs, flowmeter connections, external 5 V power and electrical checks. |
+| [21_photo_wiring.md](21_photo_wiring.md) | Photo-style wiring picture of the main-board bench for Group 1 and hot water, with open items and photo credits. |
 
 ## Bench configuration
 

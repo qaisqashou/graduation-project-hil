@@ -215,6 +215,14 @@ const TestRunner = () => {
         <div className="grid grid-cols-4 gap-3">
           {Object.entries(expected).map(([signal, exp]) => {
             const actual = boardOutputs[signal];
+            if (actual === null) {
+              return (
+                <div key={signal} className="p-3 rounded-xl border border-gray-700/50 bg-gray-800/30">
+                  <p className="text-[10px] font-bold tracking-widest text-gray-400 mb-2">{signal.toUpperCase()}</p>
+                  <p className="text-xs text-gray-400">NOT WIRED - not checked</p>
+                </div>
+              );
+            }
             const match = actual === exp;
             return (
               <div key={signal} className={`p-3 rounded-xl border ${match ? 'border-hilGreen/30 bg-hilGreen/5' : 'border-red-400/30 bg-red-400/5'}`}>

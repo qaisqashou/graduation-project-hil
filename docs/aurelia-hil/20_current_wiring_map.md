@@ -4,6 +4,8 @@
 
 The 11 October 2026 map records the selected terminal pairs. Temperature resistor values were updated on 23 November. The Group 1 interface changed to an LCA710 after the original drawing. Arduino pin numbers below are digital pins.
 
+For a picture of the Group 1 and hot-water wiring, see the [photo wiring](21_photo_wiring.md).
+
 **Pump channel.** The operator reports that PM stays ON on the dashboard and the channel 3 LED stays lit. See [current bench status](10_test_scenarios_and_fault_injection.md#current-bench-status). The map below records connections, not a diagnosis.
 
 The external supply is rated 5 V, 2 A. Check capacity against simultaneous relay and detector demand.
@@ -42,10 +44,10 @@ BTN20 means the **separate 20-pin button ribbon**, not the AC-output connector o
 | SO1 | Arduino D25 | Hot-water valve EVHW |
 | SO2 | Arduino D24 | Refill valve EVL |
 | SO3 | Arduino D26 | Pump PM |
-| SO4 | Arduino D23 | Group 2 valve EV2 |
+| SO4 | Arduino D27 (was D23) | Heater Enable (ON/OFF) |
 | SO5 | Arduino D22 | Group 1 valve EV1 |
 | Left VCC | Disconnected | Duplicate power terminal unused |
-| SO6-SO8 | Disconnected | Spare; optional heating telemetry not wired |
+| SO6-SO8 | Disconnected | Spare |
 
 Confirm the detector accepts 5 V and the two header GND terminals share a rail. The current firmware expects detector LOW = AC present; verify that behavior on the actual module.
 
@@ -56,8 +58,10 @@ Confirm the detector accepts 5 V and the two header GND terminals share a rail. 
 | Pin 7 | Hot-water valve EVHW | L1 | Orange |
 | Pin 6 | Refill valve EVL | L2 | Green |
 | Pin 5 | Pump PM | L3 | Red |
-| Pin 2 | Group 2 valve EV2 | L4 | Purple |
+| Pin 10 (was pin 2) | Heater Enable (ON/OFF) | L4 | Not recorded |
 | Pin 1 | Group 1 valve EV1 | L5 | Cyan |
+
+On 27 December 2026 the operator moved detector channel 4 from the Group 2 valve EV2 to Heater Enable. No bench reading of the new channel is recorded yet. Outputs pin 2 and Mega D23 no longer connect to the detector, so EV2 is not monitored.
 
 Join detector **N1-N5 to machine Neutral (N)**. Machine Neutral is separate from Arduino GND and external supply 0 V. L6-L8/N6-N8 remain unused. Use a detector rated for the measured machine AC voltage.
 
@@ -68,7 +72,7 @@ Join detector **N1-N5 to machine Neutral (N)**. Machine Neutral is separate from
 | 1 | D5, active HIGH | 26 DOS1 and 25 GND1 | LCA710 replaced the PC817. The operator reports a normal brew with no alarm. |
 | 2 | D6, active HIGH | 23 DOS2 and 22 GND2 | Group 2 operation reported. The installed driver model was not specified. |
 
-The pairs above follow the [connection audit](CIRCUIT_CONNECTIONS.md). Its PC817 OUT/G labels and wire colors describe the original drawing. The installed LCA710 lead routing and drive resistor value have yet to be recorded. The isolated output switches the signal to its own group reference. Keep both references separate from Mega GND and external supply 0 V. Inputs pin 27 (+12 V) is unused by the emulator.
+The pairs above follow the [connection audit](CIRCUIT_CONNECTIONS.md). Its PC817 OUT/G labels and wire colors describe the original drawing. The operator reported on 27 December 2026 that the LCA710 uses pins 1, 2, 4 and 6: D5 through a series resistor to pin 1, Mega GND to pin 2, pin 6 to Inputs 26 and pin 4 to Inputs 25. The operator recalls the resistor as 240 Ohm. It has not been measured. The isolated output switches the signal to its own group reference. Keep both references separate from Mega GND and external supply 0 V. Inputs pin 27 (+12 V) is unused by the emulator.
 
 See the [Group 1 bench result](10_test_scenarios_and_fault_injection.md#group-1-bench-result) for the pulse timing and outcome.
 

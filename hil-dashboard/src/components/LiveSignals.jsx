@@ -1,6 +1,7 @@
-import { AlignVerticalSpaceAround, Fan, Thermometer, Beaker, Waves, Gauge, ArrowRight, ArrowLeft, AlertTriangle, CheckCircle, HelpCircle } from 'lucide-react';
+import { AlignVerticalSpaceAround, Fan, Flame, Power, Thermometer, Beaker, Waves, Gauge, ArrowRight, ArrowLeft, AlertTriangle, CheckCircle, HelpCircle } from 'lucide-react';
 import { useHil } from '../context/HilContext';
 import { TEMP_COLD_KOHM, TEMP_HOT_KOHM } from '../domain/serialProtocol';
+import { HEATER_ON_BELOW_BAR, HEATER_OFF_AT_BAR } from '../domain/boilerModel';
 
 // ─── Evidence status badge ────────────────────────────────────────────────────
 const EvidenceBadge = ({ status }) => {
@@ -113,13 +114,13 @@ const LiveSignals = () => {
       safety: 'high_voltage',
     },
     {
-      icon: Thermometer,
-      name: 'Heater Demand (HE)',
+      icon: Power,
+      name: 'Heater Enable (ON/OFF)',
       direction: 'board_output',
-      pin: 'AC isolated input',
+      pin: 'Outputs pin 10 -> L4 -> D27',
       interfaceMethod: 'AC optocoupler detector',
-      evidence: 'to_be_verified',
-      value: onOffLabel(boardOutputs.heater),
+      evidence: 'to_be_measured',
+      value: boardOutputs.heater === null ? 'NOT WIRED' : onOffLabel(boardOutputs.heater),
       valueColor: boardOutputs.heater === 1 ? 'text-red-400' : 'text-gray-400',
       safety: 'high_voltage',
     },
@@ -185,13 +186,24 @@ const LiveSignals = () => {
 
   const derivedSignals = [
     {
-      icon: Gauge,
-      name: 'Pressure Switch (derived)',
+      icon: Flame,
+      name: 'Heater Demand (simulated)',
       direction: 'derived',
       pin: null,
-      interfaceMethod: 'Computed from virtual boiler temp/pressure',
+      interfaceMethod: `ON below ${HEATER_ON_BELOW_BAR.toFixed(1)} bar, OFF at ${HEATER_OFF_AT_BAR.toFixed(1)} bar (virtual boiler)`,
       evidence: 'assumption',
-      value: simulation.pressureSwitchState.toUpperCase().replace('_', ' '),
+      value: onOffLabel(simulation.heaterDemand ? 1 : 0),
+      valueColor: simulation.heaterDemand ? 'text-red-400' : 'text-gray-400',
+      safety: 'unknown',
+    },
+    {
+      icon: Gauge,
+      name: 'Pressure Switch (simulated)',
+      direction: 'derived',
+      pin: null,
+      interfaceMethod: 'Same calculation as Heater Demand',
+      evidence: 'assumption',
+      value: simulation.pressureSwitchState.toUpperCase().replaceAll('_', ' '),
       valueColor: simulation.pressureSwitchState === 'ok' ? 'text-hilGreen' : simulation.pressureSwitchState === 'heating_demand' ? 'text-red-400' : simulation.pressureSwitchState === 'heater_no_rise' ? 'text-orange-400' : 'text-gray-400',
       safety: 'unknown',
     },
