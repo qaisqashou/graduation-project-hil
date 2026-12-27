@@ -1,23 +1,14 @@
 import React from 'react';
 import { useHil } from '../context/HilContext';
-import { GROUPS, getBrewChecks } from '../domain/brewControl';
+import { GROUPS, getBrewChecks, TELEMETRY_STALE_MS } from '../domain/brewControl';
 import machineImage from '../assets/espresso-machine.png';
+import { useNow } from '../hooks/useNow';
 
 const PHASE_LABELS = {
   waiting_valve: 'Waiting for valve + pump',
   flowing: 'Flowmeter pulsing',
   stopping: 'Waiting for valve to close',
 };
-
-// Re-render periodically so telemetry freshness and dose timers stay current.
-function useNow(intervalMs) {
-  const [now, setNow] = React.useState(() => Date.now());
-  React.useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), intervalMs);
-    return () => clearInterval(id);
-  }, [intervalMs]);
-  return now;
-}
 
 function GroupStatus({ group, hilState, now }) {
   const checks = getBrewChecks(hilState, group, now);
@@ -44,10 +35,9 @@ function GroupStatus({ group, hilState, now }) {
         <div className="text-xs text-gray-300 flex flex-col gap-1">
           <span>
             <span className="text-gray-500">Button:</span> {session.label}
-            {session.mode === 'timed' && ` (${session.flowMs / 1000} s)`}
-            {session.mode === 'board' && session.phase === 'flowing' && ' (press again to stop)'}
-            {session.mode === 'manual' && ' (press again to stop)'}
+            {session.mode === 'board' && session.phase === 'flowing' && ' (programmed dose, press again to stop early)'}
             {session.mode === 'external' && ' (started outside dashboard, flows while valve + pump on)'}
+            {session.mode === 'test' && ' (automatic test on the Test Runner page)'}
           </span>
           <span><span className="text-gray-500">Phase:</span> {PHASE_LABELS[session.phase]}</span>
           {elapsed && <span><span className="text-gray-500">Flow time:</span> {elapsed} s</span>}
@@ -73,17 +63,21 @@ const MACHINE_HOTSPOTS = {
     { x: 39.9, y: 25.5, w: 2.8, h: 4.5, label: 'G1 Single' },
     { x: 42.9, y: 25.5, w: 2.8, h: 4.5, label: 'G1 Double' },
     { x: 46.1, y: 25.5, w: 2.8, h: 4.5, label: 'G1 Long' },
-    { x: 49.1, y: 25.5, w: 2.8, h: 4.5, label: 'G1 Manual' },
+    { x: 49.1, y: 25.5, w: 2.8, h: 4.5, label: 'G1 Too long' },
     { x: 52.5, y: 25.5, w: 2.8, h: 4.5, label: 'G1 Stop' }
   ],
   g2: [
     { x: 66.0, y: 25.5, w: 2.8, h: 4.5, label: 'G2 Single' },
     { x: 69.5, y: 25.5, w: 2.8, h: 4.5, label: 'G2 Double' },
     { x: 72.5, y: 25.5, w: 2.8, h: 4.5, label: 'G2 Long' },
-    { x: 75.5, y: 25.5, w: 2.8, h: 4.5, label: 'G2 Manual' },
+    { x: 75.5, y: 25.5, w: 2.8, h: 4.5, label: 'G2 Too long' },
     { x: 78.5, y: 25.5, w: 2.8, h: 4.5, label: 'G2 Stop' }
   ]
 };
+
+// Hot-water key (✱, first key on the left keypad) and the tip of the hot-water tap below it.
+const HOT_WATER_KEY = { x: 21.4, y: 24.6, w: 2.8, h: 3.6, label: 'Hot water' };
+const HOT_WATER_TAP_TIP = { left: '21.2%', top: '41.7%' };
 
 function MachineHotspot({ spot, onClick, active }) {
   return (
@@ -102,11 +96,41 @@ function MachineHotspot({ spot, onClick, active }) {
   );
 }
 
-function BrewStream({ left, top }) {
+// Double-spout outlets measured on the photo: x of each outlet and the y where its stream
+// becomes visible. Group 1's right outlet sits behind the handle, so that stream starts below it.
+const COFFEE_SPOUTS = {
+  g1: [{ x: 42.55, top: 45.3 }, { x: 48.0, top: 46.2 }],
+  g2: [{ x: 68.2, top: 45.3 }, { x: 73.6, top: 45.3 }],
+};
+// Top of the drip-tray grate, where the coffee lands.
+const DRIP_TRAY_Y = 64.3;
+
+// Always rendered so the streams can grow from the spout when brewing starts
+// and drain into the tray when it stops; the "pouring" class drives both.
+function CoffeePour({ spouts, pouring }) {
+  return spouts.map((spout, i) => (
+    <div
+      key={i}
+      className={`coffee-stream${pouring ? ' pouring' : ''}`}
+      style={{
+        left: `${spout.x}%`,
+        top: `${spout.top}%`,
+        height: `${(DRIP_TRAY_Y - spout.top).toFixed(2)}%`,
+        '--phase': `${-0.13 * i}s`,
+      }}
+      aria-hidden="true"
+    >
+      <span className="coffee-body" />
+      <span className="coffee-splash" />
+    </div>
+  ));
+}
+
+function HotWaterStream({ left, top }) {
   return (
-    <div className="render-brew-stream" style={{ left, top }}>
-      <span />
-      <span />
+    <div className="hot-water-stream" style={{ left, top }}>
+      <span className="hw-core" />
+      <span className="hw-splash" />
     </div>
   );
 }
@@ -122,9 +146,15 @@ function SteamCloud({ left, top }) {
 }
 
 const InteractiveMachine = () => {
-  const { hilState, pressGroupButton } = useHil();
-  const { boardOutputs, simulation, dose } = hilState;
+  const { hilState, pressGroupButton, pressHotWaterButton } = useHil();
+  const { simulation, dose, connection } = hilState;
   const now = useNow(250);
+  // Board outputs keep their last value after the link drops, so the machine only shows
+  // them while frames arrive. Without live telemetry every output reads unknown.
+  const telemetryLive = connection.serial === 'connected' && connection.lastTelemetryAt !== null
+    && now - connection.lastTelemetryAt <= TELEMETRY_STALE_MS;
+  const boardOutputs = telemetryLive ? hilState.boardOutputs : {};
+  const onOff = (value, on, off) => (!telemetryLive ? 'UNKNOWN' : value === 1 ? on : off);
 
   // Local state for mechanical steam valves (these don't go to the board)
   const [steamingLeft, setSteamingLeft] = React.useState(false);
@@ -137,22 +167,30 @@ const InteractiveMachine = () => {
   const isG1Brewing = boardOutputs.pm === 1 && boardOutputs.ev1 === 1;
   const isG2Brewing = boardOutputs.pm === 1 && boardOutputs.ev2 === 1;
   const isFilling = boardOutputs.pm === 1 && boardOutputs.evl === 1;
+  // The hot-water tap pours while the board holds its hot-water valve (EVHW) open. PM is not
+  // required: the tap is fed through EVHW, and the bench PM indication currently stays ON.
+  const isHotWater = boardOutputs.evhw === 1;
 
   // Virtual boiler level (rises while the board refills with EVL + PM)
   const waterLevel = simulation.boilerLevelPct;
 
-  const handleButtonPress = (group, index) => {
-    const label = MACHINE_HOTSPOTS[group][index].label;
-    const result = pressGroupButton(group, index);
+  // Show a button result in the terminal, then clear it after 5 seconds
+  const showButtonResult = (label, result) => {
     const entry = result.accepted
       ? { text: `> ${result.command}`, blocked: false }
       : { text: `${label} refused - ${result.reasons.join('; ')}`, blocked: true };
     setLastCommand(entry);
-
-    // Clear it after 5 seconds
     setTimeout(() => {
       setLastCommand(prev => prev === entry ? null : prev);
     }, 5000);
+  };
+
+  const handleButtonPress = (group, index) => {
+    showButtonResult(MACHINE_HOTSPOTS[group][index].label, pressGroupButton(group, index));
+  };
+
+  const handleHotWaterPress = () => {
+    showButtonResult(HOT_WATER_KEY.label, pressHotWaterButton());
   };
 
   // Helper to click anywhere on the image and log the X/Y percentages for easy calibration
@@ -173,9 +211,11 @@ const InteractiveMachine = () => {
         <h1 className="text-3xl font-bold text-white mb-1">Interactive Machine</h1>
         <p className="text-gray-400 text-sm">
           A physical representation of the Nuova Simonelli. Click the group buttons to send hardware commands.
-          The water flow and digital display are driven directly by the Arduino's returned telemetry (EV1, EV2, PM).
-          Group 1 Single runs the Aurelia’s programmed dose. Press Single again while it’s brewing to stop it.
-          Group 2 Single runs for 4 s. Double and Long run for 8 s and 12 s.
+          The water flow and digital display are driven directly by the Arduino's returned telemetry (EV1, EV2, EVHW, PM).
+          Buttons 1–4 on each group run the dose programmed on the Aurelia, so the board decides when the coffee stops.
+          Press the same button again while it’s brewing, or press Stop, to end it early.
+          The ✱ key presses the Aurelia’s hot-water button once. The board delivers hot water for its programmed time, and the tap pours while the board reports its hot-water valve (EVHW) open.
+          Pressing ✱ again sends a second press, which should stop it early (Aurelia II manual; not yet confirmed on this board). Each press and its result is written to Logs as HOT_WATER.
         </p>
       </div>
 
@@ -185,8 +225,10 @@ const InteractiveMachine = () => {
         <div className="bg-[#131316] border border-gray-800/80 rounded-2xl p-4 min-w-[220px]">
           <h3 className="text-sm font-bold text-white mb-3">Pump &amp; Boiler</h3>
           <div className="text-xs text-gray-300 flex flex-col gap-1">
-            <span><span className="text-gray-500">Pump (PM):</span> <span className={boardOutputs.pm === 1 ? 'text-hilGreen font-bold' : ''}>{boardOutputs.pm === 1 ? 'ON' : 'OFF'}</span></span>
-            <span><span className="text-gray-500">Fill valve (EVL):</span> {boardOutputs.evl === 1 ? 'OPEN' : 'CLOSED'}</span>
+            {!telemetryLive && <span className="text-yellow-400">No live board telemetry</span>}
+            <span><span className="text-gray-500">Pump (PM):</span> <span className={boardOutputs.pm === 1 ? 'text-hilGreen font-bold' : ''}>{onOff(boardOutputs.pm, 'ON', 'OFF')}</span></span>
+            <span><span className="text-gray-500">Fill valve (EVL):</span> {onOff(boardOutputs.evl, 'OPEN', 'CLOSED')}</span>
+            <span><span className="text-gray-500">Hot-water valve (EVHW):</span> <span className={isHotWater ? 'text-hilGreen font-bold' : ''}>{onOff(boardOutputs.evhw, 'OPEN', 'CLOSED')}</span></span>
             <span><span className="text-gray-500">Boiler level:</span> {waterLevel}% (LP {hilState.simulatedInputs.lp.toUpperCase()})</span>
             {isFilling && <span className="text-blue-400">Refilling boiler</span>}
             {boardOutputs.evl === 1 && boardOutputs.pm !== 1 && <span className="text-orange-400">EVL open but pump OFF - no refill</span>}
@@ -221,8 +263,11 @@ const InteractiveMachine = () => {
           <div className="water-indicator" style={{ left: '31.1%', top: '50.1%', width: '1.2%', height: '8.5%', transform: 'none', '--level': `${waterLevel}%` }} />
 
           {/* Animated Water Streams */}
-          {isG1Brewing && <BrewStream left="46.5%" top="44%" />}
-          {isG2Brewing && <BrewStream left="72%" top="44%" />}
+          <CoffeePour spouts={COFFEE_SPOUTS.g1} pouring={isG1Brewing} />
+          <CoffeePour spouts={COFFEE_SPOUTS.g2} pouring={isG2Brewing} />
+
+          {/* Hot-water tap stream (from the spout tip down to the drip tray), driven by EVHW */}
+          {isHotWater && <HotWaterStream {...HOT_WATER_TAP_TIP} />}
 
           {/* Steam Wand Clouds */}
           {steamingLeft && <SteamCloud left="12.5%" top="60%" />}
@@ -240,6 +285,13 @@ const InteractiveMachine = () => {
             style={{ left: '87.5%', top: '19%', width: '4%', height: '14%' }}
             onClick={() => setSteamingRight(!steamingRight)}
             title="Toggle Right Steam"
+          />
+
+          {/* Hot-water key: presses the Aurelia's real button; lit while EVHW is on */}
+          <MachineHotspot
+            spot={HOT_WATER_KEY}
+            active={isHotWater}
+            onClick={handleHotWaterPress}
           />
 
           {/* Clickable Buttons for Group 1 (Added faint red background to see them) */}

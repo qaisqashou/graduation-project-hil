@@ -1,10 +1,11 @@
 /**
  * Shared serial protocol definitions for HIL dashboard <-> Arduino Mega communication.
  *
- * Incoming telemetry (Arduino Mega -> Browser):
- *   {"t_ms":12345,"pm":1,"ev1":1,"ev2":0,"evl":0,"heater":0,
+ * Incoming telemetry (Arduino Mega -> Browser), every 500 ms:
+ *   {"t_ms":12345,"pm":1,"ev1":1,"ev2":0,"evl":0,"evhw":0,"heater":0,
  *    "pressure_switch":"heating_demand","lp":"normal",
  *    "flow1_hz":18.5,"flow2_hz":0,"pressure_bar":1.2,"temp_c":92.0,"fault":"none"}
+ *   evhw = hot-water valve: board Outputs pin 7 -> detector L1 -> SO1 -> Mega D25.
  *
  * Outgoing commands (Browser -> Arduino Mega):
  *   {"cmd":"set_temp","value":"hot"}
@@ -12,6 +13,8 @@
  *   {"cmd":"set_flow1","value":"good"}
  *   {"cmd":"set_flow2","value":"no_flow"}
  *   {"cmd":"flow_keepalive"}
+ *   {"cmd":"btn_press","group":"g1"|"g2","btn_index":0-4}  (relay closed for 250 ms)
+ *   {"cmd":"btn_press","group":"hw","btn_index":0}         (hot-water key: IN14 / D40, BTN20 13-17)
  */
 
 // Good flow pulse rate (optocoupler pulses via PC817)

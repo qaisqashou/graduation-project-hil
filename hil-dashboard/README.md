@@ -59,17 +59,17 @@ The [flow interface map](../docs/aurelia-hil/20_current_wiring_map.md#flowmeter-
 | Page | Purpose |
 |------|---------|
 | **Overview** | Quick live health view. All status indicators come from real state — no fake green lights. |
-| **Test Runner** | Run the 7 documented HIL demo tests step-by-step. Record Pass/Fail/Needs Review results. |
+| **Test Runner** | Run the automatic Group 1 button tests (buttons 1–5), or step through the 7 documented HIL demo tests. Record Pass/Fail/Needs Review results. |
 | **Live Signals** | Engineer signal map. Every signal with direction, pin, interface method, evidence status. |
 | **Interactive** | Visual interface of the coffee machine to trigger physical button presses and controls. |
 | **Simulation** | Virtual machine state: temperature, pressure, flow rates, pressure switch. Fault injection. |
 | **Logs** | Test evidence log table. Export JSON or CSV for analysis. |
 | **AI Diagnostics** | Rule-based diagnosis: mismatch analysis, likely causes, evidence labels, safety warnings. |
 
-On the Interactive page, **Group 1, Button 1 (Single)** tests the Aurelia's programmed dose.
-The Aurelia controls when the dose ends. Press Single again while the valve is open, or press Stop, to end it early.
-For this dose, check the Aurelia display to distinguish normal completion from its 120-second delivery error.
-Group 2 Single is timed at 4 seconds. Double and Long are timed at 8 and 12 seconds.
+On the Interactive page, buttons 1–4 of each group (Single, Double, Long, Two long) run the dose programmed on the Aurelia.
+The pour times are reprogrammed on the board as needed, so the dashboard has no fixed dose times.
+The Aurelia controls when the dose ends. Press the same button again while the valve is open, or press Stop, to end it early.
+Check the Aurelia display to distinguish normal completion from its 120-second delivery error.
 The dashboard renews flow about once per second while the pump and group valve are on and telemetry is live.
 The Mega stops brew pulses after 3 seconds without a renewal or sooner when the water path closes.
 

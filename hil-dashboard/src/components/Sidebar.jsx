@@ -88,23 +88,7 @@ const Sidebar = ({ isCollapsed, setIsCollapsed, currentView, setCurrentView }) =
 
       {/* Bottom: Raspberry Pi widget + Settings */}
       <div className="p-4 flex flex-col gap-4 mt-auto">
-        {!isCollapsed ? (
-          <div className="bg-[#1a1a1f] p-4 rounded-2xl border border-gray-800/80">
-            <div className="flex items-center gap-3 mb-1">
-              <div className="w-6 h-6 rounded bg-hilOrange flex items-center justify-center text-white">
-                <Cpu className="w-4 h-4" />
-              </div>
-              <span className="text-sm font-bold text-white">Raspberry Pi 5</span>
-            </div>
-            <p className="text-xs text-gray-500">HIL host - connect Arduino Mega via USB</p>
-          </div>
-        ) : (
-          <div className="flex justify-center mb-2">
-            <div className="w-10 h-10 rounded-full bg-[#1a1a1f] flex items-center justify-center border border-gray-800 text-hilOrange">
-              <Cpu className="w-5 h-5" />
-            </div>
-          </div>
-        )}
+        
 
         <NavItem
           icon={Settings}

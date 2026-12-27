@@ -32,7 +32,7 @@ const bool OPTO_OFF = LOW;
 
 // --- Button Relay Pins ---
 // true = accept only Group 1 button 1 (g1, btn_index 0) for a single-relay bench test.
-// Must be false for timed doses: the dashboard ends them with the group Stop button (index 4).
+// Must be false for normal use: true also drops buttons 2-5 of both groups and the hot-water key.
 const bool G1_BUTTON1_ONLY = false;
 const int PIN_BTN_G1_1 = 30; // IN4
 const int PIN_BTN_G1_2 = 31; // IN5

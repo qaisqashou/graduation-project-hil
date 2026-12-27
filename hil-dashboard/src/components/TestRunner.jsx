@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Play, CheckCircle, XCircle, AlertTriangle, Clock, ChevronRight, SkipForward, Square, RotateCcw, Zap } from 'lucide-react';
 import { useHil } from '../context/HilContext';
 import { TEST_CASES } from '../domain/testCases';
+import { AUTO_TESTS } from '../domain/autoTests';
 import { CMD, buildSensorCommand, flowStateToHz } from '../domain/serialProtocol';
+import { useNow } from '../hooks/useNow';
 
 // ─── Result badge ─────────────────────────────────────────────────────────────
 const ResultBadge = ({ result }) => {
@@ -21,6 +23,103 @@ const ResultBadge = ({ result }) => {
       <Icon className="w-3.5 h-3.5" />
       {s.label}
     </span>
+  );
+};
+
+// ─── Automatic Group 1 key tests ──────────────────────────────────────────────
+const AutoTestPanel = () => {
+  const { hilState, autoRun, runAutoTests, abortAutoTests } = useHil();
+  const now = useNow(250);
+  const connected = hilState.connection.serial === 'connected';
+  const { running, currentId, step, stepStartedAt, message, results } = autoRun;
+  const stepTime = running && stepStartedAt ? ` · ${Math.max(0, (now - stepStartedAt) / 1000).toFixed(1)} s` : '';
+
+  return (
+    <div className="bg-[#131316] border border-gray-800/80 rounded-2xl p-5 flex flex-col gap-4">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-bold tracking-widest text-gray-400 mb-1">AUTOMATIC · GROUP 1 BUTTONS</p>
+          <p className="text-sm text-gray-300">
+            Runs on the real board through the Arduino. The dashboard sets the boiler hot and the level full,
+            presses each button, supplies flow while EV1 is open and grades the board's EV1 and PM telemetry.
+            Buttons 1–4 pour for as long as they are programmed on the Aurelia, and each test reports the time it measured.
+            Times come from 500 ms frames, so they are accurate to about ±0.5 s.
+          </p>
+        </div>
+        {running ? (
+          <button onClick={abortAutoTests} className="flex-shrink-0 bg-red-400/10 hover:bg-red-400/20 text-red-400 border border-red-400/30 px-5 py-2.5 rounded-full font-bold transition-colors flex items-center gap-2 text-sm">
+            <Square className="w-4 h-4" /> Abort
+          </button>
+        ) : (
+          <button
+            onClick={() => runAutoTests(AUTO_TESTS.map((t) => t.id))}
+            disabled={!connected}
+            className="flex-shrink-0 bg-hilOrange hover:bg-orange-600 disabled:opacity-40 disabled:hover:bg-hilOrange text-white px-6 py-2.5 rounded-full font-bold transition-colors flex items-center gap-2 text-sm"
+          >
+            <Play className="w-4 h-4 fill-current" /> Run all
+          </button>
+        )}
+      </div>
+
+      {!connected && !running && (
+        <p className="text-xs text-yellow-400">Connect the Arduino on Overview to run these tests.</p>
+      )}
+      {(running || message) && (
+        <p className={`text-xs font-mono ${running ? 'text-blue-400' : 'text-gray-300'}`}>
+          {running ? `${currentId ?? 'Preparing'} · ${step}${stepTime}` : message}
+        </p>
+      )}
+
+      <div className="flex flex-col gap-2">
+        {AUTO_TESTS.map((t) => {
+          const r = results[t.id];
+          return (
+            <div key={t.id} className={`p-3 rounded-xl border transition-all ${
+              currentId === t.id ? 'border-hilOrange/40 bg-hilOrange/5' : 'border-gray-800/60'
+            }`}>
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold tracking-widest text-hilOrange">{t.id}</span>
+                  <p className="text-sm text-white font-medium">{t.name}</p>
+                  <p className="text-[11px] text-gray-500">{t.checks.join(' · ')}</p>
+                </div>
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  {r?.pourMs != null && (
+                    <span className="text-xs font-mono text-gray-300" title="Pour time measured in this run">
+                      {(r.pourMs / 1000).toFixed(1)} s
+                    </span>
+                  )}
+                  <ResultBadge result={r?.result ?? 'not_started'} />
+                  <button
+                    onClick={() => runAutoTests([t.id])}
+                    disabled={running || !connected}
+                    className="bg-gray-800 hover:bg-gray-700 disabled:opacity-40 disabled:hover:bg-gray-800 text-gray-300 px-4 py-1.5 rounded-full font-bold transition-colors text-xs"
+                  >
+                    Run
+                  </button>
+                </div>
+              </div>
+              {r?.summary && <p className="text-xs text-gray-300 mt-2">{r.summary}</p>}
+            </div>
+          );
+        })}
+      </div>
+
+      <ul className="flex flex-col gap-1">
+        {[
+          'No pour time is fixed here. A dose test waits for the board to end the dose, up to its 120 s delivery limit. A dose that only ends at that limit fails, and the run stops so you can clear the error.',
+          'After reprogramming a dose, use Run all so button 5 is checked against the new pour times.',
+          'Button 5 is pressed only while the latest frame shows EV1 open, into a delivery that pours at least 5 s by itself. Pressed at idle it would probably start a continuous delivery.',
+          'Before relying on the button 5 result, confirm relay 8 lands on BTN20 pins 1 and 7 (wiring dispute X2). On pins 2 and 5 it would press button 4 instead.',
+          'The Aurelia display is not read. Check it if a result looks wrong.',
+        ].map((note) => (
+          <li key={note} className="text-[11px] text-gray-500 flex items-start gap-2">
+            <AlertTriangle className="w-3 h-3 mt-0.5 flex-shrink-0 text-gray-600" />
+            {note}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 };
 
@@ -155,9 +254,12 @@ const TestRunner = () => {
           <h1 className="text-3xl font-bold text-white">Test Runner</h1>
           <ResultBadge result={isRunning ? 'running' : activeTest.result} />
         </div>
-        <p className="text-gray-400 text-sm">Run the documented HIL demo test cases and record pass/fail results.</p>
+        <p className="text-gray-400 text-sm">Run the automatic Group 1 button tests, or step through the documented manual test cases and record the result.</p>
       </div>
 
+      <AutoTestPanel />
+
+      <p className="text-[11px] font-bold tracking-widest text-gray-400 -mb-2">MANUAL TEST CASES</p>
       <div className="grid grid-cols-3 gap-6">
 
         {/* ── Left: test case list ────────────────────────────────────────── */}
