@@ -2,7 +2,8 @@ import { createContext, useContext, useReducer, useEffect, useCallback, useRef }
 import { useSerial } from '../hooks/useSerial';
 import { useAutoTestRunner } from './useAutoTestRunner';
 import { CMD, buildSensorCommand, FLOW_GOOD_HZ, FLOW_NONE_HZ, HEATER_ENABLE_WIRED } from '../domain/serialProtocol';
-import { COLD_BOILER, stepBoiler } from '../domain/boilerModel';
+import { COLD_BOILER, READY_TEMP_C, stepBoiler } from '../domain/boilerModel';
+import { DISPLAY_IDLE, clearBrewError, stepDisplay } from '../domain/displayModel';
 import {
   getGroupButton, GROUPS, STOP_BUTTON_INDEX, HOT_WATER_GROUP,
   TELEMETRY_STALE_MS, VALVE_OPEN_TIMEOUT_MS, VALVE_CLOSE_TIMEOUT_MS, failedBrewChecks,
@@ -42,8 +43,9 @@ const initialState = {
     flow2Hz: 0,          // G2 optocoupler
   },
   simulation: {
-    machineState: 'standby', // 'standby'|'filling'|'heating'|'g1_brewing'|'g2_brewing'|'fault'
+    machineState: 'not_connected', // 'not_connected'|'standby'|'filling'|'heating'|'g1_brewing'|'g2_brewing'|'fault'
     boilerLevelPct: LEVEL_LOW_PCT, // rises while the board fills (EVL + PM), drives LP automatically
+    boilerLive: false, // the virtual boiler only runs while board telemetry arrives
     // Simulated: boilerTempC, boilerPressureBar, heaterDemand,
     // pressureSwitchState ('ok'|'heating_demand'|'heater_no_rise')
     ...COLD_BOILER,
@@ -51,9 +53,15 @@ const initialState = {
     heatingSpeedCPerSec: 1.5,
     fillRatePctPerSec: 6.6,   // ~10 s from LOW to FULL
     drainRatePctPerSec: 3,    // hot-water draw (EVHW + PM)
+    // On-screen steam levers. The real valves are mechanical, so the board has no signal for them.
+    steamLeft: false,
+    steamRight: false,
+    clockOffsetMs: 0, // machine clock minus computer clock, set in the DATE/HOUR menu
   },
   // Active group delivery started from the Interactive Machine (null = idle)
   dose: { g1: null, g2: null },
+  // Errors shown on the machine screen (displayModel.js)
+  display: DISPLAY_IDLE,
   activeTest: {
     id: null,
     name: null,
@@ -97,6 +105,15 @@ function hilReducer(state, action) {
     case 'SET_SIMULATION':
       return { ...state, simulation: { ...state.simulation, ...action.payload } };
 
+    case 'SET_DISPLAY':
+      return { ...state, display: action.payload };
+
+    case 'DISPLAY_CLEAR':
+      return { ...state, display: clearBrewError(state.display) };
+
+    case 'DISPLAY_RESTART':
+      return { ...state, display: DISPLAY_IDLE };
+
     case 'SET_ACTIVE_TEST':
       return { ...state, activeTest: { ...state.activeTest, ...action.payload } };
 
@@ -122,6 +139,7 @@ function hilReducer(state, action) {
 /**
  * Runs every second. Updates the virtual boiler (temperature, pressure, pressure switch and
  * Heater Demand, see boilerModel.js), its level, and the machine phase.
+ * Without live telemetry the boiler is paused and the pages show NOT CONNECTED.
  * Does NOT auto-recover water level - that is controlled by the user or the test runner.
  */
 function applyPhysicsTick(state, now) {
@@ -144,8 +162,11 @@ function applyPhysicsTick(state, now) {
   }
 
   // ── Temperature, pressure, pressure switch and Heater Demand (simulated) ──
-  const drawingHotWater = outputsLive && boardOutputs.evhw === 1 && boardOutputs.pm === 1;
-  const boiler = stepBoiler(simulation, drawingHotWater);
+  const boiler = !outputsLive ? {} : stepBoiler(simulation, {
+    hotWater: boardOutputs.evhw === 1 && boardOutputs.pm === 1,
+    brewing: boardOutputs.ev1 === 1 && boardOutputs.pm === 1,
+    steamLevers: Number(simulation.steamLeft) + Number(simulation.steamRight),
+  });
 
   // ── Machine phase from board outputs, then from the simulated heater ──
   if (boardOutputs.ev1 === 1) {
@@ -164,6 +185,9 @@ function applyPhysicsTick(state, now) {
   if (faultMode !== 'none') {
     machineState = 'fault';
   }
+  if (!outputsLive) {
+    machineState = 'not_connected';
+  }
 
   // ── Active test elapsed time ──
   let newActiveTest = activeTest;
@@ -176,6 +200,7 @@ function applyPhysicsTick(state, now) {
     simulation: {
       ...simulation,
       ...boiler,
+      boilerLive: outputsLive,
       boilerLevelPct: Math.round(boilerLevelPct * 10) / 10,
       machineState,
     },
@@ -290,6 +315,8 @@ export function HilProvider({ children }) {
   }, [sendCommand]);
 
   const sendButtonPress = useCallback((group, index) => {
+    // A Group 1 coffee key also clears a brew error on the machine screen.
+    if (group === 'g1') dispatch({ type: 'DISPLAY_CLEAR' });
     const cmdString = JSON.stringify({ cmd: 'btn_press', group, btn_index: index });
     sendCommand(cmdString + '\n');
     return cmdString;
@@ -389,17 +416,52 @@ export function HilProvider({ children }) {
   const valveMustCloseRef = useRef({ g1: false, g2: false });
   // Pump watchdog: PM ON while no valve is open (doc 07: abnormal state).
   const pumpAloneRef = useRef({ since: null, logged: false });
+  // armed: the virtual boiler has been below READY_TEMP_C since the last automatic switch to Hot.
+  const autoHotRef = useRef({ armed: true, wasLive: false });
 
   useEffect(() => {
     let lastFlowKeepaliveAt = null;
     let flowKeepalivePending = false;
     const tick = () => {
-      const { boardOutputs, simulatedInputs, simulation, connection } = stateRef.current;
+      const { boardOutputs, simulatedInputs, simulation, connection, activeTest } = stateRef.current;
       const now = Date.now();
       const connected = connection.serial === 'connected';
       const telemetryLive = connection.lastTelemetryAt !== null
         && now - connection.lastTelemetryAt <= TELEMETRY_STALE_MS;
       let keepFlowAlive = false;
+
+      // ── Machine screen messages ──
+      const { display } = stateRef.current;
+      const nextDisplay = stepDisplay(display, {
+        live: connected && telemetryLive,
+        ev1Open: boardOutputs.ev1 === 1,
+        evlOpen: boardOutputs.evl === 1,
+        flowing: simulatedInputs.flow1Hz > 0,
+        lpFull: simulatedInputs.lp === 'full',
+      }, now);
+      if (nextDisplay !== display) dispatch({ type: 'SET_DISPLAY', payload: nextDisplay });
+
+      // ── Temperature sensor follows the virtual boiler: Cold -> Hot once per heat-up ──
+      const autoHot = autoHotRef.current;
+      const live = connected && telemetryLive;
+      if (live && !autoHot.wasLive) {
+        // The Mega starts on Cold and Low after a reset, so repeat the settings shown here.
+        sendCommand(buildSensorCommand(CMD.SET_TEMP, simulatedInputs.temperature));
+        sendCommand(buildSensorCommand(CMD.SET_LP, simulatedInputs.lp));
+      }
+      autoHot.wasLive = live;
+      if (simulation.boilerTempC < READY_TEMP_C) {
+        autoHot.armed = true;
+      } else if (autoHot.armed && live && activeTest.result !== 'running') {
+        // One switch only, so Cold or Missing chosen by hand afterwards stays. A guided test keeps its own inputs.
+        autoHot.armed = false;
+        if (simulatedInputs.temperature === 'cold') {
+          dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { temperature: 'hot' } });
+          sendCommand(buildSensorCommand(CMD.SET_TEMP, 'hot'));
+          addEventLog('BOILER_READY', 'needs_review',
+            `Virtual boiler reached ${READY_TEMP_C} °C - temperature sensor set HOT. Check that the Aurelia display changes to MACHINE READY`);
+        }
+      }
 
       // ── Pump watchdog ──
       const anyValveOpen = boardOutputs.ev1 === 1 || boardOutputs.ev2 === 1

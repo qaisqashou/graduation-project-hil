@@ -60,13 +60,6 @@ const Dashboard = () => {
     sendCommand(buildSensorCommand(CMD.SET_FLOW1, next));
   };
 
-  const cycleG2Flow = () => {
-    const isGood = simulatedInputs.flow2Hz > 0;
-    const next = isGood ? 'no_flow' : 'good';
-    dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { flow2Hz: flowStateToHz(next) } });
-    sendCommand(buildSensorCommand(CMD.SET_FLOW2, next));
-  };
-
   const toggleLevel = () => {
     const next = simulatedInputs.lp === 'full' ? 'low' : 'full';
     dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { lp: next } });
@@ -78,18 +71,20 @@ const Dashboard = () => {
     ok:              { text: 'text-hilGreen', bg: 'bg-hilGreen/10',   border: 'border-hilGreen/20',   dot: 'bg-hilGreen',   label: 'OK - Pressure Satisfied' },
     heating_demand:  { text: 'text-red-400',  bg: 'bg-red-400/10',    border: 'border-red-400/20',    dot: 'bg-red-400',    label: 'HEATING DEMAND / LOW' },
     heater_no_rise:  { text: 'text-orange-400', bg: 'bg-orange-400/10', border: 'border-orange-400/20', dot: 'bg-orange-400', label: 'FAULT: NO RISE' },
+    not_connected:   { text: 'text-gray-500', bg: 'bg-gray-800/50',   border: 'border-gray-700/50',   dot: 'bg-gray-600',   label: 'NOT CONNECTED' },
     unknown:         { text: 'text-gray-400', bg: 'bg-gray-800/50',   border: 'border-gray-700/50',   dot: 'bg-gray-500',   label: 'UNKNOWN' },
   };
   const ps = psStyles[simulation.pressureSwitchState] ?? psStyles.unknown;
 
   // Heater Demand and the pressure switch come from the same calculation (boilerModel.js).
   const demandStyle = simulation.heaterDemand ? psStyles.heating_demand : psStyles.unknown;
+  // Without board telemetry the virtual boiler is paused, so its last values are not shown.
   const boilerCards = [
     { label: 'HEATER DEMAND',      icon: Flame,       style: demandStyle, value: simulation.heaterDemand ? 'ON' : 'OFF' },
     { label: 'PRESSURE SWITCH',    icon: Gauge,       style: ps,          value: ps.label },
     { label: 'BOILER PRESSURE',    icon: Gauge,       style: ps,          value: `${simulation.boilerPressureBar.toFixed(2)} bar` },
     { label: 'BOILER TEMPERATURE', icon: Thermometer, style: ps,          value: `${simulation.boilerTempC.toFixed(1)} °C` },
-  ];
+  ].map((card) => (simulation.boilerLive ? card : { ...card, style: psStyles.not_connected, value: psStyles.not_connected.label }));
 
   // ── Elapsed time formatter ─────────────────────────────────────────────────
   const elapsed = (() => {
@@ -101,10 +96,10 @@ const Dashboard = () => {
   // ── Board output card definitions ──────────────────────────────────────────
   const outputCards = [
     { key: 'ev1',    label: 'GROUP 1 VALVE\n(EV1)',    icon: AlignVerticalSpaceAround, isValve: true,  activeColor: 'text-hilGreen' },
-    { key: 'ev2',    label: 'GROUP 2 VALVE\n(EV2)',    icon: AlignVerticalSpaceAround, isValve: true,  activeColor: 'text-hilGreen' },
+    { key: 'evhw',   label: 'HOT WATER VALVE\n(EVHW)', icon: AlignVerticalSpaceAround, isValve: true,  activeColor: 'text-hilGreen' },
     { key: 'evl',    label: 'FILL VALVE\n(EVL)',       icon: AlignVerticalSpaceAround, isValve: true,  activeColor: 'text-blue-400' },
     { key: 'pm',     label: 'PUMP\n(PM)',               icon: Fan,                      isValve: false, activeColor: 'text-hilGreen' },
-    { key: 'heater', label: 'HEATER ENABLE\n(ON/OFF, pin 10)', icon: Power,             isValve: false, activeColor: 'text-red-400' },
+    { key: 'heater', label: 'HEATER ENABLE\n(ON/OFF)', icon: Power,             isValve: false, activeColor: 'text-red-400' },
   ];
 
   return (
@@ -164,7 +159,7 @@ const Dashboard = () => {
             </span>
             <span className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-blue-400" />
-              Phase: {simulation.machineState}
+              Phase: {simulation.machineState.replace('_', ' ')}
             </span>
             {hasFault && (
               <span className="flex items-center gap-2">
@@ -189,7 +184,7 @@ const Dashboard = () => {
         {[
           { label: 'SERIAL', value: connectionState, active: isConnected },
           { label: 'CONTROL BOARD', value: connection.board, active: connection.board === 'connected' },
-          { label: 'MACHINE PHASE', value: simulation.machineState, active: true, color: 'bg-blue-400' },
+          { label: 'MACHINE PHASE', value: simulation.machineState.replace('_', ' '), active: simulation.boilerLive, color: simulation.boilerLive ? 'bg-blue-400' : 'bg-gray-600' },
           { label: 'FAULT MODE', value: simulation.faultMode, active: hasFault, color: hasFault ? 'bg-orange-400' : 'bg-gray-600', textColor: hasFault ? 'text-orange-400' : 'text-gray-400' },
         ].map(({ label, value, active, color, textColor }) => (
           <div key={label}>
@@ -234,7 +229,7 @@ const Dashboard = () => {
       {/* ── 4b. SIMULATED BOILER (automatic, not board readings) ────────────── */}
       <div className="bg-hilCard/40 border border-gray-800/60 rounded-2xl p-6">
         <p className="text-[11px] font-bold tracking-widest text-purple-400 border-b border-gray-800/80 pb-3 mb-5">
-          SIMULATED BOILER - CALCULATED BY THE DASHBOARD - AUTOMATIC, NOT READ FROM THE BOARD
+          SIMULATED BOILER - CALCULATED BY THE DASHBOARD - AUTOMATIC
         </p>
         <div className="grid grid-cols-4 gap-4">
           {boilerCards.map(({ label, icon: Icon, style, value }) => (
@@ -257,7 +252,7 @@ const Dashboard = () => {
         <p className="text-[11px] font-bold tracking-widest text-gray-400 border-b border-gray-800/80 pb-3 mb-5">
           SIMULATED BOARD INPUTS - GENERATED BY HIL - CLICK CARD TO CHANGE
         </p>
-        <div className="grid grid-cols-4 gap-4">
+        <div className="grid grid-cols-3 gap-4">
 
           {/* Temperature sensor */}
           <div
@@ -294,21 +289,6 @@ const Dashboard = () => {
             }`}>
               <span className={`w-2 h-2 rounded-full ${simulatedInputs.flow1Hz > 0 ? 'bg-blue-400' : 'bg-gray-500'}`} />
               {simulatedInputs.flow1Hz > 0 ? 'GOOD FLOW' : 'NO FLOW'}
-            </div>
-          </div>
-
-          {/* G2 Flowmeter */}
-          <div
-            onClick={() => { setSelectedSensor('g2Flow'); cycleG2Flow(); }}
-            className={`bg-[#131316] border ${selectedSensor === 'g2Flow' ? 'border-blue-500 ring-1 ring-blue-500' : 'border-gray-800/80 hover:border-gray-600'} transition-colors rounded-2xl p-4 flex flex-col items-center justify-between h-[175px] cursor-pointer`}
-          >
-            <span className="text-[10px] font-bold tracking-widest text-gray-400 text-center">G2 FLOWMETER<br/>(DOS2 / pins 23-22)</span>
-            <Waves className={`w-12 h-12 stroke-[1] ${simulatedInputs.flow2Hz > 0 ? 'text-blue-400' : 'text-gray-600'}`} />
-            <div className={`px-3 py-1 rounded-full text-[10px] font-bold flex items-center gap-2 border ${
-              simulatedInputs.flow2Hz > 0 ? 'bg-blue-400/10 text-blue-400 border-blue-400/20' : 'bg-gray-800/50 text-gray-400 border-gray-700/50'
-            }`}>
-              <span className={`w-2 h-2 rounded-full ${simulatedInputs.flow2Hz > 0 ? 'bg-blue-400' : 'bg-gray-500'}`} />
-              {simulatedInputs.flow2Hz > 0 ? 'GOOD FLOW' : 'NO FLOW'}
             </div>
           </div>
 

@@ -24,7 +24,7 @@ Open Chrome or Edge at `http://localhost:5174` (Web Serial API requires a Chromi
 
 This dashboard allows the HIL team to:
 
-1. **Monitor board outputs** (EV1, EV2, EVL, EVHW, PM) read through isolated AC detectors
+1. **Monitor board outputs** (EV1, EVL, EVHW, PM, Heater Enable) read through isolated AC detectors
 2. **Control simulated board inputs** (temperature sensor, water level probe, flowmeters) sent via the Arduino Mega HIL hardware
 3. **Run documented test cases** and record pass/fail evidence
 4. **Log all test events** and export them for AI diagnosis input
@@ -45,7 +45,7 @@ Arduino Mega (HIL hardware)
     ├── Level relay → LP dry contact (pin 13 - pin 14)
     ├── G1 flow (D5, LCA710) → Aurelia Inputs 26 DOS1 / 25 GND1
     ├── G2 flow (D6) → Aurelia Inputs 23 DOS2 / 22 GND2
-    └── Isolated AC detectors → EV1, EV2, EVL, EVHW, PM state
+    └── Isolated AC detectors → EV1, EVL, EVHW, PM, Heater Enable state
 ```
 
 The selected temperature contacts are IN1/D3/hot/5 kOhm and IN2/D2/cold/150 kOhm. Dashboard labels and resistor reference constants follow these values. IN3/D4 handles level; IN4-IN14/D30-D40 handle the buttons.
@@ -139,12 +139,13 @@ The Arduino Mega firmware translates dashboard commands into:
 | Feature | Status |
 |---------|--------|
 | Web Serial connection | **Real** — connects to Arduino Mega |
-| Board output monitoring | EV1, EVL, EVHW and PM come from the detector. Heater Enable uses detector channel 4 (Outputs pin 10, L4, SO4, D27) and shows NOT WIRED until you turn it on: once that channel is wired, set `HEATER_ENABLE_WIRED` to `true` in `serialProtocol.js`. EV2 is no longer wired to the detector and always reads CLOSED. |
-| Temperature sensor emulation | **Real** — relay command sent |
-| Water level emulation | **Real** — relay command sent |
+| Board output monitoring | EV1, EVL, EVHW and PM come from the detector. Heater Enable uses detector channel 4 (Outputs pin 10, L4, SO4, D27) and shows NOT WIRED until you turn it on: once that channel is wired, set `HEATER_ENABLE_WIRED` to `true` in `serialProtocol.js`. EV2 is not wired to the detector and has no Overview card. |
+| Temperature sensor emulation | **Real** — relay command sent. Switches from Cold to Hot by itself when the virtual boiler reaches 110 °C, except during a guided test, and is sent again on reconnect. |
+| Water level emulation | **Real** — relay command sent, and sent again on reconnect |
 | Flow emulation | **Real** — isolated pulse command sent |
 | Heater Demand and pressure switch | **Simulated** — one calculation drives both: ON / HEATING DEMAND below 1.0 bar, OFF / OK at 1.2 bar. No real heater is switched. |
-| Virtual boiler physics | **Simulation** — saturated-steam pressure from the virtual temperature. Hot water (EVHW + PM) also cools it. The 1.0/1.2 bar limits and cooling rates are chosen values, not machine measurements. |
+| Virtual boiler physics | **Simulation** — saturated-steam pressure from the virtual temperature. It runs only while board telemetry arrives. Otherwise it pauses and the pages show NOT CONNECTED. It cools slowly when idle, and faster during hot water (EVHW + PM), a Group 1 delivery (EV1 + PM) or with the on-screen steam levers open. The 1.0/1.2 bar limits and cooling rates are chosen values, not machine measurements. |
+| Machine screen (Interactive page) | **Simulated** — shows the Aurelia messages for the current signals (`displayModel.js`). The real display is not read. Group 2 messages and `BOIL. PROBE C.C.` are not produced. |
 | Test logs and export | **Real** — stored in React state, export to JSON/CSV |
 | AI Diagnostics | **Rule-based** — no AI API yet |
 | Button emulation (G1/G2/HW) | **Real** — via `btn_press` command to Arduino relays on Interactive page |
@@ -170,6 +171,7 @@ src/
 │   └── HilContext.jsx       # Central HIL state (useReducer + physics tick + serial)
 ├── domain/
 │   ├── serialProtocol.js    # Message format, parser, command builder
+│   ├── displayModel.js     # Messages on the machine screen
 │   ├── boilerModel.js       # Simulated boiler, pressure switch and Heater Demand
 │   ├── testCases.js         # 7 documented HIL test cases
 │   └── diagnosisRules.js    # Rule-based diagnosis engine

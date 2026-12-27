@@ -1,8 +1,9 @@
 import React from 'react';
 import { useHil } from '../context/HilContext';
-import { GROUPS, getBrewChecks, TELEMETRY_STALE_MS } from '../domain/brewControl';
+import { GROUPS, STOP_BUTTON_INDEX, getBrewChecks, TELEMETRY_STALE_MS } from '../domain/brewControl';
 import machineImage from '../assets/espresso-machine.png';
 import { useNow } from '../hooks/useNow';
+import MachineScreen from './MachineScreen';
 
 const PHASE_LABELS = {
   waiting_valve: 'Waiting for valve + pump',
@@ -79,10 +80,10 @@ const MACHINE_HOTSPOTS = {
 const HOT_WATER_KEY = { x: 21.4, y: 24.6, w: 2.8, h: 3.6, label: 'Hot water' };
 const HOT_WATER_TAP_TIP = { left: '21.2%', top: '41.7%' };
 
-function MachineHotspot({ spot, onClick, active }) {
+function MachineHotspot({ spot, onClick, active, flashing }) {
   return (
     <button
-      className={`machine-hotspot${active ? ' active' : ''}`}
+      className={`machine-hotspot${active || flashing ? ' active' : ''}${flashing ? ' flashing' : ''}`}
       style={{
         left: `${spot.x}%`,
         top: `${spot.y}%`,
@@ -146,7 +147,7 @@ function SteamCloud({ left, top }) {
 }
 
 const InteractiveMachine = () => {
-  const { hilState, pressGroupButton, pressHotWaterButton } = useHil();
+  const { hilState, dispatch, pressGroupButton, pressHotWaterButton } = useHil();
   const { simulation, dose, connection } = hilState;
   const now = useNow(250);
   // Board outputs keep their last value after the link drops, so the machine only shows
@@ -156,9 +157,10 @@ const InteractiveMachine = () => {
   const boardOutputs = telemetryLive ? hilState.boardOutputs : {};
   const onOff = (value, on, off) => (!telemetryLive ? 'UNKNOWN' : value === 1 ? on : off);
 
-  // Local state for mechanical steam valves (these don't go to the board)
-  const [steamingLeft, setSteamingLeft] = React.useState(false);
-  const [steamingRight, setSteamingRight] = React.useState(false);
+  // Mechanical steam valves: nothing goes to the board, but open levers cool the virtual boiler.
+  const { steamLeft, steamRight } = simulation;
+  const toggleSteam = (lever) => dispatch({ type: 'SET_SIMULATION', payload: { [lever]: !simulation[lever] } });
+  const openLevers = [steamLeft && 'LEFT', steamRight && 'RIGHT'].filter(Boolean).join(' + ');
 
   // Last button result shown in the terminal: { text, blocked }
   const [lastCommand, setLastCommand] = React.useState(null);
@@ -211,7 +213,7 @@ const InteractiveMachine = () => {
         <h1 className="text-3xl font-bold text-white mb-1">Interactive Machine</h1>
         <p className="text-gray-400 text-sm">
           A physical representation of the Nuova Simonelli. Click the group buttons to send hardware commands.
-          The water flow and digital display are driven directly by the Arduino's returned telemetry (EV1, EV2, EVHW, PM).
+          The water flow follows the Arduino's returned telemetry (EV1, EV2, EVHW, PM). The screen shows the messages the Aurelia should give for those signals. It is not read from the real display.
           Buttons 1–4 on each group run the dose programmed on the Aurelia, so the board decides when the coffee stops.
           Press the same button again while it’s brewing, or press Stop, to end it early.
           The ✱ key presses the Aurelia’s hot-water button once. The board delivers hot water for its programmed time, and the tap pours while the board reports its hot-water valve (EVHW) open.
@@ -221,7 +223,6 @@ const InteractiveMachine = () => {
 
       <div className="flex flex-wrap gap-4">
         <GroupStatus group="g1" hilState={hilState} now={now} />
-        <GroupStatus group="g2" hilState={hilState} now={now} />
         <div className="bg-[#131316] border border-gray-800/80 rounded-2xl p-4 min-w-[220px]">
           <h3 className="text-sm font-bold text-white mb-3">Pump &amp; Boiler</h3>
           <div className="text-xs text-gray-300 flex flex-col gap-1">
@@ -230,6 +231,8 @@ const InteractiveMachine = () => {
             <span><span className="text-gray-500">Fill valve (EVL):</span> {onOff(boardOutputs.evl, 'OPEN', 'CLOSED')}</span>
             <span><span className="text-gray-500">Hot-water valve (EVHW):</span> <span className={isHotWater ? 'text-hilGreen font-bold' : ''}>{onOff(boardOutputs.evhw, 'OPEN', 'CLOSED')}</span></span>
             <span><span className="text-gray-500">Boiler level:</span> {waterLevel}% (LP {hilState.simulatedInputs.lp.toUpperCase()})</span>
+            <span><span className="text-gray-500">Boiler (simulated):</span> {simulation.boilerLive ? `${simulation.boilerTempC.toFixed(1)} °C, ${simulation.boilerPressureBar.toFixed(2)} bar` : 'NOT CONNECTED'}</span>
+            <span><span className="text-gray-500">Steam levers (simulated):</span> {openLevers ? `${openLevers} OPEN` : 'CLOSED'}</span>
             {isFilling && <span className="text-blue-400">Refilling boiler</span>}
             {boardOutputs.evl === 1 && boardOutputs.pm !== 1 && <span className="text-orange-400">EVL open but pump OFF - no refill</span>}
             {boardOutputs.pm === 1 && boardOutputs.ev1 !== 1 && boardOutputs.ev2 !== 1 && boardOutputs.evl !== 1 && boardOutputs.evhw !== 1 && (
@@ -253,11 +256,7 @@ const InteractiveMachine = () => {
             draggable="false"
           />
 
-          {/* Virtual Display Screen (Temp Screen) */}
-          <div className="live-machine-screen" style={{ left: '23.5%', top: '14.8%', width: '13%', height: '3.5%', transform: 'none', padding: '0.1vw' }}>
-            <span style={{ fontSize: '0.7em' }}>{simulation.machineState.toUpperCase().replace('_', ' ')}</span>
-            <strong style={{ fontSize: '0.9em' }}>{simulation.boilerTempC.toFixed(1)} C</strong>
-          </div>
+          <MachineScreen now={now} />
 
           {/* Water Sight Glass (Blue bar) */}
           <div className="water-indicator" style={{ left: '31.1%', top: '50.1%', width: '1.2%', height: '8.5%', transform: 'none', '--level': `${waterLevel}%` }} />
@@ -270,20 +269,20 @@ const InteractiveMachine = () => {
           {isHotWater && <HotWaterStream {...HOT_WATER_TAP_TIP} />}
 
           {/* Steam Wand Clouds */}
-          {steamingLeft && <SteamCloud left="12.5%" top="60%" />}
-          {steamingRight && <SteamCloud left="87.5%" top="60%" />}
+          {steamLeft && <SteamCloud left="12.5%" top="60%" />}
+          {steamRight && <SteamCloud left="87.5%" top="60%" />}
 
-          {/* Steam Handles (Mechanical, local state only) */}
+          {/* Steam Handles (mechanical, simulation only) */}
           <button 
             className="machine-hotspot" 
             style={{ left: '12.9%', top: '19%', width: '4%', height: '14%' }}
-            onClick={() => setSteamingLeft(!steamingLeft)}
+            onClick={() => toggleSteam('steamLeft')}
             title="Toggle Left Steam"
           />
           <button 
             className="machine-hotspot" 
             style={{ left: '87.5%', top: '19%', width: '4%', height: '14%' }}
-            onClick={() => setSteamingRight(!steamingRight)}
+            onClick={() => toggleSteam('steamRight')}
             title="Toggle Right Steam"
           />
 
@@ -300,6 +299,7 @@ const InteractiveMachine = () => {
               key={`g1-${index}`}
               spot={spot}
               active={dose.g1?.button === index}
+              flashing={index === STOP_BUTTON_INDEX && telemetryLive && hilState.display.brewError === 'delivery'}
               onClick={() => handleButtonPress('g1', index)}
             />
           ))}

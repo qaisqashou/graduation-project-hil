@@ -4,14 +4,14 @@ import { COLD_BOILER, HEATER_ON_BELOW_BAR, HEATER_OFF_AT_BAR } from '../domain/b
 import { CMD, TEMP_COLD_KOHM, TEMP_HOT_KOHM, buildSensorCommand, flowStateToHz } from '../domain/serialProtocol';
 
 // ─── Gauge bar ────────────────────────────────────────────────────────────────
-const GaugeBar = ({ label, value, max, unit, color = 'bg-hilOrange', warnThreshold }) => {
-  const pct = Math.min((value / max) * 100, 100);
-  const isWarn = warnThreshold !== undefined && value >= warnThreshold;
+const GaugeBar = ({ label, value, max, unit, color = 'bg-hilOrange', warnThreshold, live = true }) => {
+  const pct = live ? Math.min((value / max) * 100, 100) : 0;
+  const isWarn = live && warnThreshold !== undefined && value >= warnThreshold;
   return (
     <div>
       <div className="flex justify-between mb-1">
         <span className="text-xs font-bold text-gray-400 tracking-wider">{label}</span>
-        <span className={`text-xs font-bold ${isWarn ? 'text-red-400' : 'text-hilGreen'}`}>{Number(value.toFixed(2))} {unit}</span>
+        <span className={`text-xs font-bold ${!live ? 'text-gray-500' : isWarn ? 'text-red-400' : 'text-hilGreen'}`}>{live ? `${Number(value.toFixed(2))} ${unit}` : 'NOT CONNECTED'}</span>
       </div>
       <div className="h-2 w-full bg-gray-800 rounded-full overflow-hidden">
         <div
@@ -51,6 +51,7 @@ const PressureSwitchCard = ({ state }) => {
     ok:             { cls: 'border-hilGreen/30 bg-hilGreen/5 text-hilGreen',    label: 'OK - Pressure Satisfied' },
     heating_demand: { cls: 'border-red-400/30 bg-red-400/5 text-red-400',       label: 'Heating Demand / Pressure Low' },
     heater_no_rise: { cls: 'border-orange-400/30 bg-orange-400/5 text-orange-400', label: 'FAULT: Heater No Rise' },
+    not_connected:  { cls: 'border-gray-700/50 bg-gray-800/30 text-gray-500',   label: 'NOT CONNECTED' },
     unknown:        { cls: 'border-gray-700/50 bg-gray-800/30 text-gray-400',   label: 'Unknown' },
   };
   const s = styles[state] ?? styles.unknown;
@@ -101,7 +102,7 @@ const Simulation = () => {
 
   const resetSimulation = () => {
     dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { temperature: 'cold', lp: 'low', flow1Hz: 0, flow2Hz: 0 } });
-    dispatch({ type: 'SET_SIMULATION', payload: { faultMode: 'none', machineState: 'standby', ...COLD_BOILER } });
+    dispatch({ type: 'SET_SIMULATION', payload: { faultMode: 'none', steamLeft: false, steamRight: false, ...COLD_BOILER } });
     sendCommand(buildSensorCommand(CMD.SET_TEMP, 'cold'));
     sendCommand(buildSensorCommand(CMD.SET_LP, 'low'));
     sendCommand(buildSensorCommand(CMD.SET_FLOW1, 'no_flow'));
@@ -141,7 +142,7 @@ const Simulation = () => {
           </span>
         </div>
         <p className="text-gray-400 text-sm">
-          The boiler level follows the board's EVL, EVHW and PM outputs. Temperature, pressure, the pressure switch and Heater Demand are simulated. Sensor controls update real HIL hardware state.
+          The boiler level follows the board's EVL, EVHW and PM outputs. Temperature, pressure, the pressure switch and Heater Demand are simulated, and only run while the Arduino is connected. Sensor controls update real HIL hardware state.
           No manual button emulation in this version.
         </p>
       </div>
@@ -288,8 +289,8 @@ const Simulation = () => {
 
             <div className="grid grid-cols-2 gap-5 mb-5">
               <div className="flex flex-col gap-4">
-                <GaugeBar label="BOILER TEMPERATURE" value={simulation.boilerTempC} max={140} unit="deg C" color="bg-red-500" warnThreshold={130} />
-                <GaugeBar label="BOILER PRESSURE" value={simulation.boilerPressureBar} max={2} unit="bar" color="bg-hilOrange" warnThreshold={1.5} />
+                <GaugeBar label="BOILER TEMPERATURE" value={simulation.boilerTempC} max={140} unit="deg C" color="bg-red-500" warnThreshold={130} live={simulation.boilerLive} />
+                <GaugeBar label="BOILER PRESSURE" value={simulation.boilerPressureBar} max={2} unit="bar" color="bg-hilOrange" warnThreshold={1.5} live={simulation.boilerLive} />
               </div>
               <div className="flex flex-col gap-4">
                 <div>
@@ -311,14 +312,14 @@ const Simulation = () => {
 
             {/* Pressure Switch auto status */}
             <div className="grid grid-cols-2 gap-3">
-              <PressureSwitchCard state={simulation.pressureSwitchState} />
+              <PressureSwitchCard state={simulation.boilerLive ? simulation.pressureSwitchState : 'not_connected'} />
               <div className={`p-3 rounded-xl border flex items-center gap-3 ${
-                simulation.heaterDemand ? 'border-red-400/30 bg-red-400/5 text-red-400' : 'border-gray-700/50 bg-gray-800/30 text-gray-400'
+                simulation.boilerLive && simulation.heaterDemand ? 'border-red-400/30 bg-red-400/5 text-red-400' : 'border-gray-700/50 bg-gray-800/30 text-gray-400'
               }`}>
                 <Flame className="w-5 h-5 flex-shrink-0" />
                 <div>
                   <p className="text-[10px] font-bold tracking-widest opacity-70 mb-0.5">HEATER DEMAND (SIMULATED)</p>
-                  <p className="text-sm font-bold">{simulation.heaterDemand ? 'ON' : 'OFF'}</p>
+                  <p className="text-sm font-bold">{!simulation.boilerLive ? 'NOT CONNECTED' : simulation.heaterDemand ? 'ON' : 'OFF'}</p>
                 </div>
               </div>
             </div>

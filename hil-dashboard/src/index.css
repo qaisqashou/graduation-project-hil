@@ -39,6 +39,11 @@
 .machine-hotspot.active::after { background: rgba(250,204,21,.32); box-shadow: 0 0 0 2px rgba(250,204,21,.95), 0 0 22px rgba(250,204,21,.85); }
 .live-machine-screen { position: absolute; left: 50%; top: 18.1%; width: 11.7%; height: 7.5%; transform: translateX(-50%); display: grid; align-content: center; gap: 2px; padding: .45vw .65vw; color: #b7f7dd; background: linear-gradient(180deg, rgba(13,18,21,.95), rgba(4,7,9,.96)); border: 1px solid rgba(148,163,184,.35); font-family: "SFMono-Regular", Consolas, monospace; font-size: clamp(7px, .78vw, 12px); line-height: 1.1; text-align: center; z-index: 7; pointer-events: none; overflow: hidden; }
 .live-machine-screen strong { color: #effff8; font-size: 1.12em; }
+@keyframes screen-flash { 0%, 55% { opacity: 1; } 56%, 100% { opacity: .15; } }
+.live-machine-screen strong { font-size: .95em; white-space: nowrap; }
+.live-machine-screen .screen-error { color: #fca5a5; }
+.live-machine-screen .screen-off { color: #6b7280; }
+.live-machine-screen .screen-flash, .machine-hotspot.flashing::after { animation: screen-flash 1s linear infinite; }
 .water-indicator { position: absolute; left: 28.75%; top: 57.8%; width: 1.18%; height: 8.1%; transform: translate(-50%, -50%); border-radius: 999px; overflow: hidden; z-index: 6; pointer-events: none; }
 .water-indicator::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--level); background: linear-gradient(180deg, rgba(125,211,252,.65), rgba(14,165,233,.9)); box-shadow: 0 0 10px rgba(14,165,233,.65); transition: height .2s ease; }
 /* Espresso streams from the double spouts. Hidden at scaleY(0); .pouring grows them down
