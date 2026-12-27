@@ -2,7 +2,14 @@ import React from 'react';
 import { useHil } from '../context/HilContext';
 import { GROUPS, STOP_BUTTON_INDEX, getBrewChecks, TELEMETRY_STALE_MS } from '../domain/brewControl';
 import machineImage from '../assets/espresso-machine.png';
+import cupGlass from '../assets/espresso-cup-glass.png';
+import railFront from '../assets/espresso-rail-front.png';
+import { espresso } from '../effects/espresso';
+import { hotWater } from '../effects/hotWater';
+import { steam } from '../effects/steam';
 import { useNow } from '../hooks/useNow';
+import EffectCanvas from './EffectCanvas';
+import GaugeWater from './GaugeWater';
 import MachineScreen from './MachineScreen';
 
 const PHASE_LABELS = {
@@ -76,9 +83,16 @@ const MACHINE_HOTSPOTS = {
   ]
 };
 
-// Hot-water key (✱, first key on the left keypad) and the tip of the hot-water tap below it.
+// Hot-water key (✱, first key on the left keypad).
 const HOT_WATER_KEY = { x: 21.4, y: 24.6, w: 2.8, h: 3.6, label: 'Hot water' };
-const HOT_WATER_TAP_TIP = { left: '21.2%', top: '41.7%' };
+
+// Mouth of the hot-water tap, tips of the two steam wands, and the drip tray under each. All
+// measured on the machine photo, in % of it.
+const HOT_WATER_TAP = { x: 21.2, y: 41.85, tray: 65.7 };
+const STEAM_WANDS = {
+  left: { x: 17.4, y: 60.2, tray: 66 },
+  right: { x: 91.7, y: 59.3, tray: 66.2 },
+};
 
 function MachineHotspot({ spot, onClick, active, flashing }) {
   return (
@@ -97,52 +111,33 @@ function MachineHotspot({ spot, onClick, active, flashing }) {
   );
 }
 
-// Double-spout outlets measured on the photo: x of each outlet and the y where its stream
-// becomes visible. Group 1's right outlet sits behind the handle, so that stream starts below it.
-const COFFEE_SPOUTS = {
-  g1: [{ x: 42.55, top: 45.3 }, { x: 48.0, top: 46.2 }],
-  g2: [{ x: 68.2, top: 45.3 }, { x: 73.6, top: 45.3 }],
+// Espresso glass under each group, in % of the machine photo. It stands on the chrome cup rail; the
+// rail's front bar is drawn over its base (espresso-rail-front.png) so it sits in the rail rather than
+// floating in front of it.
+const CUP = { width: 8.5, height: 11.787, top: 49.173 };
+// x: middle of the glass. spouts: the outlets measured on the photo. Group 1's right outlet sits behind
+// the handle, so that stream starts along the handle's slanted edge.
+const CUPS = {
+  g1: { x: 45.275, spouts: [{ x: 42.58, y: 45.72 }, { x: 48.0, y: 45.8, slant: 1.34 }] },
+  g2: { x: 70.9, spouts: [{ x: 68.29, y: 45.42 }, { x: 73.55, y: 45.42 }] },
 };
-// Top of the drip-tray grate, where the coffee lands.
-const DRIP_TRAY_Y = 64.3;
+// Cut-out of the cup rail's front bar under the two glasses, placed back exactly where it is in the photo.
+const RAIL_OVERLAY = { left: '38.674%', top: '59.853%', width: '38.674%' };
 
-// Always rendered so the streams can grow from the spout when brewing starts
-// and drain into the tray when it stops; the "pouring" class drives both.
-function CoffeePour({ spouts, pouring }) {
-  return spouts.map((spout, i) => (
-    <div
-      key={i}
-      className={`coffee-stream${pouring ? ' pouring' : ''}`}
-      style={{
-        left: `${spout.x}%`,
-        top: `${spout.top}%`,
-        height: `${(DRIP_TRAY_Y - spout.top).toFixed(2)}%`,
-        '--phase': `${-0.13 * i}s`,
-      }}
-      aria-hidden="true"
-    >
-      <span className="coffee-body" />
-      <span className="coffee-splash" />
-    </div>
-  ));
-}
-
-function HotWaterStream({ left, top }) {
+// The canvas draws the coffee and the view through the glass; the picture over it holds the glass's own
+// lines and reflections. A new pour starts with a fresh glass, which then keeps its coffee until the next.
+function EspressoCup({ x, spouts, brewing }) {
   return (
-    <div className="hot-water-stream" style={{ left, top }}>
-      <span className="hw-core" />
-      <span className="hw-splash" />
-    </div>
-  );
-}
-
-function SteamCloud({ left, top }) {
-  return (
-    <div className="steam-cloud" style={{ left, top }}>
-      <span />
-      <span />
-      <span />
-    </div>
+    <>
+      <EffectCanvas className="espresso-pour" effect={espresso} x={x} y={CUP.top} spouts={spouts} open={brewing} />
+      <img
+        className="cup-glass"
+        src={cupGlass}
+        alt=""
+        draggable="false"
+        style={{ left: `${x - CUP.width / 2}%`, top: `${CUP.top}%`, width: `${CUP.width}%`, height: `${CUP.height}%` }}
+      />
+    </>
   );
 }
 
@@ -215,6 +210,7 @@ const InteractiveMachine = () => {
           A physical representation of the Nuova Simonelli. Click the group buttons to send hardware commands.
           The water flow follows the Arduino's returned telemetry (EV1, EV2, EVHW, PM). The screen shows the messages the Aurelia should give for those signals. It is not read from the real display.
           Buttons 1–4 on each group run the dose programmed on the Aurelia, so the board decides when the coffee stops.
+          Each pour starts with an empty glass. Its level follows the pour time only; the bench does not measure volume.
           Press the same button again while it’s brewing, or press Stop, to end it early.
           The ✱ key presses the Aurelia’s hot-water button once. The board delivers hot water for its programmed time, and the tap pours while the board reports its hot-water valve (EVHW) open.
           Pressing ✱ again sends a second press, which should stop it early (Aurelia II manual; not yet confirmed on this board). Each press and its result is written to Logs as HOT_WATER.
@@ -259,18 +255,18 @@ const InteractiveMachine = () => {
           <MachineScreen now={now} />
 
           {/* Water Sight Glass (Blue bar) */}
-          <div className="water-indicator" style={{ left: '31.1%', top: '50.1%', width: '1.2%', height: '8.5%', transform: 'none', '--level': `${waterLevel}%` }} />
+          <GaugeWater level={waterLevel} moving={isFilling || (isHotWater && boardOutputs.pm === 1)} />
 
-          {/* Animated Water Streams */}
-          <CoffeePour spouts={COFFEE_SPOUTS.g1} pouring={isG1Brewing} />
-          <CoffeePour spouts={COFFEE_SPOUTS.g2} pouring={isG2Brewing} />
+          {/* Espresso glasses and their streams, driven by PM + EV1 / EV2 telemetry */}
+          <EspressoCup {...CUPS.g1} brewing={isG1Brewing} />
+          <EspressoCup {...CUPS.g2} brewing={isG2Brewing} />
+          <img className="cup-rail" src={railFront} alt="" draggable="false" style={RAIL_OVERLAY} />
 
-          {/* Hot-water tap stream (from the spout tip down to the drip tray), driven by EVHW */}
-          {isHotWater && <HotWaterStream {...HOT_WATER_TAP_TIP} />}
-
-          {/* Steam Wand Clouds */}
-          {steamLeft && <SteamCloud left="12.5%" top="60%" />}
-          {steamRight && <SteamCloud left="87.5%" top="60%" />}
+          {/* Hot water while the board reports EVHW open, and steam while a lever is open. Always
+              mounted, so the last water can fall and the cloud can clear after closing. */}
+          <EffectCanvas className="hot-water-stream" effect={hotWater} {...HOT_WATER_TAP} open={isHotWater} />
+          <EffectCanvas className="steam-jet" effect={steam} {...STEAM_WANDS.left} open={steamLeft} />
+          <EffectCanvas className="steam-jet" effect={steam} {...STEAM_WANDS.right} open={steamRight} />
 
           {/* Steam Handles (mechanical, simulation only) */}
           <button 

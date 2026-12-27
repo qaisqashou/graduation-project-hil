@@ -44,88 +44,31 @@
 .live-machine-screen .screen-error { color: #fca5a5; }
 .live-machine-screen .screen-off { color: #6b7280; }
 .live-machine-screen .screen-flash, .machine-hotspot.flashing::after { animation: screen-flash 1s linear infinite; }
-.water-indicator { position: absolute; left: 28.75%; top: 57.8%; width: 1.18%; height: 8.1%; transform: translate(-50%, -50%); border-radius: 999px; overflow: hidden; z-index: 6; pointer-events: none; }
-.water-indicator::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--level); background: linear-gradient(180deg, rgba(125,211,252,.65), rgba(14,165,233,.9)); box-shadow: 0 0 10px rgba(14,165,233,.65); transition: height .2s ease; }
-/* Espresso streams from the double spouts. Hidden at scaleY(0); .pouring grows them down
-   from the spout, and removing it drains them into the tray (origin flips to the bottom). */
-.coffee-stream {
-  position: absolute; width: .7%; z-index: 6; pointer-events: none;
-  transform: translateX(-50%) scaleY(0); transform-origin: 50% 100%;
-  transition: transform .32s cubic-bezier(.55, 0, 1, .45);
-  /* Thin light rim + soft shadow keep the stream readable over steel and the dark panels */
-  filter: drop-shadow(0 0 .6px rgba(255, 236, 210, .95)) drop-shadow(1px 1px 1.5px rgba(0, 0, 0, .35));
+/* Water in the level gauge's glass tube (GaugeWater.jsx). The level is updated once a second, so a
+   one-second glide joins the steps. The bobbing fades out when the water stops moving. */
+@property --gauge-bob { syntax: "<number>"; inherits: true; initial-value: 0; }
+.gauge-glass { position: absolute; z-index: 6; pointer-events: none; }
+.gauge-water { transition: transform 1s linear; }
+.gauge-bob { transition: --gauge-bob 1.2s ease-out; animation: gauge-bob 2.7s ease-in-out infinite paused; }
+.gauge-glass.moving .gauge-bob { --gauge-bob: 1; animation-play-state: running; }
+@keyframes gauge-bob {
+  17% { transform: translateY(calc(var(--gauge-bob) * -1.3px)); }
+  36% { transform: translateY(calc(var(--gauge-bob) * .8px)); }
+  52% { transform: translateY(calc(var(--gauge-bob) * -.7px)); }
+  71% { transform: translateY(calc(var(--gauge-bob) * 1.2px)); }
+  88% { transform: translateY(calc(var(--gauge-bob) * -.4px)); }
 }
-.coffee-stream.pouring { transform: translateX(-50%) scaleY(1); transform-origin: 50% 0; }
-
-.coffee-stream .coffee-body {
-  position: absolute; inset: 0; transform-origin: 50% 0;
-  clip-path: polygon(10% 0, 90% 0, 66% 100%, 34% 100%); /* thins as it falls */
-  background:
-    /* soft moving streaks (two periods, so the flow never looks like regular bands) */
-    linear-gradient(180deg, rgba(255, 214, 160, 0) 0%, rgba(255, 214, 160, .16) 45%, rgba(255, 214, 160, 0) 100%),
-    linear-gradient(180deg, rgba(25, 8, 2, 0) 0%, rgba(25, 8, 2, .2) 55%, rgba(25, 8, 2, 0) 100%),
-    /* round, glossy espresso body with an off-centre highlight */
-    linear-gradient(90deg, #1f0d04 0%, #3f1b08 18%, #6a3112 34%, #b07440 42%, #e2b07a 46%, #9a5a2c 52%, #5a290e 70%, #261105 100%);
-  background-size: 100% 23px, 100% 37px, 100% 100%;
-  background-repeat: repeat-y, repeat-y, no-repeat;
-  animation: coffee-flow .28s linear infinite, coffee-sway 1.7s ease-in-out infinite alternate;
-  animation-delay: var(--phase, 0s);
-  animation-play-state: paused;
-}
-.coffee-stream.pouring .coffee-body { animation-play-state: running; }
-
-.coffee-stream .coffee-splash {
-  position: absolute; left: 50%; bottom: -2.5%; width: 440%; height: 4.5%;
-  transform: translateX(-50%); border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(40, 16, 5, .92) 0 18%, rgba(96, 46, 17, .75) 38%, rgba(190, 130, 72, .32) 58%, rgba(190, 130, 72, 0) 72%);
-  opacity: 0; transition: opacity .15s ease;
-  animation: coffee-splash .4s ease-in-out infinite alternate;
-  animation-play-state: paused;
-}
-/* Splash appears once the stream reaches the tray */
-.coffee-stream.pouring .coffee-splash { opacity: 1; transition: opacity .2s ease .3s; animation-play-state: running; }
-
-@keyframes coffee-flow {
-  from { background-position: 0 0, 0 0, 0 0; }
-  to { background-position: 0 23px, 0 37px, 0 0; }
-}
-@keyframes coffee-sway {
-  from { transform: skewX(-.8deg); }
-  to { transform: skewX(.8deg); }
-}
-@keyframes coffee-splash {
-  from { transform: translateX(-50%) scale(.82, .7); }
-  to { transform: translateX(-50%) scale(1.08, 1); }
-}
-
-/* Hot-water tap stream */
-.hot-water-stream { position: absolute; width: 1.4%; height: 22.5%; transform: translateX(-50%); z-index: 6; pointer-events: none; }
-.hot-water-stream .hw-core { position: absolute; left: 29%; top: 0; bottom: 0; width: 42%; transform-origin: top; border-radius: 0 0 999px 999px; background: repeating-linear-gradient(180deg, rgba(56,189,248,.8) 0 7px, rgba(186,230,253,.7) 7px 14px); background-size: 100% 14px; box-shadow: 0 0 6px rgba(14,165,233,.5), inset 0 0 2px rgba(255,255,255,.85); animation: hw-open .3s ease-out, hw-flow .3s linear infinite; }
-.hot-water-stream .hw-splash { position: absolute; left: 50%; bottom: -3%; width: 260%; height: 6%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at center, rgba(186,230,253,.95) 0%, rgba(56,189,248,.5) 45%, rgba(56,189,248,0) 72%); opacity: 0; animation: hw-fade-in .12s ease-out .28s forwards, hw-splash .45s ease-in-out .28s infinite alternate; }
-
-@keyframes hw-open { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@keyframes hw-flow { from { background-position: 0 0; } to { background-position: 0 14px; } }
-@keyframes hw-fade-in { to { opacity: 1; } }
-@keyframes hw-splash {
-  from { transform: translateX(-50%) scale(.8, .7); }
-  to { transform: translateX(-50%) scale(1.1, 1); }
-}
+/* Over the drawn espresso: the glass's own lines and reflections, then the cup rail's front bar
+   over the glass's base */
+.cup-glass, .cup-rail { position: absolute; z-index: 7; pointer-events: none; user-select: none; }
+.cup-rail { height: auto; }
 
 @media (prefers-reduced-motion: reduce) {
-  .hot-water-stream .hw-core, .hot-water-stream .hw-splash { animation: none; opacity: 1; }
-  .coffee-stream { transition: none; }
-  .coffee-stream .coffee-body, .coffee-stream .coffee-splash { animation: none; }
+  .gauge-water { transition: none; }
+  .gauge-bob { animation: none; }
 }
 
-/* Steam Animation */
-.steam-cloud { position: absolute; pointer-events: none; z-index: 20; width: 10%; height: 25%; display: flex; justify-content: center; transform: translateX(-50%); }
-.steam-cloud span { display: block; width: 80%; height: 40%; background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(235,240,245,0.9) 30%, rgba(255,255,255,0) 75%); border-radius: 50%; filter: blur(5px); animation: steam-rise 1.3s infinite ease-out; position: absolute; bottom: 0; opacity: 0; }
-.steam-cloud span:nth-child(1) { animation-delay: 0.1s; left: 15%; }
-.steam-cloud span:nth-child(2) { animation-delay: 0.5s; left: 45%; }
-.steam-cloud span:nth-child(3) { animation-delay: 0.9s; left: -5%; }
-
-@keyframes steam-rise {
-  0% { transform: translateY(0) scale(1) rotate(0deg); opacity: 0; }
-  25% { opacity: 0.95; }
-  100% { transform: translateY(-100px) scale(6) rotate(30deg); opacity: 0; }
-}
+/* Espresso, hot water from the tap and steam from the wands: canvases drawn by src/effects/ */
+.espresso-pour, .hot-water-stream, .steam-jet { position: absolute; pointer-events: none; }
+.espresso-pour, .hot-water-stream { z-index: 6; }
+.steam-jet { z-index: 20; }
