@@ -1,38 +1,39 @@
-import { GROUP_BUTTONS } from './brewControl';
+import { GROUP_BUTTONS, STOP_BUTTON_INDEX } from './brewControl';
 
 /**
- * Automatic Group 1 key tests, run on the real Aurelia by context/useAutoTestRunner.js.
+ * Automatic key tests, run on the real Aurelia by context/useAutoTestRunner.js.
  *
- * Buttons 1-4 are Single, Double, Long and Two long (user, 26 Dec 2026). Their pour times are
- * programmed on the Aurelia and change whenever the doses are reprogrammed, so no test expects
- * a fixed time: each dose test waits for the board to end the dose and reports how long it poured.
+ * Buttons 1-4 are Single, Double, Long and Two long (user, 26 Dec 2026), and ✱ is hot water. How long
+ * they run is programmed on the Aurelia and can change at any time, so their tests expect no fixed time:
+ * they press the key once, wait for the board to end the water and report how long it ran.
+ * The Aurelia takes the hot-water time in seconds, up to two minutes (manual, sections 6.6 and 7.2).
+ *
+ * Button 5 pours until it is pressed again (user report on the real board, 26 Dec 2026, in
+ * docs/aurelia-emulator/08_group1_five_buttons.md), so its test presses it twice. It is not a stop key
+ * for buttons 1-4: pressed 1.6 s into a button 3 dose, EV1 stayed open until 92.8 s, while the same dose
+ * left alone ended after 9.0 s (automatic tests, 28 Dec 2026).
  *
  * Board-side facts behind the limits (docs/aurelia-emulator/03_behavior_contract.md):
  *  - A doser error does not end a delivery. The board cuts every delivery at 120 s and latches
  *    DELIVERY ERROR (P10, P12, P13: manufacturer intent, not measured). Telemetry tells that
  *    cut-off from a programmed end only by its duration (cause C2).
- *  - Button 5 is most likely the continuous-coffee key. During a delivery it should stop it
- *    (P15, not yet measured: U1b). At idle it would START a continuous delivery (P16), so the
- *    runner presses it only while a fresh frame shows EV1 open, and never close to a dose's own
- *    end (§4.6.1).
- *  - Under wiring dispute X2, relay 8 closes BTN20 2-5, button 4's own contacts, so the button 5
- *    test starts its delivery with button 4 only when buttons 1-3 pour too briefly.
  */
 
 export const AUTO_LIMITS = {
-  startMs: 3000,           // EV1 + PM must appear within this time of a key press
-  deliveryLimitMs: 125000, // longest wait for a dose to end: the board's 120 s cut-off plus margin
+  startMs: 3000,           // the valve must open within this time of a key press (Group 1: with PM)
+  deliveryLimitMs: 125000, // longest wait for the board to end the water: its 120 s limit plus margin
   cutoffMs: 115000,        // a pour this long was ended by the 120 s cut-off, not by its dose
-  stopAfterMs: 1500,       // B5 is pressed this long after EV1 is first seen open
-  stopMs: 1500,            // EV1 must close within this time of B5: press, debounce and one 500 ms frame
-  minStopPourMs: 5000,     // the B5 test's delivery must pour this long by itself: 2 s past its deadline
-  freshFrameMs: 600,       // B5 only if the latest frame, showing EV1 open, is at most this old
-  settleMs: 3000,          // Group 1 must stay idle this long before the next key press
-  boardLimitMs: 130000,    // longest wait for Group 1 to become idle (covers the board's 120 s cut-off)
+  stopMs: 1500,            // the valve must close within this time of a stop press: press, debounce and one 500 ms frame
+  freshFrameMs: 600,       // press to stop only if the latest frame, showing the valve open, is at most this old
+  settleMs: 3000,          // every valve must stay closed this long before the next test
+  boardLimitMs: 130000,    // longest wait for the valves to close (covers the board's 120 s cut-off)
 };
 
-// Starts the button 5 test's delivery while no pour time has been measured (Two long).
-export const STOP_TEST_DEFAULT_BUTTON = 3;
+// Button 5 is pressed again after a random time in this range. Keep the longest well under 120 s:
+// the board would otherwise cut the delivery off before the second press.
+const BUTTON_5_HOLD_MS = { min: 3000, max: 30000 };
+
+const randomBetween = ({ min, max }) => min + Math.random() * (max - min);
 
 export const keyName = (index) => `B${index + 1} ${GROUP_BUTTONS[index].label}`;
 
@@ -56,14 +57,25 @@ export const AUTO_TESTS = [
   doseTest(3),
   {
     id: 'G1_B5_STOP_001',
-    name: `Group 1 button 5 (${GROUP_BUTTONS[4].label}): closes a running delivery`,
-    kind: 'stop',
-    button: 4,
+    name: `Group 1 button 5 (${GROUP_BUTTONS[STOP_BUTTON_INDEX].label}): starts a delivery, then stops it`,
+    kind: 'button_5',
+    holdMs: () => randomBetween(BUTTON_5_HOLD_MS),
     checks: [
-      'Delivery from the longest-pouring of buttons 1–3 measured above (else button 4)',
-      'Button 5 pressed 1.5 s after EV1 opens, only while EV1 is open',
-      'EV1 closes within 1.5 s, at least 2 s before that dose would end by itself',
+      'EV1 + PM on within 3 s of the first press',
+      `Pressed again after a random ${BUTTON_5_HOLD_MS.min / 1000}–${BUTTON_5_HOLD_MS.max / 1000} s (the board cuts off at 120 s)`,
+      'EV1 stays open until then and closes within 1.5 s of the second press',
     ],
     expectedOutputs: { ev1: 0 },
+  },
+  {
+    id: 'HOT_WATER_001',
+    name: 'Hot water (✱): programmed time',
+    kind: 'hot_water',
+    checks: [
+      'EVHW on within 3 s of the press',
+      'The board stops the water by itself',
+      'Reports how long it ran (programmed on the Aurelia, not fixed here)',
+    ],
+    expectedOutputs: { evhw: 0 },
   },
 ];

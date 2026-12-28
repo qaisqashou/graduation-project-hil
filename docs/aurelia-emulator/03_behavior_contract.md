@@ -4,6 +4,12 @@
 
 > **Five buttons, 26 December 2026.** [All five Group 1 buttons](08_group1_five_buttons.md) extends this document. Where they differ, use the newer page.
 
+> **Dashboard, 28 December 2026.** The environment facts in §1.1 describe the November dashboard. Since then:
+> - The Interactive Machine sends a second press of the same dose key as that key, so it can test P17 (ENV-12).
+> - A cold boiler gives a warning and no longer holds back a press (ENV-12).
+> - After a second press or a Stop, the pulses continue until EV1 closes. The `stopping` phase is gone (ENV-13, ENV-19).
+> - EV1 has 1500 ms to close (ENV-10). If it is still open then, the dashboard arms the pulses again, which covers hazard H2.
+
 **Contract version `BC-1 r1.1`** · 2026-11-27 · behavior specialist · r1 behavior, now reconciled with signal table SIG-1 r2 (§8.2)
 
 Slice: Group 1 button 1 (G1 B1) on the Nuova Simonelli Aurelia Plus `04900714 / 8NS00714`, as defined in [01_evidence.md](01_evidence.md) §1. Inputs:

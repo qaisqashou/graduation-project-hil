@@ -15,7 +15,7 @@
 | LCA710 legs | Pin 1 from D5 through the resistor, pin 2 to Mega GND, pin 6 to Inputs 26, pin 4 to Inputs 25 | Nothing. The operator confirmed pins 1, 2, 4 and 6. They match the AC/DC layout in the [LCA710 datasheet](https://www.rcscomponents.kiev.ua/datasheets/lca710.pdf). |
 | LCA710 resistor | 240 Ohm | The operator gave this value from memory. Measure it with the power off and one leg lifted. |
 | Relay 14 (hot water) | Screws in the order NC, COM, NO from the top | Taken from the [AZ-Delivery 16-relay datasheet](https://cdn.shopify.com/s/files/1/1509/1638/files/16-Relais_Modul_Datenblatt_AZ-Delivery_Vertriebs_GmbH_012e386d-2f43-4a93-807e-e63137d51cd7.pdf). The labels in the original drawing's picture differ. Follow the names printed on the board. |
-| Heater Enable | Outputs 10 to L4, SO4 to D27 | No bench reading is recorded. The dashboard shows NOT WIRED until `HEATER_ENABLE_WIRED` is set to `true` in [serialProtocol.js](../../hil-dashboard/src/domain/serialProtocol.js). |
+| Heater Enable | Outputs 10 to L4, SO4 to D27 | No bench reading is recorded. The dashboard shows the D27 reading because `HEATER_ENABLE_WIRED` is `true` in [serialProtocol.js](../../hil-dashboard/src/domain/serialProtocol.js). |
 | Mains feed to the Aurelia | Not drawn | The wiring map does not list it. |
 
 The pump output, Outputs 5, still reads about 220 V all the time. See the [bench status](10_test_scenarios_and_fault_injection.md#current-bench-status).

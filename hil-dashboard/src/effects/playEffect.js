@@ -4,9 +4,9 @@
  *
  * effect.view: the area the canvas covers and where the nozzle (0, 0) sits in it. Lengths are in
  * units of 1 px on a machine picture 1024 px wide; times are in seconds.
- * effect.create(place, redraw) returns { step(dt, open), draw(ctx, scale), busy() }. It calls redraw
- * when an image it needs has loaded. A scene that fills up also has skip(seconds, open), for time in
- * which nothing was drawn.
+ * effect.create(place, redraw) returns { step(dt, open), draw(ctx, scale), busy() }. open is true or
+ * false, or a strength from 0 to 1. The scene calls redraw when an image it needs has loaded. One that
+ * fills up also has skip(seconds, open), for time in which nothing was drawn.
  */
 const LONGEST_FRAME = 0.25; // s played after a pause; anything longer is skipped
 const STILL_AHEAD = 2.5;    // s a still picture is run ahead, so the flow has settled

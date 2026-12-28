@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CMD, buildSensorCommand } from '../domain/serialProtocol';
-import { GROUP_BUTTONS, STOP_BUTTON_INDEX, TELEMETRY_STALE_MS } from '../domain/brewControl';
-import { AUTO_TESTS, AUTO_LIMITS, STOP_TEST_DEFAULT_BUTTON, keyName } from '../domain/autoTests';
+import { GROUP_BUTTONS, HOT_WATER_GROUP, STOP_BUTTON_INDEX, TELEMETRY_STALE_MS } from '../domain/brewControl';
+import { AUTO_TESTS, AUTO_LIMITS, keyName } from '../domain/autoTests';
 
 const GROUP = 'g1';
+// The two keys that stop their own water when pressed again, and the valve each one opens.
+const BUTTON_5 = { group: GROUP, index: STOP_BUTTON_INDEX, valve: 'ev1' };
+const HOT_WATER = { group: HOT_WATER_GROUP, index: 0, valve: 'evhw' };
 const POLL_MS = 100;
 
 /** Ends a run early: operator abort or a lost link to the board. */
@@ -11,7 +14,6 @@ class RunStopped extends Error {}
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const sec = (ms) => `${(ms / 1000).toFixed(1)} s`;
-const clock = (at) => new Date(at).toLocaleTimeString();
 
 const CUTOFF_STOP = 'Stopped: the board ended a delivery at its 120 s limit and may show DELIVERY ERROR. '
   + 'Check the display and clear the error on the Aurelia before running the remaining tests.';
@@ -26,20 +28,18 @@ function linkProblem(state, now) {
 }
 
 /**
- * Runs the automatic Group 1 key tests (domain/autoTests.js) on the real board.
- * Keys are pressed through the Mega and graded from EV1/PM telemetry (500 ms frames).
- * Flow pulses come from the delivery controller in HilContext: each test opens a
+ * Runs the automatic key tests (domain/autoTests.js) on the real board.
+ * Keys are pressed through the Mega and graded from EV1, PM and EVHW telemetry (500 ms frames).
+ * Flow pulses come from the delivery controller in HilContext: each Group 1 test opens a
  * 'test' session, which that controller feeds like any delivery but leaves unlogged.
- * Pour times are measured, never assumed: the doses are programmed on the Aurelia.
+ * Times are measured, never assumed: the doses and the hot-water time are programmed on the Aurelia.
  */
-export function useAutoTestRunner({ stateRef, doseRef, dispatch, sendCommand, sendButtonPress, setDose }) {
+export function useAutoTestRunner({ stateRef, doseRef, dispatch, sendCommand, sendButtonPress, pressHotWaterButton, setDose }) {
   const [autoRun, setAutoRun] = useState({
     running: false, currentId: null, step: '', stepStartedAt: null, message: '', results: {},
   });
   const runningRef = useRef(false);
   const abortRef = useRef(false);
-  // Pour time of each Group 1 key from its last passing dose test: { [index]: { ms, at } }.
-  const poursRef = useRef({});
 
   // Stop polling if the app unmounts mid-run.
   useEffect(() => () => { abortRef.current = true; }, []);
@@ -55,37 +55,41 @@ export function useAutoTestRunner({ stateRef, doseRef, dispatch, sendCommand, se
       return;
     }
 
-    const step = (testId, text) =>
-      setAutoRun((prev) => ({ ...prev, currentId: testId, step: text, stepStartedAt: Date.now() }));
+    const step = (testId, text, startedAt = Date.now()) =>
+      setAutoRun((prev) => ({ ...prev, currentId: testId, step: text, stepStartedAt: startedAt }));
     const setResult = (testId, result, summary, pourMs = null) =>
       setAutoRun((prev) => ({ ...prev, results: { ...prev.results, [testId]: { result, summary, pourMs } } }));
+
+    // Set while closeIfOpen() finishes a test, so that polling goes on after Abort.
+    let closing = false;
 
     // Poll the latest state until pred(state, now) holds. Returns false on timeout.
     const waitFor = async (pred, timeoutMs) => {
       const start = Date.now();
       for (;;) {
-        if (abortRef.current) throw new RunStopped('Aborted by the operator');
+        if (abortRef.current && !closing) throw new RunStopped('Aborted by the operator');
         const s = stateRef.current;
         const now = Date.now();
         const lost = linkProblem(s, now);
         if (lost) throw new RunStopped(lost);
         if (pred(s, now)) return true;
         if (now - start >= timeoutMs) return false;
-        await sleep(POLL_MS);
+        await sleep(Math.min(POLL_MS, timeoutMs - (now - start)));
       }
     };
     const pause = (ms) => waitFor(() => false, ms);
     const lastFrameAt = () => stateRef.current.connection.lastTelemetryAt;
 
-    // A frame newer than `since` showing the delivery open (EV1 + PM) or closed (EV1 off).
-    // PM alone cannot show the end: on the bench it stays ON (open issue).
-    const deliveryAfter = (since, open) => (s) =>
+    // A frame newer than `since` showing the delivery open (all these outputs on) or closed (its
+    // valve, listed first, off). PM alone cannot show the end: on the bench it stays ON (open issue).
+    const deliveryAfter = (since, open, outputs = ['ev1', 'pm']) => (s) =>
       s.connection.lastTelemetryAt > since
-      && (open ? s.boardOutputs.ev1 === 1 && s.boardOutputs.pm === 1 : s.boardOutputs.ev1 === 0);
+      && (open ? outputs.every((o) => s.boardOutputs[o] === 1) : s.boardOutputs[outputs[0]] === 0);
 
-    const isIdle = (s) => s.boardOutputs.ev1 === 0 && s.boardOutputs.evl !== 1 && !doseRef.current[GROUP];
+    const isIdle = (s) => s.boardOutputs.ev1 === 0 && s.boardOutputs.evl !== 1 && s.boardOutputs.evhw !== 1
+      && !doseRef.current[GROUP];
 
-    // EV1 closed, no refill and no delivery session, and it stays that way for settleMs.
+    // Every monitored valve closed and no delivery session, and it stays that way for settleMs.
     const settle = async () => {
       const deadline = Date.now() + AUTO_LIMITS.boardLimitMs;
       for (;;) {
@@ -101,38 +105,45 @@ export function useAutoTestRunner({ stateRef, doseRef, dispatch, sendCommand, se
       const pressedAt = Date.now();
       setDose(GROUP, {
         button: index, label, mode: 'test', phase: 'waiting_valve',
-        pressedAt, flowStartedAt: null, stopRequestedAt: null, pulsesSuppressed: false,
+        pressedAt, flowStartedAt: null, stopPress: null, pulsesSuppressed: false,
       });
       sendButtonPress(GROUP, index);
       return pressedAt;
     };
 
-    // Button 5 only while a fresh frame shows EV1 open: at idle it would most likely start a
-    // continuous delivery. Returns the press time, or null when it was not pressed.
-    const pressB5IfDelivering = async () => {
-      const fresh = await waitFor((s, now) => now - s.connection.lastTelemetryAt <= AUTO_LIMITS.freshFrameMs, 1000);
-      if (!fresh || stateRef.current.boardOutputs.ev1 !== 1) return null;
+    // Press button 5 or ✱. Returns the press time.
+    const pressKey = (key) => {
       const pressedAt = Date.now();
-      sendButtonPress(GROUP, STOP_BUTTON_INDEX);
+      if (key === HOT_WATER) pressHotWaterButton({ forTest: true });
+      else sendButtonPress(key.group, key.index);
       return pressedAt;
     };
 
-    // The button 5 test needs a delivery that would run well past the B5 deadline by itself.
-    // Buttons 1-3 come first: under wiring dispute X2 the "B5" relay closes button 4's own contacts.
-    // Returns null when pour times were measured but every one is too short.
-    const pickStopStart = () => {
-      const pours = poursRef.current;
-      const longEnough = (b) => pours[b] !== undefined && pours[b].ms >= AUTO_LIMITS.minStopPourMs;
-      const [best] = [0, 1, 2].filter(longEnough).sort((a, b) => pours[b].ms - pours[a].ms);
-      if (best !== undefined) return { button: best, pour: pours[best] };
-      if (longEnough(3)) return { button: 3, pour: pours[3] };
-      if (Object.keys(pours).length === 0) return { button: STOP_TEST_DEFAULT_BUTTON, pour: null };
-      return null;
+    // Press button 5 or ✱ to stop the water, only while a fresh frame shows its valve open: on a closed
+    // valve the same press would start the water. Returns the press time, or null if it was closed.
+    // Without a fresh frame waitFor throws, because the link counts as lost before this wait is over.
+    const pressIfOpen = async (key) => {
+      await waitFor((s, now) => now - s.connection.lastTelemetryAt <= AUTO_LIMITS.freshFrameMs, 2 * TELEMETRY_STALE_MS);
+      return stateRef.current.boardOutputs[key.valve] === 1 ? pressKey(key) : null;
+    };
+
+    // Button 5 pours until the next press and hot water can run for two minutes, so a test that stops
+    // early must not leave them running. Give the board time to answer the last press, then press once
+    // more if the valve is open. Returns true if it was pressed.
+    const closeIfOpen = async (key, lastPressAt) => {
+      closing = true;
+      try {
+        await pause(lastPressAt + AUTO_LIMITS.stopMs - Date.now());
+        return (await pressIfOpen(key)) !== null;
+      } catch {
+        return false; // the link is gone, so no key can be pressed
+      } finally {
+        closing = false;
+      }
     };
 
     const runDose = async (test) => {
       const key = keyName(test.button);
-      delete poursRef.current[test.button]; // measure again: the dose may have been reprogrammed
       step(test.id, `Pressing G1 ${key}`);
       const pressedAt = pressToStart(test.button, GROUP_BUTTONS[test.button].label);
       step(test.id, 'Waiting for EV1 + PM');
@@ -150,14 +161,13 @@ export function useAutoTestRunner({ stateRef, doseRef, dispatch, sendCommand, se
             summary: `${started} EV1 closed after ${sec(pourMs)}: the board's 120 s delivery limit, not the programmed dose. Check the display for DELIVERY ERROR and that the flow pulses reach the board.`,
           };
         }
-        poursRef.current[test.button] = { ms: pourMs, at: Date.now() };
         return { result: 'pass', pourMs, summary: `${started} The board ended the dose by itself after ${sec(pourMs)}.` };
       }
 
       // Not ended, not even by the 120 s limit: close it with B5 (EV1 is open, so it cannot start a delivery).
       const late = `${started} EV1 still open ${sec(AUTO_LIMITS.deliveryLimitMs)} later, past the board's 120 s limit.`;
       step(test.id, 'No end: pressing B5 to close');
-      const b5At = await pressB5IfDelivering();
+      const b5At = await pressIfOpen(BUTTON_5);
       if (b5At === null) return { result: 'fail', summary: `${late} It closed just after that.` };
       if (await waitFor(deliveryAfter(b5At, false), AUTO_LIMITS.stopMs)) {
         return { result: 'fail', summary: `${late} B5 closed it.` };
@@ -165,58 +175,111 @@ export function useAutoTestRunner({ stateRef, doseRef, dispatch, sendCommand, se
       return { result: 'fail', summary: `${late} B5 did not close it either.`, stopSuite: STUCK_STOP };
     };
 
-    const runStop = async (test) => {
-      const start = pickStopStart();
-      if (!start) {
-        const longest = Math.max(...Object.values(poursRef.current).map((p) => p.ms));
-        return {
-          result: 'needs_review',
-          summary: `Not run: the longest pour measured is ${sec(longest)}. B5 is pressed ${sec(AUTO_LIMITS.stopAfterMs)} into the delivery and must close EV1 within ${sec(AUTO_LIMITS.stopMs)}, so the delivery has to pour at least ${sec(AUTO_LIMITS.minStopPourMs)} by itself to show what B5 did. Program a longer dose on one of buttons 1–4 and use Run all.`,
-        };
-      }
-      const key = keyName(start.button);
-      step(test.id, `Pressing G1 ${key} to start a delivery`);
-      const pressedAt = pressToStart(start.button, `${GROUP_BUTTONS[start.button].label} + Stop`);
-      step(test.id, 'Waiting for EV1 + PM');
-      if (!(await waitFor(deliveryAfter(pressedAt, true), AUTO_LIMITS.startMs))) {
-        return { result: 'fail', summary: `${key} did not start a delivery (no EV1 + PM within ${sec(AUTO_LIMITS.startMs)}), so B5 was not tested.` };
-      }
-      const onAt = lastFrameAt();
-      step(test.id, `Delivering with ${key}`);
-      await pause(AUTO_LIMITS.stopAfterMs);
-      step(test.id, 'Pressing B5 to close');
-      const b5At = await pressB5IfDelivering();
-      if (b5At === null) {
-        const remeasure = start.pour ? ' Its dose may have been reprogrammed: use Run all to measure it again.' : '';
-        return {
-          result: 'needs_review',
-          summary: `EV1 closed ${sec(lastFrameAt() - onAt)} into the ${key} delivery, before B5 was due, so B5 was not pressed (at idle it could start a delivery).${remeasure}`,
-        };
-      }
-      const into = `B5 pressed ${sec(b5At - onAt)} into the ${key} delivery`;
-      if (await waitFor(deliveryAfter(b5At, false), AUTO_LIMITS.stopMs)) {
-        const closed = `${into}. EV1 closed ${sec(lastFrameAt() - b5At)} later.`;
-        if (!start.pour) {
+    // Button 5: the first press starts the water, the second one stops it.
+    // Times in the summary count from the first press.
+    const runButton5 = async (test) => {
+      const holdMs = test.holdMs();
+      const closedAfter = (since) => deliveryAfter(since, false);
+      step(test.id, 'Pressing Button 5');
+      const pressedAt = pressToStart(STOP_BUTTON_INDEX, 'Button 5');
+      let lastPressAt = pressedAt;
+      const at = (time) => sec(time - pressedAt);
+
+      try {
+        step(test.id, 'Waiting for EV1 + PM');
+        if (!(await waitFor(deliveryAfter(pressedAt, true), AUTO_LIMITS.startMs))) {
+          await closeIfOpen(BUTTON_5, lastPressAt); // EV1 may be open without PM
           return {
-            result: 'needs_review',
-            summary: `${closed} ${key}'s own pour time is not known yet, so this does not rule out the dose ending by itself. Use Run all, which measures it first.`,
+            result: 'fail',
+            summary: `EV1 + PM not seen within ${sec(AUTO_LIMITS.startMs)} of the first press. Check the Aurelia display for an error, that relay 8 clicks, and its wires to BTN20 pins 1 and 7.`,
           };
         }
-        return { result: 'pass', summary: `${closed} By itself ${key} poured ${sec(start.pour.ms)} (its dose test at ${clock(start.pour.at)}).` };
-      }
+        const onAt = lastFrameAt();
+        const started = `EV1 + PM on ${at(onAt)} after the first press.`;
 
-      // Flow is still supplied, so if B5 was ignored the dose ends by itself.
-      step(test.id, 'B5 did not close EV1: waiting for the dose to end');
-      if (await waitFor(deliveryAfter(b5At, false), AUTO_LIMITS.deliveryLimitMs - (b5At - onAt))) {
-        const ranMs = lastFrameAt() - onAt;
+        step(test.id, `EV1 open: pressing Button 5 again at ${sec(holdMs)}`, pressedAt);
+        await waitFor(closedAfter(onAt), pressedAt + holdMs - Date.now());
+        const againAt = await pressIfOpen(BUTTON_5);
+        if (againAt === null) {
+          return {
+            result: 'fail', pourMs: lastFrameAt() - onAt,
+            summary: `${started} EV1 closed by itself at ${at(lastFrameAt())}, before the second press was due at ${sec(holdMs)}, so the key was not pressed again (it would start the water again). Button 5 should pour until it is pressed again. Relay 8 may be pressing a dose button instead: check COM8 to BTN20 pin 1 and NO8 to pin 7 (wiring dispute X2).`,
+          };
+        }
+        lastPressAt = againAt;
+
+        step(test.id, 'Pressed again: waiting for EV1 to close');
+        if (await waitFor(closedAfter(againAt), AUTO_LIMITS.stopMs)) {
+          return {
+            result: 'pass', pourMs: lastFrameAt() - onAt,
+            summary: `${started} Pressed again at ${at(againAt)}: EV1 closed ${sec(lastFrameAt() - againAt)} later.`,
+          };
+        }
+
+        // Flow is still supplied, so the board can end the delivery itself.
+        const ignored = `${started} Pressed again at ${at(againAt)}, but EV1`;
+        step(test.id, 'The second press did not close EV1: waiting for the board to end it');
+        if (await waitFor(closedAfter(againAt), AUTO_LIMITS.deliveryLimitMs - (againAt - onAt))) {
+          const pourMs = lastFrameAt() - onAt;
+          return {
+            result: 'fail', pourMs, stopSuite: pourMs >= AUTO_LIMITS.cutoffMs ? CUTOFF_STOP : undefined,
+            summary: `${ignored} stayed open until ${at(lastFrameAt())}, when the board ended it itself. The second press was ignored.`,
+          };
+        }
+        await closeIfOpen(BUTTON_5, lastPressAt);
         return {
-          result: 'fail',
-          stopSuite: ranMs >= AUTO_LIMITS.cutoffMs ? CUTOFF_STOP : undefined,
-          summary: `${into}, but EV1 stayed open until ${sec(ranMs)} into the delivery, when the board ended it itself. B5 looks ignored during a dose, or relay 8 pressed another key (wiring dispute X2).`,
+          result: 'fail', stopSuite: STUCK_STOP,
+          summary: `${ignored} was still open ${sec(AUTO_LIMITS.deliveryLimitMs)} after it opened. The key was pressed once more. The second press was ignored.`,
         };
+      } catch (err) {
+        if (await closeIfOpen(BUTTON_5, lastPressAt)) err.note = 'Button 5 was pressed again to close EV1.';
+        throw err;
       }
-      return { result: 'fail', summary: `${into}, but EV1 was still open past the board's 120 s limit.`, stopSuite: STUCK_STOP };
     };
+
+    // ✱: one press starts the hot water, and the board stops it after the time programmed on the Aurelia.
+    const runHotWater = async (test) => {
+      const evhwAfter = (since, open) => deliveryAfter(since, open, [HOT_WATER.valve]);
+      step(test.id, 'Pressing ✱');
+      const pressedAt = pressKey(HOT_WATER);
+      let lastPressAt = pressedAt;
+
+      try {
+        step(test.id, 'Waiting for EVHW');
+        if (!(await waitFor(evhwAfter(pressedAt, true), AUTO_LIMITS.startMs))) {
+          return {
+            result: 'fail',
+            summary: `EVHW not seen within ${sec(AUTO_LIMITS.startMs)} of the ✱ press. Check that relay 14 clicks, its wires (COM14 to BTN20 pin 13, NO14 to pin 17) and detector channel 1 (Outputs pin 7 to L1).`,
+          };
+        }
+        const onAt = lastFrameAt();
+        const started = `EVHW on ${sec(onAt - pressedAt)} after the press.`;
+        step(test.id, 'Hot water running: waiting for the board to stop it');
+        if (await waitFor(evhwAfter(onAt, false), AUTO_LIMITS.deliveryLimitMs)) {
+          const pourMs = lastFrameAt() - onAt;
+          return { result: 'pass', pourMs, summary: `${started} The board stopped the hot water by itself after ${sec(pourMs)}.` };
+        }
+
+        // Longer than the longest time the Aurelia can be set to: close it with ✱.
+        const late = `${started} EVHW still open ${sec(AUTO_LIMITS.deliveryLimitMs)} later: the board did not stop the hot water. Check the hot-water time set on the Aurelia (0 s may mean no limit).`;
+        step(test.id, 'No end: pressing ✱ to close');
+        const againAt = await pressIfOpen(HOT_WATER);
+        if (againAt === null) return { result: 'fail', summary: `${late} It closed just after that.` };
+        lastPressAt = againAt;
+        if (await waitFor(evhwAfter(againAt, false), AUTO_LIMITS.stopMs)) {
+          return { result: 'fail', summary: `${late} A second ✱ press closed it.` };
+        }
+        return {
+          result: 'fail', stopSuite: 'Stopped: EVHW is still open. Check the Aurelia.',
+          summary: `${late} A second ✱ press did not close it either.`,
+        };
+      } catch (err) {
+        if (await closeIfOpen(HOT_WATER, lastPressAt)) err.note = '✱ was pressed again to close EVHW.';
+        throw err;
+      }
+    };
+
+    const runTest = { dose: runDose, button_5: runButton5, hot_water: runHotWater };
 
     const record = (test, outcome) => {
       const s = stateRef.current;
@@ -260,13 +323,13 @@ export function useAutoTestRunner({ stateRef, doseRef, dispatch, sendCommand, se
       for (const test of tests) {
         current = test;
         setResult(test.id, 'running', '');
-        step(test.id, 'Waiting for Group 1 to be idle (EV1 and EVL off)');
+        step(test.id, 'Waiting for the valves to close (EV1, EVL and EVHW off)');
         if (!(await settle())) {
-          record(test, { result: 'needs_review', summary: `Group 1 did not become idle within ${sec(AUTO_LIMITS.boardLimitMs)} (EV1 or EVL stayed on). Test not run.` });
-          message = 'Stopped: Group 1 did not become idle.';
+          record(test, { result: 'needs_review', summary: `The valves did not all close within ${sec(AUTO_LIMITS.boardLimitMs)} (EV1, EVL or EVHW stayed on). Test not run.` });
+          message = 'Stopped: a valve stayed open.';
           break;
         }
-        const outcome = test.kind === 'stop' ? await runStop(test) : await runDose(test);
+        const outcome = await runTest[test.kind](test);
         record(test, outcome);
         current = null;
         if (outcome.stopSuite) {
@@ -277,10 +340,12 @@ export function useAutoTestRunner({ stateRef, doseRef, dispatch, sendCommand, se
     } catch (err) {
       const reason = err instanceof RunStopped ? err.message : `Runner error: ${err.message}`;
       if (!(err instanceof RunStopped)) console.error('[useAutoTestRunner]', err);
-      if (current) record(current, { result: 'needs_review', summary: `${reason}. Test not completed.` });
-      message = abortRef.current
-        ? 'Aborted. The dashboard keeps supplying flow until the board closes EV1.'
-        : `Stopped: ${reason}.`;
+      const note = err.note ? ` ${err.note}` : '';
+      if (current) record(current, { result: 'needs_review', summary: `${reason}. Test not completed.${note}` });
+      if (!abortRef.current) message = `Stopped: ${reason}.`;
+      else if (note) message = `Aborted.${note}`;
+      else if (stateRef.current.boardOutputs.ev1 === 1) message = 'Aborted. The dashboard keeps supplying flow until the board closes EV1.';
+      else message = 'Aborted.';
     } finally {
       runningRef.current = false;
       setAutoRun((prev) => ({
@@ -290,7 +355,7 @@ export function useAutoTestRunner({ stateRef, doseRef, dispatch, sendCommand, se
           [id, r.summary === 'Queued' ? { ...r, summary: 'Not run' } : r])),
       }));
     }
-  }, [stateRef, doseRef, dispatch, sendCommand, sendButtonPress, setDose]);
+  }, [stateRef, doseRef, dispatch, sendCommand, sendButtonPress, pressHotWaterButton, setDose]);
 
   const abortAutoTests = useCallback(() => {
     if (!runningRef.current) return;

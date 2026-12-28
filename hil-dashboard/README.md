@@ -59,7 +59,7 @@ The [flow interface map](../docs/aurelia-hil/20_current_wiring_map.md#flowmeter-
 | Page | Purpose |
 |------|---------|
 | **Overview** | Quick live health view. Board outputs come from telemetry. The Simulated Boiler cards (Heater Demand, Pressure Switch, pressure, temperature) are calculated and labelled as simulated. |
-| **Test Runner** | Run the automatic Group 1 button tests (buttons 1–5), or step through the 7 documented HIL demo tests. Record Pass/Fail/Needs Review results. |
+| **Test Runner** | Run the automatic tests (Group 1 buttons 1–5 and hot water), or step through the 7 documented HIL demo tests. Record Pass/Fail/Needs Review results. |
 | **Live Signals** | Engineer signal map. Every signal with direction, pin, interface method, evidence status. |
 | **Interactive** | Visual interface of the coffee machine to trigger physical button presses and controls. |
 | **Simulation** | Virtual machine state: temperature, pressure, flow rates, pressure switch, Heater Demand. Fault injection. |
@@ -68,10 +68,21 @@ The [flow interface map](../docs/aurelia-hil/20_current_wiring_map.md#flowmeter-
 
 On the Interactive page, buttons 1–4 of each group (Single, Double, Long, Two long) run the dose programmed on the Aurelia.
 The pour times are reprogrammed on the board as needed, so the dashboard has no fixed dose times.
-The Aurelia controls when the dose ends. Press the same button again while the valve is open, or press Stop, to end it early.
+The Aurelia controls when the dose ends. Press the same button again to stop it early, and once more for a new coffee.
+The second press sends the same button to the Aurelia, and the flow goes on until the board closes the valve. If the valve is still open 1.5 seconds later, the page and the log say that the Aurelia did not stop. A second press of buttons 1–4 has not been tested on the real board yet.
+Button 5 pours until it is pressed again.
 Check the Aurelia display to distinguish normal completion from its 120-second delivery error.
 The dashboard renews flow about once per second while the pump and group valve are on and telemetry is live.
 The Mega stops brew pulses after 3 seconds without a renewal or sooner when the water path closes.
+
+If the virtual boiler is below 110 °C or 0.4 bar, or the temperature sensor is not Hot, coffee and hot water show a warning and the log keeps it.
+The press is still sent, so the real Aurelia decides what happens. A low water level, a refill, a busy group or missing telemetry still hold back buttons 1–4.
+
+The on-screen steam follows the virtual pressure: none below 0.4 bar, weak up to 0.7 bar, then growing to full steam at 0.9 bar.
+
+On the Test Runner page, the automatic tests for buttons 1–4 and hot water press the button once, wait for the board to stop the water and report how long it ran.
+The hot-water time (`HOT_WATER_001`) is programmed on the Aurelia, like the doses.
+Button 5 (`G1_B5_STOP_001`) pours until it is pressed again, so its test presses it a second time after a random 3–30 seconds.
 
 ---
 
@@ -139,12 +150,12 @@ The Arduino Mega firmware translates dashboard commands into:
 | Feature | Status |
 |---------|--------|
 | Web Serial connection | **Real** — connects to Arduino Mega |
-| Board output monitoring | EV1, EVL, EVHW and PM come from the detector. Heater Enable uses detector channel 4 (Outputs pin 10, L4, SO4, D27) and shows NOT WIRED until you turn it on: once that channel is wired, set `HEATER_ENABLE_WIRED` to `true` in `serialProtocol.js`. EV2 is not wired to the detector and has no Overview card. |
-| Temperature sensor emulation | **Real** — relay command sent. Switches from Cold to Hot by itself when the virtual boiler reaches 110 °C, except during a guided test, and is sent again on reconnect. |
+| Board output monitoring | EV1, EVL, EVHW and PM come from the detector. Heater Enable uses detector channel 4 (Outputs pin 10, L4, SO4, D27) and shows NOT WIRED until the first telemetry arrives. If that channel is disconnected, set `HEATER_ENABLE_WIRED` to `false` in `serialProtocol.js`. EV2 is not wired to the detector and has no Overview card. |
+| Temperature sensor emulation | **Real** — relay command sent. Switches from Cold to Hot by itself when the virtual boiler reaches 110 °C, except during a guided test, and is sent again on reconnect. Choosing Cold on a hot boiler cools the virtual boiler to 20 °C, so it heats up for about a minute and the sensor returns to Hot. Choosing Hot on a cold boiler sets it to 110 °C. |
 | Water level emulation | **Real** — relay command sent, and sent again on reconnect |
 | Flow emulation | **Real** — isolated pulse command sent |
 | Heater Demand and pressure switch | **Simulated** — one calculation drives both: ON / HEATING DEMAND below 1.0 bar, OFF / OK at 1.2 bar. No real heater is switched. |
-| Virtual boiler physics | **Simulation** — saturated-steam pressure from the virtual temperature. It runs only while board telemetry arrives. Otherwise it pauses and the pages show NOT CONNECTED. It cools slowly when idle, and faster during hot water (EVHW + PM), a Group 1 delivery (EV1 + PM) or with the on-screen steam levers open. The 1.0/1.2 bar limits and cooling rates are chosen values, not machine measurements. |
+| Virtual boiler physics | **Simulation** — saturated-steam pressure from the virtual temperature. It runs only while board telemetry arrives. Otherwise it pauses and the pages show NOT CONNECTED. It cools slowly when idle, and faster during hot water (EVHW + PM), a Group 1 delivery (EV1 + PM) or while the on-screen wands give steam. The 1.0/1.2 bar limits, the steam pressures and the cooling rates are chosen values, not machine measurements. |
 | Machine screen (Interactive page) | **Simulated** — shows the Aurelia messages for the current signals (`displayModel.js`). The real display is not read. Group 2 messages and `BOIL. PROBE C.C.` are not produced. |
 | Test logs and export | **Real** — stored in React state, export to JSON/CSV |
 | AI Diagnostics | **Rule-based** — no AI API yet |

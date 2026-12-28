@@ -1,5 +1,7 @@
 import React from 'react';
+import { AlertTriangle } from 'lucide-react';
 import { useHil } from '../context/HilContext';
+import { MIN_PRESSURE_BAR, READY_TEMP_C, STEAM_FULL_FROM_BAR, steamStrength } from '../domain/boilerModel';
 import { GROUPS, STOP_BUTTON_INDEX, getBrewChecks, TELEMETRY_STALE_MS } from '../domain/brewControl';
 import machineImage from '../assets/espresso-machine.png';
 import cupGlass from '../assets/espresso-cup-glass.png';
@@ -12,16 +14,22 @@ import EffectCanvas from './EffectCanvas';
 import GaugeWater from './GaugeWater';
 import MachineScreen from './MachineScreen';
 
+const NOTICE_MS = 8000;
+
 const PHASE_LABELS = {
   waiting_valve: 'Waiting for valve + pump',
   flowing: 'Flowmeter pulsing',
-  stopping: 'Waiting for valve to close',
 };
 
 function GroupStatus({ group, hilState, now }) {
   const checks = getBrewChecks(hilState, group, now);
   const session = hilState.dose[group];
-  const ready = checks.every((c) => c.ok);
+  const failed = checks.filter((c) => !c.ok);
+  const [badge, badgeColor] = session ? ['DELIVERING', 'bg-blue-400/10 text-blue-400']
+    : failed.length === 0 ? ['READY', 'bg-hilGreen/10 text-hilGreen']
+      : failed.every((c) => c.warnOnly) ? ['BOILER NOT READY', 'bg-amber-400/10 text-amber-400']
+        : ['NOT READY', 'bg-red-400/10 text-red-400'];
+  const stopPress = session?.stopPress;
   let elapsed = null;
   if (session?.phase === 'flowing') {
     elapsed = ((now - session.flowStartedAt) / 1000).toFixed(1);
@@ -31,12 +39,7 @@ function GroupStatus({ group, hilState, now }) {
     <div className="bg-[#131316] border border-gray-800/80 rounded-2xl p-4 flex-1 min-w-[260px]">
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-sm font-bold text-white">{GROUPS[group].label}</h3>
-        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-          session ? 'bg-blue-400/10 text-blue-400'
-            : ready ? 'bg-hilGreen/10 text-hilGreen' : 'bg-red-400/10 text-red-400'
-        }`}>
-          {session ? 'DELIVERING' : ready ? 'READY' : 'NOT READY'}
-        </span>
+        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeColor}`}>{badge}</span>
       </div>
 
       {session ? (
@@ -44,19 +47,21 @@ function GroupStatus({ group, hilState, now }) {
           <span>
             <span className="text-gray-500">Button:</span> {session.label}
             {session.mode === 'board' && session.phase === 'flowing' && ' (programmed dose, press again to stop early)'}
+            {session.mode === 'manual' && ' (button 5, pours until you press it again)'}
             {session.mode === 'external' && ' (started outside dashboard, flows while valve + pump on)'}
             {session.mode === 'test' && ' (automatic test on the Test Runner page)'}
           </span>
-          <span><span className="text-gray-500">Phase:</span> {PHASE_LABELS[session.phase]}</span>
+          <span><span className="text-gray-500">Phase:</span> {stopPress && !stopPress.ignored ? 'Waiting for the Aurelia to stop' : PHASE_LABELS[session.phase]}</span>
           {elapsed && <span><span className="text-gray-500">Flow time:</span> {elapsed} s</span>}
+          {stopPress?.ignored && <span className="text-orange-400">The Aurelia did not stop on the last press. Water flows until it closes the valve.</span>}
           {session.pulsesSuppressed && <span className="text-orange-400">Pulses suppressed by fault injection</span>}
         </div>
       ) : (
         <ul className="flex flex-col gap-1">
           {checks.map((c) => (
-            <li key={c.id} className={`text-xs flex items-center gap-2 ${c.ok ? 'text-gray-400' : 'text-red-400'}`}>
-              <span className={`w-1.5 h-1.5 rounded-full ${c.ok ? 'bg-hilGreen' : 'bg-red-400'}`} />
-              {c.label}
+            <li key={c.id} className={`text-xs flex items-center gap-2 ${c.ok ? 'text-gray-400' : c.warnOnly ? 'text-amber-400' : 'text-red-400'}`}>
+              <span className={`w-1.5 h-1.5 rounded-full ${c.ok ? 'bg-hilGreen' : c.warnOnly ? 'bg-amber-400' : 'bg-red-400'}`} />
+              {c.label}{!c.ok && c.warnOnly && ' - warning only, the press is still sent'}
             </li>
           ))}
         </ul>
@@ -152,13 +157,32 @@ const InteractiveMachine = () => {
   const boardOutputs = telemetryLive ? hilState.boardOutputs : {};
   const onOff = (value, on, off) => (!telemetryLive ? 'UNKNOWN' : value === 1 ? on : off);
 
-  // Mechanical steam valves: nothing goes to the board, but open levers cool the virtual boiler.
-  const { steamLeft, steamRight } = simulation;
-  const toggleSteam = (lever) => dispatch({ type: 'SET_SIMULATION', payload: { [lever]: !simulation[lever] } });
-  const openLevers = [steamLeft && 'LEFT', steamRight && 'RIGHT'].filter(Boolean).join(' + ');
-
   // Last button result shown in the terminal: { text, blocked }
   const [lastCommand, setLastCommand] = React.useState(null);
+
+  // Message over the machine for a few seconds: a press that was not sent (blocked), or a warning.
+  const [notice, setNotice] = React.useState(null);
+  React.useEffect(() => {
+    if (!notice) return undefined;
+    const timer = setTimeout(() => setNotice(null), NOTICE_MS);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  // Mechanical steam valves: nothing goes to the board, but the steam cools the virtual boiler.
+  // Its pressure decides how strong the steam is, and it only runs while the board is connected.
+  const { steamLeft, steamRight, boilerLive, boilerPressureBar } = simulation;
+  const steamLevel = boilerLive ? steamStrength(boilerPressureBar) : 0;
+  const steamWord = steamLevel === 0 ? 'no steam' : steamLevel < 1 ? 'weak steam' : 'strong steam';
+  const openLevers = [steamLeft && 'LEFT', steamRight && 'RIGHT'].filter(Boolean).join(' + ');
+  const toggleSteam = (lever) => {
+    const opening = !simulation[lever];
+    dispatch({ type: 'SET_SIMULATION', payload: { [lever]: opening } });
+    setNotice(!opening || steamLevel > 0 ? null : {
+      text: boilerLive
+        ? `No steam: boiler pressure ${boilerPressureBar.toFixed(2)} bar. Steam starts at ${MIN_PRESSURE_BAR} bar.`
+        : 'No steam: the simulated boiler runs only while the board is connected.',
+    });
+  };
 
   // The water flows when the pump (PM) and the respective brew valve (EV1/EV2) are both ON.
   const isG1Brewing = boardOutputs.pm === 1 && boardOutputs.ev1 === 1;
@@ -177,6 +201,8 @@ const InteractiveMachine = () => {
       ? { text: `> ${result.command}`, blocked: false }
       : { text: `${label} refused - ${result.reasons.join('; ')}`, blocked: true };
     setLastCommand(entry);
+    if (!result.accepted) setNotice({ text: `${label} not sent: ${result.reasons.join('. ')}.`, blocked: true });
+    else setNotice(result.warning ? { text: `${result.warning} The press was still sent, so watch what the Aurelia does.` } : null);
     setTimeout(() => {
       setLastCommand(prev => prev === entry ? null : prev);
     }, 5000);
@@ -210,8 +236,9 @@ const InteractiveMachine = () => {
           A physical representation of the Nuova Simonelli. Click the group buttons to send hardware commands.
           The water flow follows the Arduino's returned telemetry (EV1, EV2, EVHW, PM). The screen shows the messages the Aurelia should give for those signals. It is not read from the real display.
           Buttons 1–4 on each group run the dose programmed on the Aurelia, so the board decides when the coffee stops.
+          To stop it early, press the same button again: the Aurelia gets a second press, and the coffee runs until it closes the valve. Press once more for a new coffee. Button 5 pours until you press it again.
           Each pour starts with an empty glass. Its level follows the pour time only; the bench does not measure volume.
-          Press the same button again while it’s brewing, or press Stop, to end it early.
+          Below {READY_TEMP_C} °C or {MIN_PRESSURE_BAR} bar, coffee and hot water show a warning, but the press is still sent. The steam follows the simulated boiler pressure: none below {MIN_PRESSURE_BAR} bar, weak at first, strong from {STEAM_FULL_FROM_BAR} bar.
           The ✱ key presses the Aurelia’s hot-water button once. The board delivers hot water for its programmed time, and the tap pours while the board reports its hot-water valve (EVHW) open.
           Pressing ✱ again sends a second press, which should stop it early (Aurelia II manual; not yet confirmed on this board). Each press and its result is written to Logs as HOT_WATER.
         </p>
@@ -228,7 +255,7 @@ const InteractiveMachine = () => {
             <span><span className="text-gray-500">Hot-water valve (EVHW):</span> <span className={isHotWater ? 'text-hilGreen font-bold' : ''}>{onOff(boardOutputs.evhw, 'OPEN', 'CLOSED')}</span></span>
             <span><span className="text-gray-500">Boiler level:</span> {waterLevel}% (LP {hilState.simulatedInputs.lp.toUpperCase()})</span>
             <span><span className="text-gray-500">Boiler (simulated):</span> {simulation.boilerLive ? `${simulation.boilerTempC.toFixed(1)} °C, ${simulation.boilerPressureBar.toFixed(2)} bar` : 'NOT CONNECTED'}</span>
-            <span><span className="text-gray-500">Steam levers (simulated):</span> {openLevers ? `${openLevers} OPEN` : 'CLOSED'}</span>
+            <span><span className="text-gray-500">Steam levers (simulated):</span> {openLevers ? `${openLevers} OPEN, ${steamWord}` : 'CLOSED'}</span>
             {isFilling && <span className="text-blue-400">Refilling boiler</span>}
             {boardOutputs.evl === 1 && boardOutputs.pm !== 1 && <span className="text-orange-400">EVL open but pump OFF - no refill</span>}
             {boardOutputs.pm === 1 && boardOutputs.ev1 !== 1 && boardOutputs.ev2 !== 1 && boardOutputs.evl !== 1 && boardOutputs.evhw !== 1 && (
@@ -254,6 +281,18 @@ const InteractiveMachine = () => {
 
           <MachineScreen now={now} />
 
+          {notice && (
+            <div
+              role="alert"
+              className={`absolute top-[1.5%] left-1/2 -translate-x-1/2 z-30 w-max max-w-[94%] flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold shadow-lg pointer-events-none ${
+                notice.blocked ? 'bg-red-600 text-white' : 'bg-amber-400 text-gray-900'
+              }`}
+            >
+              <AlertTriangle size={18} className="shrink-0" />
+              {notice.text}
+            </div>
+          )}
+
           {/* Water Sight Glass (Blue bar) */}
           <GaugeWater level={waterLevel} moving={isFilling || (isHotWater && boardOutputs.pm === 1)} />
 
@@ -262,11 +301,11 @@ const InteractiveMachine = () => {
           <EspressoCup {...CUPS.g2} brewing={isG2Brewing} />
           <img className="cup-rail" src={railFront} alt="" draggable="false" style={RAIL_OVERLAY} />
 
-          {/* Hot water while the board reports EVHW open, and steam while a lever is open. Always
+          {/* Hot water while the board reports EVHW open, and steam as strong as the pressure allows. Always
               mounted, so the last water can fall and the cloud can clear after closing. */}
           <EffectCanvas className="hot-water-stream" effect={hotWater} {...HOT_WATER_TAP} open={isHotWater} />
-          <EffectCanvas className="steam-jet" effect={steam} {...STEAM_WANDS.left} open={steamLeft} />
-          <EffectCanvas className="steam-jet" effect={steam} {...STEAM_WANDS.right} open={steamRight} />
+          <EffectCanvas className="steam-jet" effect={steam} {...STEAM_WANDS.left} open={steamLeft ? steamLevel : 0} />
+          <EffectCanvas className="steam-jet" effect={steam} {...STEAM_WANDS.right} open={steamRight ? steamLevel : 0} />
 
           {/* Steam Handles (mechanical, simulation only) */}
           <button 

@@ -173,9 +173,12 @@ Current behavior:
 - Physics updates once per second; delivery checks run every 100 ms.
 - Virtual level rises only with `EVL` and `PM`; full/low thresholds are 86%/20%. Default fill rate is 6.6 percentage points per second, with automatic LP commands.
 - Temperature and pressure are simple simulation values, not calibrated live measurements.
-- Brew checks require serial connection, telemetry no older than 2 seconds, LP full, requested temperature hot, no refill and an idle group.
-- Valve opening/closing timeouts are 3 seconds. Pump-only activity is logged after 2 seconds; this is not a physical interlock.
-- Indices 0–4 mean Single, Double, Long, Manual and Stop. The Aurelia controls G1 Single. Pressing it again during delivery sends Stop. G2 Single is 4 seconds, Double 8, Long 12.
+- A dose button (index 0–3) is sent only with a serial connection, telemetry no older than 2 seconds, LP full, no refill and an idle group. Button 5 (index 4) skips the LP and refill checks.
+- A virtual boiler below 110 °C or 0.4 bar, or a temperature sensor that is not Hot, gives a warning for coffee and hot water. The press is still sent, so the board decides.
+- The group valve must open within 3 seconds of a start press and close within 1.5 seconds of a second press. Pump-only activity is logged after 2 seconds; this is not a physical interlock.
+- Indices 0–4 mean Single, Double, Long, Too long (two long coffees) and Stop. The Aurelia ends the doses of indices 0–3 in both groups. Pressing the same button again during delivery sends that button again, and the flow pulses continue until the board closes the valve. The real board's answer to a second press of buttons 1–4 is not tested yet.
+- Button 5 (Stop) pours until it is pressed again (user report, 26 December 2026).
+- The on-screen steam follows the virtual pressure: none below 0.4 bar, weak up to 0.7 bar, full from 0.9 bar.
 - Delivery timing starts after valve-plus-pump detection. It does not reprogram the board's stored dose. Early board shutdown stops emulated flow.
 - External valve-plus-pump activation can start flow automatically; fault injection must account for this automation.
 

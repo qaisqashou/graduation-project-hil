@@ -7,7 +7,8 @@ const across = (percent) => (percent / 100) * PICTURE.width;
 const down = (percent) => (percent / 100) * PICTURE.height;
 
 /**
- * Draws one effect (steam, hot water or espresso) over the machine picture while `open` is true.
+ * Draws one effect (steam, hot water or espresso) over the machine picture while `open` is true. For
+ * steam `open` is its strength, 0 (closed) to 1.
  * x, y is the nozzle, or the top middle of the espresso glass. tray is the drip tray under a nozzle,
  * and spouts are the outlets above a glass (a constant list, as a new one starts the effect again).
  * All in % of the picture. Keep it mounted: what is already in the air then falls or clears by itself

@@ -2,11 +2,11 @@ import { createContext, useContext, useReducer, useEffect, useCallback, useRef }
 import { useSerial } from '../hooks/useSerial';
 import { useAutoTestRunner } from './useAutoTestRunner';
 import { CMD, buildSensorCommand, FLOW_GOOD_HZ, FLOW_NONE_HZ, HEATER_ENABLE_WIRED } from '../domain/serialProtocol';
-import { COLD_BOILER, READY_TEMP_C, stepBoiler } from '../domain/boilerModel';
+import { COLD_BOILER, READY_TEMP_C, boilerForSensor, stepBoiler } from '../domain/boilerModel';
 import { DISPLAY_IDLE, clearBrewError, stepDisplay } from '../domain/displayModel';
 import {
   getGroupButton, GROUPS, STOP_BUTTON_INDEX, HOT_WATER_GROUP,
-  TELEMETRY_STALE_MS, VALVE_OPEN_TIMEOUT_MS, VALVE_CLOSE_TIMEOUT_MS, failedBrewChecks,
+  TELEMETRY_STALE_MS, VALVE_OPEN_TIMEOUT_MS, VALVE_CLOSE_TIMEOUT_MS, boilerWarning, failedBrewChecks,
 } from '../domain/brewControl';
 
 // Virtual boiler level (%). LP switches to FULL at LEVEL_FULL_PCT and back to LOW at LEVEL_LOW_PCT.
@@ -89,14 +89,12 @@ function hilReducer(state, action) {
       return { ...state, boardOutputs: { ...state.boardOutputs, ...action.payload } };
 
     case 'SET_SIMULATED_INPUTS': {
-      const next = { ...state, simulatedInputs: { ...state.simulatedInputs, ...action.payload } };
-      // Keep the virtual boiler consistent with an LP state set by hand or by a test step.
-      if (action.payload.lp === 'full') {
-        next.simulation = { ...state.simulation, boilerLevelPct: Math.max(state.simulation.boilerLevelPct, LEVEL_FULL_PCT) };
-      } else if (action.payload.lp === 'low') {
-        next.simulation = { ...state.simulation, boilerLevelPct: Math.min(state.simulation.boilerLevelPct, LEVEL_LOW_PCT) };
-      }
-      return next;
+      const { lp, temperature } = action.payload;
+      // Keep the virtual boiler consistent with a level or temperature set by hand or by a test step.
+      const simulation = { ...state.simulation, ...boilerForSensor(state.simulation, temperature) };
+      if (lp === 'full') simulation.boilerLevelPct = Math.max(simulation.boilerLevelPct, LEVEL_FULL_PCT);
+      else if (lp === 'low') simulation.boilerLevelPct = Math.min(simulation.boilerLevelPct, LEVEL_LOW_PCT);
+      return { ...state, simulatedInputs: { ...state.simulatedInputs, ...action.payload }, simulation };
     }
 
     case 'SET_DOSE':
@@ -322,57 +320,38 @@ export function HilProvider({ children }) {
     return cmdString;
   }, [sendCommand]);
 
-  /** Stop the emulated flowmeter and wait for the board to close the group valve. */
-  const endDelivery = useCallback((group, reason) => {
-    const s = doseRef.current[group];
-    if (!s || s.phase === 'stopping') return;
-    if (s.phase === 'flowing' && !s.pulsesSuppressed) setFlow(group, false);
-    const now = Date.now();
-    setDose(group, {
-      ...s,
-      phase: 'stopping',
-      stopReason: reason,
-      stopRequestedAt: now,
-      flowedMs: s.flowStartedAt ? now - s.flowStartedAt : 0,
-    });
-  }, [setFlow, setDose]);
-
   /**
    * Handle a group button from the Interactive Machine.
-   * Returns { accepted, command, reasons } so the UI can show why a press was refused.
+   * Returns { accepted, command, reasons, warning }: why a press was not sent, or that the boiler is not ready.
    */
   const pressGroupButton = useCallback((group, index) => {
     const button = getGroupButton(group, index);
     const session = doseRef.current[group];
-    const state = stateRef.current;
+    const state = { ...stateRef.current, dose: doseRef.current };
     const now = Date.now();
+    const refuse = (...reasons) => ({ accepted: false, command: null, reasons });
+    if (state.connection.serial !== 'connected') return refuse('Arduino Mega not connected');
+    // The same press starts or stops the water, so a double click must not send a second one.
+    if (session?.phase === 'waiting_valve' || (session?.stopPress && !session.stopPress.ignored)) {
+      return refuse('Waiting for the Aurelia to answer the last press');
+    }
 
-    // Stop is always accepted.
-    if (button.mode === 'stop') {
+    // Water running: the same button, or button 5, asks the board to stop it. The flow pulses go on until
+    // the board closes the valve, as on the machine, so a press that the board ignores does no harm.
+    const ownWater = session?.button === index;
+    if (state.boardOutputs[GROUPS[group].valve] === 1 && (ownWater || index === STOP_BUTTON_INDEX)) {
       const command = sendButtonPress(group, index);
-      if (session) endDelivery(group, 'Stop button');
+      if (session) {
+        const label = `${ownWater ? 'Second press' : 'Press'} of button ${index + 1}`;
+        setDose(group, { ...session, stopPress: { at: now, label, ignored: false } });
+      }
       return { accepted: true, command, reasons: [] };
     }
 
-    if (button.mode === 'board' && session?.button === index && session.phase === 'flowing') {
-      const { serial, lastTelemetryAt } = state.connection;
-      if (serial !== 'connected' || lastTelemetryAt === null || now - lastTelemetryAt > TELEMETRY_STALE_MS) {
-        return { accepted: false, command: null, reasons: ['Waiting for live board telemetry'] };
-      }
-      if (state.boardOutputs[GROUPS[group].valve] !== 1) {
-        return { accepted: false, command: null, reasons: ['Group valve is already closed'] };
-      }
+    const failed = failedBrewChecks(state, group, index, now);
+    if (failed.length > 0) return refuse(...failed.map((c) => c.problem));
 
-      const command = sendButtonPress(group, STOP_BUTTON_INDEX);
-      endDelivery(group, `${button.label} pressed again`);
-      return { accepted: true, command, reasons: [] };
-    }
-
-    const failed = failedBrewChecks({ ...state, dose: doseRef.current }, group, now);
-    if (failed.length > 0) {
-      return { accepted: false, command: null, reasons: failed.map((c) => c.label) };
-    }
-
+    const warning = boilerWarning(state);
     const command = sendButtonPress(group, index);
     setDose(group, {
       button: index,
@@ -381,15 +360,17 @@ export function HilProvider({ children }) {
       phase: 'waiting_valve',
       pressedAt: now,
       flowStartedAt: null,
-      stopRequestedAt: null,
+      stopPress: null,
       pulsesSuppressed: false,
+      warning,
     });
-    return { accepted: true, command, reasons: [] };
-  }, [sendButtonPress, endDelivery, setDose]);
+    return { accepted: true, command, reasons: [], warning };
+  }, [sendButtonPress, setDose]);
 
-  // Hot-water key check. press: the last ✱ press ({ at, wasOn }) until a frame newer than the
-  // press shows the board's answer. runSince: frame time EVHW was first seen on.
-  const hotWaterRef = useRef({ press: null, runSince: null });
+  // Hot-water key check. press: the last ✱ press ({ at, wasOn, forTest, warning }) until a frame newer than the
+  // press shows the board's answer. runSince: frame time EVHW was first seen on. forTest: an automatic
+  // test started this water.
+  const hotWaterRef = useRef({ press: null, runSince: null, forTest: false });
 
   /**
    * Press the Aurelia's hot-water key (the Mega holds relay IN14 for 250 ms).
@@ -397,8 +378,9 @@ export function HilProvider({ children }) {
    * telemetry reports EVHW on. Per the Aurelia manual one press delivers hot water for the
    * programmed time. A second press reaches the board the same way, and the Aurelia decides
    * whether it stops the water (Aurelia II and Wave manuals: it does; not yet seen on this board).
+   * forTest: an automatic test presses the key, and useAutoTestRunner grades and logs the answer.
    */
-  const pressHotWaterButton = useCallback(() => {
+  const pressHotWaterButton = useCallback(({ forTest = false } = {}) => {
     const { connection, boardOutputs } = stateRef.current;
     if (connection.serial !== 'connected') {
       return { accepted: false, command: null, reasons: ['Arduino Mega not connected'] };
@@ -406,9 +388,11 @@ export function HilProvider({ children }) {
     if (connection.lastTelemetryAt === null || Date.now() - connection.lastTelemetryAt > TELEMETRY_STALE_MS) {
       return { accepted: false, command: null, reasons: ['Waiting for live board telemetry'] };
     }
+    const wasOn = boardOutputs.evhw === 1;
+    const warning = wasOn || forTest ? null : boilerWarning(stateRef.current);
     const command = sendButtonPress(HOT_WATER_GROUP, 0);
-    hotWaterRef.current.press = { at: Date.now(), wasOn: boardOutputs.evhw === 1 };
-    return { accepted: true, command, reasons: [] };
+    hotWaterRef.current.press = { at: Date.now(), wasOn, forTest, warning };
+    return { accepted: true, command, reasons: [], warning };
   }, [sendButtonPress]);
 
   // A group whose dashboard dose ended with the valve still open must not be re-detected
@@ -453,7 +437,8 @@ export function HilProvider({ children }) {
       if (simulation.boilerTempC < READY_TEMP_C) {
         autoHot.armed = true;
       } else if (autoHot.armed && live && activeTest.result !== 'running') {
-        // One switch only, so Cold or Missing chosen by hand afterwards stays. A guided test keeps its own inputs.
+        // Cold chosen by hand cools the virtual boiler, so it heats up and comes back here. Missing stays.
+        // A guided test keeps its own inputs.
         autoHot.armed = false;
         if (simulatedInputs.temperature === 'cold') {
           dispatch({ type: 'SET_SIMULATED_INPUTS', payload: { temperature: 'hot' } });
@@ -479,40 +464,48 @@ export function HilProvider({ children }) {
 
       // ── Hot-water key: the board's answer to a ✱ press, and how long EVHW stayed open ──
       const hw = hotWaterRef.current;
+      const logHotWater = (result, note) => {
+        if (!(hw.press ?? hw).forTest) addEventLog('HOT_WATER', result, note);
+      };
       if (!connected || !telemetryLive) {
         if (hw.press) {
-          addEventLog('HOT_WATER', 'needs_review',
+          logHotWater('needs_review',
             `${connected ? 'Board telemetry stopped' : 'Serial connection lost'} before the board answered the ✱ press`);
         }
         hw.press = null;
         hw.runSince = null;
+        hw.forTest = false;
       } else {
         const frameAt = connection.lastTelemetryAt;
         const hwOn = boardOutputs.evhw === 1;
         const answered = hw.press !== null && frameAt > hw.press.at;
         if (answered && !hw.press.wasOn && hwOn) {
-          addEventLog('HOT_WATER', 'pass', `EVHW on ${fmtSec(frameAt - hw.press.at)} after the ✱ press`);
+          const { warning } = hw.press;
+          logHotWater(warning ? 'needs_review' : 'pass',
+            `EVHW on ${fmtSec(frameAt - hw.press.at)} after the ✱ press${warning ? `. ${warning}` : ''}`);
+          hw.forTest = hw.press.forTest;
           hw.press = null;
         } else if (answered && hw.press.wasOn && !hwOn) {
           const ran = hw.runSince === null ? '' : `, after ${fmtSec(frameAt - hw.runSince)} of hot water`;
-          addEventLog('HOT_WATER', 'pass', `Second ✱ press: EVHW off ${fmtSec(frameAt - hw.press.at)} later${ran}`);
+          logHotWater('pass', `Second ✱ press: EVHW off ${fmtSec(frameAt - hw.press.at)} later${ran}`);
           hw.press = null;
           hw.runSince = null; // already reported: not a board-ended delivery
         } else if (hw.press !== null && !hw.press.wasOn && now - hw.press.at > VALVE_OPEN_TIMEOUT_MS) {
-          addEventLog('HOT_WATER', 'fail',
+          logHotWater('fail',
             `EVHW not seen within ${fmtSec(VALVE_OPEN_TIMEOUT_MS)} of the ✱ press. Check that relay 14 clicks (D40 -> IN14), its BTN20 13/17 contacts (NO14, not NC14) and the EVHW detector path (pin 7 -> L1 -> SO1 -> D25)`);
           hw.press = null;
         } else if (hw.press !== null && hw.press.wasOn && now - hw.press.at > VALVE_CLOSE_TIMEOUT_MS) {
-          addEventLog('HOT_WATER', 'needs_review',
+          logHotWater('needs_review',
             `EVHW still on ${fmtSec(VALVE_CLOSE_TIMEOUT_MS)} after a second ✱ press. This board may not stop hot water on a second press (only the Aurelia II and Wave manuals say it does)`);
           hw.press = null;
         }
         if (hwOn && hw.runSince === null) {
           hw.runSince = frameAt;
         } else if (!hwOn && hw.runSince !== null) {
-          addEventLog('HOT_WATER', 'pass', `Board ended hot water after ${fmtSec(frameAt - hw.runSince)} (its programmed time)`);
+          logHotWater('pass', `Board ended hot water after ${fmtSec(frameAt - hw.runSince)} (its programmed time)`);
           hw.runSince = null;
         }
+        if (!hwOn && hw.press === null) hw.forTest = false;
       }
 
       for (const group of Object.keys(GROUPS)) {
@@ -539,7 +532,7 @@ export function HilProvider({ children }) {
               phase: 'flowing',
               pressedAt: now,
               flowStartedAt: now,
-              stopRequestedAt: null,
+              stopPress: null,
               pulsesSuppressed: suppressed,
             });
           }
@@ -547,14 +540,14 @@ export function HilProvider({ children }) {
         }
         const testId = `${group.toUpperCase()}_${s.label.toUpperCase()}`;
         // Automatic test sessions are graded and logged by useAutoTestRunner instead.
-        const log = (result, note) => { if (s.mode !== 'test') addEventLog(testId, result, note); };
+        const log = (result, note) => { if (s.mode !== 'test') addEventLog(testId, result, s.warning ? `${note}. ${s.warning}` : note); };
 
         if (!connected || !telemetryLive) {
           if (s.phase === 'flowing' && !s.pulsesSuppressed) setFlow(group, false);
           valveMustCloseRef.current[group] = true;
           setDose(group, null);
           const reason = connected ? 'Board telemetry stopped' : 'Serial connection lost';
-          log('needs_review', `${reason} during delivery. Flow emulation stopped.`);
+          log('needs_review', `${reason} during delivery. Flow emulation stopped`);
           continue;
         }
 
@@ -569,30 +562,34 @@ export function HilProvider({ children }) {
             log('fail', `${valve} + PM not detected within ${VALVE_OPEN_TIMEOUT_MS / 1000} s of the button press (${outputs})`);
           }
         } else if (s.phase === 'flowing') {
+          const { stopPress } = s;
           if (!valveOpen || !pumpOn) {
-            // Board ended the delivery itself (its own dose count, or an error).
+            // The board ended the delivery: the last press, its own dose count, or an error.
             if (!s.pulsesSuppressed) setFlow(group, false);
             setDose(group, null);
-            const boardDose = s.mode === 'board';
-            const result = s.pulsesSuppressed || boardDose ? 'needs_review' : 'pass';
-            const displayCheck = boardDose ? '. Check the Aurelia display for a delivery error.' : '';
-            log(result, `Board stopped delivery after ${((now - s.flowStartedAt) / 1000).toFixed(1)} s (${outputs})${displayCheck}`);
+            const poured = fmtSec(now - s.flowStartedAt);
+            if (stopPress && !stopPress.ignored) {
+              log(s.pulsesSuppressed ? 'needs_review' : 'pass',
+                `${stopPress.label}: the board stopped the water ${fmtSec(now - stopPress.at)} later, after ${poured} of flow (${outputs})`);
+            } else {
+              const boardEnds = s.mode === 'board' || s.mode === 'manual';
+              const result = s.pulsesSuppressed || boardEnds ? 'needs_review' : 'pass';
+              const sincePress = stopPress ? `, ${fmtSec(now - stopPress.at)} after the ignored press` : '';
+              const displayCheck = boardEnds ? '. Check the Aurelia display for a delivery error' : '';
+              log(result, `Board stopped delivery after ${poured}${sincePress} (${outputs})${displayCheck}`);
+            }
+          } else if (stopPress && !stopPress.ignored && now - stopPress.at > VALVE_CLOSE_TIMEOUT_MS) {
+            // Ignored, or the dose had just ended and this press began a new one. The Mega stops its pulses
+            // whenever the valve closes, so arm them again for that second case.
+            if (!s.pulsesSuppressed) setFlow(group, true);
+            setDose(group, { ...s, stopPress: { ...stopPress, ignored: true } });
+            log('needs_review',
+              `${stopPress.label}: ${valve} still open ${fmtSec(VALVE_CLOSE_TIMEOUT_MS)} later, so the Aurelia did not stop. Flow goes on until it closes ${valve} (${outputs})`);
           } else if (!s.pulsesSuppressed && simulation.faultMode === g.noFlowFault) {
             setFlow(group, false);
             setDose(group, { ...s, pulsesSuppressed: true });
           } else if (!s.pulsesSuppressed && simulatedInputs[g.flowInput] > 0) {
             keepFlowAlive = true;
-          }
-        } else if (s.phase === 'stopping') {
-          const flowed = `${((s.flowedMs ?? 0) / 1000).toFixed(1)} s`;
-          if (!valveOpen) {
-            setDose(group, null);
-            log(s.pulsesSuppressed ? 'needs_review' : 'pass',
-              `${s.stopReason}: flowmeter ran ${flowed}${s.pulsesSuppressed ? ' (pulses suppressed by fault)' : ''}, ${valve} closed (${outputs})`);
-          } else if (now - s.stopRequestedAt > VALVE_CLOSE_TIMEOUT_MS) {
-            valveMustCloseRef.current[group] = true;
-            setDose(group, null);
-            log('fail', `${s.stopReason}: flowmeter stopped after ${flowed} but ${valve} still open ${VALVE_CLOSE_TIMEOUT_MS / 1000} s later (${outputs})`);
           }
         }
       }
@@ -611,7 +608,7 @@ export function HilProvider({ children }) {
   }, [setFlow, setDose, sendCommand, addEventLog]);
 
   const { autoRun, runAutoTests, abortAutoTests } = useAutoTestRunner({
-    stateRef, doseRef, dispatch, sendCommand, sendButtonPress, setDose,
+    stateRef, doseRef, dispatch, sendCommand, sendButtonPress, pressHotWaterButton, setDose,
   });
 
   const contextValue = {

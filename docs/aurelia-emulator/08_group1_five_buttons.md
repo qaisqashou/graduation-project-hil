@@ -19,7 +19,7 @@ The dashboard labels for buttons 4 and 5 do not match the machine: button 4 is a
 |---|---|---|
 | Buttons 1-4 stop by themselves at the volume set on the screen | See section 2 | User report on the real board, 26 December 2026 |
 | Button 5 starts the water, the next press stops it, the next starts it again (P16, P30) | On / off / on | Same user report, for presses before the 120 s cut-off |
-| Pressing the same dose button again stops its dose (P17) | Stop | Proposed. The manual describes this only while programming a dose. |
+| Pressing the same dose button again stops its dose (P17) | Stop | Proposed. The manual describes this only while programming a dose. The dashboard's Interactive page can test it on the real board since 28 December 2026. |
 | Pressing a different dose button during a dose (P32) | Ignored | Proposed. Not observed. |
 | Button 5 left running (P12) | Cut-off at 120 s | User report on the real board, 26 December 2026 |
 | Button 5 pressed after its own cut-off (P33) | Clears the error and starts the water again | The user believes the real board does this. Not observed yet. To change it, set `P33_KEY5_RESTARTS_AFTER_OWN_CUTOFF` to `false`. |
@@ -80,6 +80,8 @@ The real Aurelia stays unplugged from the emulator wiring, and the detector SO l
 Success is steps 5 and 6 passing three times in a row for every button.
 
 ## 5. Dashboard limit for buttons 2 and 3
+
+> **No longer applies, 28 December 2026.** The board now ends buttons 1-4 on the Interactive page, and the dashboard does not send a Stop by itself there.
 
 The dashboard sends its own Stop (button 5) 8 s into button 2 and 12 s into button 3. This matters on the real board too, because button 5 starts the water when the group is idle.
 

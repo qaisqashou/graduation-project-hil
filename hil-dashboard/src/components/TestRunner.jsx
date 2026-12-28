@@ -26,7 +26,7 @@ const ResultBadge = ({ result }) => {
   );
 };
 
-// ─── Automatic Group 1 key tests ──────────────────────────────────────────────
+// ─── Automatic key tests ──────────────────────────────────────────────────────
 const AutoTestPanel = () => {
   const { hilState, autoRun, runAutoTests, abortAutoTests } = useHil();
   const now = useNow(250);
@@ -38,11 +38,12 @@ const AutoTestPanel = () => {
     <div className="bg-[#131316] border border-gray-800/80 rounded-2xl p-5 flex flex-col gap-4">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-[11px] font-bold tracking-widest text-gray-400 mb-1">AUTOMATIC · GROUP 1 BUTTONS</p>
+          <p className="text-[11px] font-bold tracking-widest text-gray-400 mb-1">AUTOMATIC · GROUP 1 BUTTONS AND HOT WATER</p>
           <p className="text-sm text-gray-300">
             Runs on the real board through the Arduino. The dashboard sets the boiler hot and the level full,
-            presses each button, supplies flow while EV1 is open and grades the board's EV1 and PM telemetry.
-            Buttons 1–4 pour for as long as they are programmed on the Aurelia, and each test reports the time it measured.
+            presses each button, supplies flow while EV1 is open and grades the board's EV1, PM and EVHW telemetry.
+            Buttons 1–4 and ✱ (hot water) run for as long as they are programmed on the Aurelia, and each test reports the time it measured.
+            Button 5 is pressed twice: the first press starts the water and the second one stops it.
             Times come from 500 ms frames, so they are accurate to about ±0.5 s.
           </p>
         </div>
@@ -85,7 +86,7 @@ const AutoTestPanel = () => {
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
                   {r?.pourMs != null && (
-                    <span className="text-xs font-mono text-gray-300" title="Pour time measured in this run">
+                    <span className="text-xs font-mono text-gray-300" title="Time the valve stayed open, measured in this run">
                       {(r.pourMs / 1000).toFixed(1)} s
                     </span>
                   )}
@@ -108,8 +109,9 @@ const AutoTestPanel = () => {
       <ul className="flex flex-col gap-1">
         {[
           'No pour time is fixed here. A dose test waits for the board to end the dose, up to its 120 s delivery limit. A dose that only ends at that limit fails, and the run stops so you can clear the error.',
-          'After reprogramming a dose, use Run all so button 5 is checked against the new pour times.',
-          'Button 5 is pressed only while the latest frame shows EV1 open, into a delivery that pours at least 5 s by itself. Pressed at idle it would probably start a continuous delivery.',
+          'The hot-water time is set on the Aurelia: PROGRAM. DOSES, hot-water button, SECONDS (two minutes at most). If the board has not stopped the water after 125 s, the test fails and presses ✱ again to close it.',
+          'Button 5 is pressed the second time only while the latest frame still shows EV1 open. On a closed valve the same press would start the water again.',
+          'Abort during the button 5 or hot-water test presses the key once more to stop the water.',
           'Before relying on the button 5 result, confirm relay 8 lands on BTN20 pins 1 and 7 (wiring dispute X2). On pins 2 and 5 it would press button 4 instead.',
           'The Aurelia display is not read. Check it if a result looks wrong.',
         ].map((note) => (
@@ -262,7 +264,7 @@ const TestRunner = () => {
           <h1 className="text-3xl font-bold text-white">Test Runner</h1>
           <ResultBadge result={isRunning ? 'running' : activeTest.result} />
         </div>
-        <p className="text-gray-400 text-sm">Run the automatic Group 1 button tests, or step through the documented manual test cases and record the result.</p>
+        <p className="text-gray-400 text-sm">Run the automatic button and hot-water tests, or step through the documented manual test cases and record the result.</p>
       </div>
 
       <AutoTestPanel />

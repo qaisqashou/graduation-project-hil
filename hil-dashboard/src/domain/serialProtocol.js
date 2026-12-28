@@ -26,8 +26,9 @@ export const TEMP_COLD_KOHM = 150;
 export const TEMP_HOT_KOHM = 5;
 
 // Heater Enable: board Outputs pin 10 (ON/OFF) -> detector L4 -> SO4 -> Mega D27 (telemetry "heater").
-// Set to true only after that channel is wired. Until then D27 floats high and always reads 0.
-export const HEATER_ENABLE_WIRED = false;
+// Wired by the operator on 27 December 2026. Set to false if the channel is disconnected: D27 then
+// floats high and always reads 0, which would look like a real OFF.
+export const HEATER_ENABLE_WIRED = true;
 
 // Serial baud rate
 export const BAUD_RATE = 115200;
