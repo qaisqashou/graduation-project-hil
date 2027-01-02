@@ -1,0 +1,110 @@
+{
+ "four_equal": {
+  "title": "Four equal sections",
+  "size": [
+   500,
+   300
+  ],
+  "prints": 12,
+  "parts": 12,
+  "grams": 1636,
+  "hours": 33.8,
+  "longest": 5.53,
+  "heaviest": 290,
+  "spare": 0.14,
+  "seams": 1160,
+  "seams_mains": 316,
+  "screws": 22,
+  "failed": 0
+ },
+ "four_uneven": {
+  "title": "Four uneven sections",
+  "size": [
+   500,
+   300
+  ],
+  "prints": 12,
+  "parts": 12,
+  "grams": 1646,
+  "hours": 34.1,
+  "longest": 6.78,
+  "heaviest": 353,
+  "spare": 0.14,
+  "seams": 1160,
+  "seams_mains": 0,
+  "screws": 21,
+  "failed": 0
+ },
+ "six": {
+  "title": "Six sections",
+  "size": [
+   500,
+   300
+  ],
+  "prints": 14,
+  "parts": 14,
+  "grams": 1688,
+  "hours": 35.6,
+  "longest": 4.33,
+  "heaviest": 221,
+  "spare": 0.14,
+  "seams": 1640,
+  "seams_mains": 606,
+  "screws": 32,
+  "failed": 0
+ },
+ "three_slices": {
+  "title": "Three slices",
+  "size": [
+   564,
+   250
+  ],
+  "prints": 9,
+  "parts": 9,
+  "grams": 1549,
+  "hours": 31.2,
+  "longest": 8.31,
+  "heaviest": 444,
+  "spare": 0.14,
+  "seams": 860,
+  "seams_mains": 0,
+  "screws": 18,
+  "failed": 0
+ },
+ "flat_panels": {
+  "title": "Flat panels",
+  "size": [
+   500,
+   300
+  ],
+  "prints": 20,
+  "parts": 20,
+  "grams": 1519,
+  "hours": 34.5,
+  "longest": 2.7,
+  "heaviest": 130,
+  "spare": 0.14,
+  "seams": 3104,
+  "seams_mains": 828,
+  "screws": 58,
+  "failed": 0
+ },
+ "frame": {
+  "title": "Frame with panels",
+  "size": [
+   500,
+   300
+  ],
+  "prints": 25,
+  "parts": 45,
+  "grams": 1808,
+  "hours": 43.5,
+  "longest": 5.02,
+  "heaviest": 195,
+  "spare": 0.14,
+  "seams": 5048,
+  "seams_mains": 1340,
+  "screws": 106,
+  "failed": 0
+ }
+}

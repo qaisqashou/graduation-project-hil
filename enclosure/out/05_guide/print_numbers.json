@@ -1,0 +1,92 @@
+{
+ "3": {
+  "file": "print_03_front_sections_PLA.3mf",
+  "pieces": 30,
+  "grams": 452.6,
+  "hours": 11.32,
+  "material": "PLA",
+  "checks": 29,
+  "passed": true
+ },
+ "4": {
+  "file": "print_04_rear_left_PLA.3mf",
+  "pieces": 1,
+  "grams": 362.1,
+  "hours": 7.36,
+  "material": "PLA",
+  "checks": 17,
+  "passed": true
+ },
+ "5": {
+  "file": "print_05_rear_right_PLA.3mf",
+  "pieces": 1,
+  "grams": 350.8,
+  "hours": 8.84,
+  "material": "PLA",
+  "checks": 20,
+  "passed": true
+ },
+ "6": {
+  "file": "print_06_lid_fronts_PLA.3mf",
+  "pieces": 19,
+  "grams": 190.0,
+  "hours": 4.55,
+  "material": "PLA",
+  "checks": 26,
+  "passed": true
+ },
+ "7": {
+  "file": "print_07_lid_rear_left_PLA.3mf",
+  "pieces": 1,
+  "grams": 183.7,
+  "hours": 4.68,
+  "material": "PLA",
+  "checks": 17,
+  "passed": true
+ },
+ "8": {
+  "file": "print_08_lid_rear_right_PLA.3mf",
+  "pieces": 1,
+  "grams": 180.5,
+  "hours": 4.19,
+  "material": "PLA",
+  "checks": 17,
+  "passed": true
+ },
+ "9": {
+  "file": "print_09_right_tray_PLA.3mf",
+  "pieces": 1,
+  "grams": 262.5,
+  "hours": 5.72,
+  "material": "PLA",
+  "checks": 18,
+  "passed": true
+ },
+ "10": {
+  "file": "print_10_left_tray_PETG.3mf",
+  "pieces": 1,
+  "grams": 214.2,
+  "hours": 5.95,
+  "material": "PETG",
+  "checks": 17,
+  "passed": true
+ },
+ "11a": {
+  "file": "print_11a_mains_cover_ABS.3mf",
+  "pieces": 1,
+  "grams": 148.6,
+  "hours": 5.01,
+  "material": "ABS",
+  "checks": 16,
+  "passed": true
+ },
+ "11b": {
+  "file": "print_11b_gland_plate_ABS.3mf",
+  "pieces": 1,
+  "grams": 18.7,
+  "hours": 0.66,
+  "material": "ABS",
+  "checks": 14,
+  "passed": true
+ }
+}

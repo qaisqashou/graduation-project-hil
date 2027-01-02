@@ -1,0 +1,154 @@
+{
+ "side_by_side": {
+  "title": "Side by side",
+  "size": [
+   500,
+   300
+  ],
+  "mains cables m": 0.39,
+  "other cables m": 2.22,
+  "BTN20 cable mm": 200,
+  "small header cable mm": 38,
+  "live to low voltage mm": 26,
+  "live to wall mm": 12,
+  "live to display mm": 57,
+  "tightest screw row mm": 20,
+  "mean screw row mm": 30,
+  "free beside the Arduino pins mm": 13,
+  "transformer to side or rear wall mm": 20,
+  "trays": [
+   "aurelia + detector",
+   "relay + arduino + breadboard"
+  ],
+  "cables between trays or walls": 10,
+  "mains wires between trays": [],
+  "boards on a base seam": [
+   "aurelia"
+  ],
+  "base seams in the mains area mm": 0,
+  "free floor cm2": 705,
+  "floor cm2": 1437,
+  "largest free area mm": [
+   138,
+   108
+  ],
+  "checks failed": [],
+  "cables without a way": []
+ },
+ "detector_behind": {
+  "title": "Detector behind the Aurelia",
+  "size": [
+   500,
+   300
+  ],
+  "mains cables m": 0.36,
+  "other cables m": 4.27,
+  "BTN20 cable mm": 466,
+  "small header cable mm": 276,
+  "live to low voltage mm": 49,
+  "live to wall mm": 15,
+  "live to display mm": 138,
+  "tightest screw row mm": 20,
+  "mean screw row mm": 33,
+  "free beside the Arduino pins mm": 4,
+  "transformer to side or rear wall mm": 20,
+  "trays": [
+   "aurelia",
+   "detector",
+   "relay + arduino + breadboard"
+  ],
+  "cables between trays or walls": 12,
+  "mains wires between trays": [
+   "Outputs to detector",
+   "Neutral to detector"
+  ],
+  "boards on a base seam": [
+   "aurelia",
+   "relay",
+   "breadboard"
+  ],
+  "base seams in the mains area mm": 315,
+  "free floor cm2": 705,
+  "floor cm2": 1437,
+  "largest free area mm": [
+   114,
+   202
+  ],
+  "checks failed": [],
+  "cables without a way": []
+ },
+ "long_and_narrow": {
+  "title": "Long and narrow",
+  "size": [
+   564,
+   250
+  ],
+  "mains cables m": 0.43,
+  "other cables m": 2.84,
+  "BTN20 cable mm": 438,
+  "small header cable mm": 252,
+  "live to low voltage mm": 23,
+  "live to wall mm": 11,
+  "live to display mm": 45,
+  "tightest screw row mm": 20,
+  "mean screw row mm": 30,
+  "free beside the Arduino pins mm": 13,
+  "transformer to side or rear wall mm": 16,
+  "trays": [
+   "aurelia + detector",
+   "arduino",
+   "relay + breadboard"
+  ],
+  "cables between trays or walls": 13,
+  "mains wires between trays": [],
+  "boards on a base seam": [
+   "arduino"
+  ],
+  "base seams in the mains area mm": 0,
+  "free floor cm2": 614,
+  "floor cm2": 1346,
+  "largest free area mm": [
+   118,
+   124
+  ],
+  "checks failed": [],
+  "cables without a way": []
+ },
+ "aurelia_turned": {
+  "title": "Aurelia turned",
+  "size": [
+   500,
+   300
+  ],
+  "mains cables m": 0.66,
+  "other cables m": 2.57,
+  "BTN20 cable mm": 63,
+  "small header cable mm": 244,
+  "live to low voltage mm": 14,
+  "live to wall mm": 26,
+  "live to display mm": 14,
+  "tightest screw row mm": 20,
+  "mean screw row mm": 30,
+  "free beside the Arduino pins mm": 13,
+  "transformer to side or rear wall mm": 125,
+  "trays": [
+   "aurelia + detector",
+   "relay + arduino + breadboard"
+  ],
+  "cables between trays or walls": 10,
+  "mains wires between trays": [],
+  "boards on a base seam": [
+   "aurelia",
+   "relay"
+  ],
+  "base seams in the mains area mm": 300,
+  "free floor cm2": 705,
+  "floor cm2": 1437,
+  "largest free area mm": [
+   166,
+   108
+  ],
+  "checks failed": [],
+  "cables without a way": []
+ }
+}

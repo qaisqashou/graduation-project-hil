@@ -1,0 +1,177 @@
+{
+ "shells": {
+  "scores": {
+   "four_equal": {
+    "safety": 3.42,
+    "strength": 4,
+    "reliability": 4.67,
+    "printability": 3.72,
+    "servicing": 3.1,
+    "looks": 4.48,
+    "cost": 3.84,
+    "material": 3.43,
+    "total": 76.7
+   },
+   "four_uneven": {
+    "safety": 5,
+    "strength": 4,
+    "reliability": 4.72,
+    "printability": 3.41,
+    "servicing": 2.47,
+    "looks": 4.48,
+    "cost": 3.78,
+    "material": 3.36,
+    "total": 82.6
+   },
+   "six": {
+    "safety": 1.97,
+    "strength": 3,
+    "reliability": 4.2,
+    "printability": 3.82,
+    "servicing": 3.79,
+    "looks": 4.31,
+    "cost": 3.48,
+    "material": 3.08,
+    "total": 64.6
+   },
+   "three_slices": {
+    "safety": 5,
+    "strength": 3.5,
+    "reliability": 4.86,
+    "printability": 3.32,
+    "servicing": 1.56,
+    "looks": 4.75,
+    "cost": 4.36,
+    "material": 4.01,
+    "total": 80.6
+   },
+   "flat_panels": {
+    "safety": 1,
+    "strength": 2,
+    "reliability": 2.98,
+    "printability": 3.62,
+    "servicing": 4.7,
+    "looks": 2.71,
+    "cost": 3.7,
+    "material": 4.21,
+    "total": 52.3
+   },
+   "frame": {
+    "safety": 1,
+    "strength": 2.5,
+    "reliability": 1,
+    "printability": 2.54,
+    "servicing": 4.05,
+    "looks": 1,
+    "cost": 1.9,
+    "material": 2.28,
+    "total": 38.0
+   }
+  },
+  "weights": {
+   "safety": 25,
+   "strength": 20,
+   "reliability": 15,
+   "printability": 12,
+   "servicing": 10,
+   "looks": 8,
+   "cost": 5,
+   "material": 5
+  },
+  "order": [
+   "four_uneven",
+   "three_slices",
+   "four_equal",
+   "flat_panels",
+   "frame"
+  ],
+  "winner changes if": [
+   "safety of the winner one point lower: three_slices",
+   "strength of the winner one point lower: three_slices",
+   "reliability of the winner one point lower: three_slices",
+   "printability of the winner one point lower: three_slices",
+   "servicing of the winner one point lower: three_slices"
+  ],
+  "out": {
+   "six": "a seam runs through the display"
+  }
+ },
+ "layouts": {
+  "scores": {
+   "side_by_side": {
+    "distance from mains": 4.12,
+    "cable length": 4.82,
+    "connector access": 3.56,
+    "cooling": 4.67,
+    "servicing": 3.86,
+    "mounting strength": 4,
+    "assembly": 4.0,
+    "lid clearance": 4,
+    "free space": 2.98,
+    "total": 82.3
+   },
+   "detector_behind": {
+    "distance from mains": 3.0,
+    "cable length": 1.59,
+    "connector access": 2.76,
+    "cooling": 4.67,
+    "servicing": 2.71,
+    "mounting strength": 2,
+    "assembly": 1.5,
+    "lid clearance": 4,
+    "free space": 4.61,
+    "total": 57.2
+   },
+   "long_and_narrow": {
+    "distance from mains": 3.94,
+    "cable length": 3.77,
+    "connector access": 3.56,
+    "cooling": 4.8,
+    "servicing": 2.14,
+    "mounting strength": 4,
+    "assembly": 2.5,
+    "lid clearance": 4,
+    "free space": 2.93,
+    "total": 72.7
+   },
+   "aurelia_turned": {
+    "distance from mains": 1.38,
+    "cable length": 3.83,
+    "connector access": 3.56,
+    "cooling": 1.17,
+    "servicing": 3.86,
+    "mounting strength": 3,
+    "assembly": 4.0,
+    "lid clearance": 4,
+    "free space": 3.59,
+    "total": 56.2
+   }
+  },
+  "weights": {
+   "distance from mains": 25,
+   "cable length": 15,
+   "connector access": 12,
+   "cooling": 12,
+   "servicing": 10,
+   "mounting strength": 8,
+   "assembly": 8,
+   "lid clearance": 5,
+   "free space": 5
+  },
+  "order": [
+   "side_by_side",
+   "long_and_narrow",
+   "detector_behind",
+   "aurelia_turned"
+  ],
+  "winner changes if": [],
+  "out": {}
+ },
+ "together": {
+  "four_uneven + side_by_side": 82.4,
+  "four_equal + side_by_side": 79.5,
+  "three_slices + long_and_narrow": 76.7,
+  "flat_panels + side_by_side": 67.3,
+  "frame + side_by_side": 60.1
+ }
+}

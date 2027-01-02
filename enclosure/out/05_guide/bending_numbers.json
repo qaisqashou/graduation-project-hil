@@ -1,0 +1,32 @@
+{
+ "wall_one_piece": {
+  "push N": 20,
+  "bends mm": 1.5,
+  "stress MPa": 4.1
+ },
+ "wall_screwed": {
+  "push N": 20,
+  "bends mm": 2.04,
+  "stress MPa": 35.5
+ },
+ "lid_half_middle": {
+  "push N": 20,
+  "bends mm": 0.63,
+  "stress MPa": 2.9
+ },
+ "lid_half_seam": {
+  "push N": 20,
+  "bends mm": 0.5,
+  "stress MPa": 3.0
+ },
+ "lid_slice_middle": {
+  "push N": 20,
+  "bends mm": 0.71,
+  "stress MPa": 3.5
+ },
+ "lid_slice_edge": {
+  "push N": 20,
+  "bends mm": 0.84,
+  "stress MPa": 4.3
+ }
+}

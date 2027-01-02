@@ -1,0 +1,67 @@
+﻿concept,part,count,size mm,grams each,hours each,free to bed edge mm,moved right mm,moved to rear mm,preset,checks
+four_equal,base front left,1,250 x 150 x 97,246,5.01,0.14,0,0,0.20mm Standard @BBL X1C,pass
+four_equal,base rear left,1,250 x 150 x 97,274,5.38,0.14,0,0,0.20mm Standard @BBL X1C,pass
+four_equal,base front right,1,250 x 150 x 97,290,5.53,0.14,0,0,0.20mm Standard @BBL X1C,pass
+four_equal,base rear right,1,250 x 150 x 97,278,5.4,0.14,0,0,0.20mm Standard @BBL X1C,pass
+four_equal,lid front left,4,250 x 150 x 8,115,2.43,0.14,0,0,0.20mm Standard @BBL X1C,pass
+four_equal,beam,1,204.4 x 204.4 x 15,48,1.36,22.97,0,0,0.20mm Strength @BBL X1C,pass
+four_equal,"plate, display",1,162 x 91 x 2.5,13,0.52,44.14,0,0,0.16mm Optimal @BBL X1C,pass
+four_equal,"plate, connections",1,56 x 82 x 2.5,12,0.4,84.14,0,0,0.16mm Optimal @BBL X1C,pass
+four_equal,"plate, mains cable",1,76 x 76 x 2.5,15,0.46,87.14,0,0,0.16mm Optimal @BBL X1C,pass
+four_uneven,base front left,1,250 x 82 x 97,172,3.67,0.14,0,0,0.20mm Standard @BBL X1C,pass
+four_uneven,base rear left,1,250 x 218 x 97,349,6.78,0.14,-0.0,2.0,0.20mm Standard @BBL X1C,pass
+four_uneven,base front right,1,250 x 82 x 97,216,4.17,0.14,0,0,0.20mm Standard @BBL X1C,pass
+four_uneven,base rear right,1,250 x 218 x 97,353,6.78,0.14,-0.0,2.0,0.20mm Standard @BBL X1C,pass
+four_uneven,lid front left,2,250 x 82 x 8,65,1.46,0.14,0,0,0.20mm Standard @BBL X1C,pass
+four_uneven,lid rear left,2,250 x 218 x 8,169,3.53,0.14,-0.0,2.0,0.20mm Standard @BBL X1C,pass
+four_uneven,beam,1,204.4 x 204.4 x 15,48,1.36,22.97,0,0,0.20mm Strength @BBL X1C,pass
+four_uneven,"plate, display",1,162 x 91 x 2.5,13,0.52,44.14,0,0,0.16mm Optimal @BBL X1C,pass
+four_uneven,"plate, connections",1,56 x 82 x 2.5,12,0.4,84.14,0,0,0.16mm Optimal @BBL X1C,pass
+four_uneven,"plate, mains cable",1,76 x 76 x 2.5,15,0.46,87.14,0,0,0.16mm Optimal @BBL X1C,pass
+six,base front left,1,167 x 150 x 97,187,3.94,41.64,0,0,0.20mm Standard @BBL X1C,pass
+six,base rear left,1,167 x 150 x 97,205,4.2,41.64,0,0,0.20mm Standard @BBL X1C,pass
+six,base front middle,1,166 x 150 x 97,156,3.23,42.14,0,0,0.20mm Standard @BBL X1C,pass
+six,base rear middle,1,166 x 150 x 97,162,3.25,42.14,0,0,0.20mm Standard @BBL X1C,pass
+six,base front right,1,167 x 150 x 97,221,4.33,41.64,0,0,0.20mm Standard @BBL X1C,pass
+six,base rear right,1,167 x 150 x 97,209,4.2,41.64,0,0,0.20mm Standard @BBL X1C,pass
+six,lid front left,4,250 x 150 x 8,115,2.43,0.14,0,0,0.20mm Standard @BBL X1C,pass
+six,beam,1,204.4 x 204.4 x 15,48,1.36,22.97,0,0,0.20mm Strength @BBL X1C,pass
+six,"plate, display",1,162 x 91 x 2.5,13,0.52,44.14,0,0,0.16mm Optimal @BBL X1C,pass
+six,"plate, connections",1,56 x 82 x 2.5,12,0.4,84.14,0,0,0.16mm Optimal @BBL X1C,pass
+six,"plate, mains cable",1,76 x 76 x 2.5,15,0.46,87.14,0,0,0.16mm Optimal @BBL X1C,pass
+three_slices,base left,1,230 x 250 x 97,444,8.31,0.14,2.0,-0.0,0.20mm Standard @BBL X1C,pass
+three_slices,base middle,1,230 x 250 x 97,328,6.55,0.14,2.0,-0.0,0.20mm Standard @BBL X1C,pass
+three_slices,base right,1,104 x 250 x 97,268,5.3,0.14,0,0,0.20mm Standard @BBL X1C,pass
+three_slices,lid left,1,230 x 250 x 15,186,3.85,0.14,2.0,-0.0,0.20mm Standard @BBL X1C,pass
+three_slices,lid middle,1,230 x 250 x 15,193,3.92,0.14,2.0,-0.0,0.20mm Standard @BBL X1C,pass
+three_slices,lid right,1,104 x 250 x 15,90,1.93,0.14,0,0,0.20mm Standard @BBL X1C,pass
+three_slices,"plate, display",1,162 x 91 x 2.5,13,0.52,44.14,0,0,0.16mm Optimal @BBL X1C,pass
+three_slices,"plate, connections",1,56 x 82 x 2.5,12,0.4,84.14,0,0,0.16mm Optimal @BBL X1C,pass
+three_slices,"plate, mains cable",1,76 x 76 x 2.5,15,0.46,87.14,0,0,0.16mm Optimal @BBL X1C,pass
+flat_panels,floor front left,4,250 x 150 x 13,130,2.7,0.14,0,0,0.20mm Standard @BBL X1C,pass
+flat_panels,wall front left,1,248 x 94 x 18,54,1.42,1.14,0,0,0.20mm Standard @BBL X1C,pass
+flat_panels,wall rear left,1,248 x 94 x 18,70,1.73,1.14,0,0,0.20mm Standard @BBL X1C,pass
+flat_panels,wall front right,2,248 x 94 x 18,79,1.9,1.14,0,0,0.20mm Standard @BBL X1C,pass
+flat_panels,wall left front,3,94 x 146 x 14,44,1.1,52.14,0,0,0.20mm Standard @BBL X1C,pass
+flat_panels,wall right rear,1,94 x 146 x 14,37,0.99,52.14,0,0,0.20mm Standard @BBL X1C,pass
+flat_panels,lid front left,4,250 x 150 x 8,115,2.43,0.14,0,0,0.20mm Standard @BBL X1C,pass
+flat_panels,beam,1,204.4 x 204.4 x 15,48,1.36,22.97,0,0,0.20mm Strength @BBL X1C,pass
+flat_panels,"plate, display",1,162 x 91 x 2.5,13,0.52,44.14,0,0,0.16mm Optimal @BBL X1C,pass
+flat_panels,"plate, connections",1,56 x 82 x 2.5,12,0.4,84.14,0,0,0.16mm Optimal @BBL X1C,pass
+flat_panels,"plate, mains cable",1,76 x 76 x 2.5,15,0.46,87.14,0,0,0.16mm Optimal @BBL X1C,pass
+frame,floor 00,4,250 x 150 x 3,93,2.03,0.14,0,0,0.20mm Standard @BBL X1C,pass
+frame,panel front 0,1,250 x 94 x 3,36,0.95,0.14,0,0,0.20mm Standard @BBL X1C,pass
+frame,panel rear 0,1,250 x 94 x 3,51,1.24,0.14,0,0,0.20mm Standard @BBL X1C,pass
+frame,panel front 1,2,250 x 94 x 3,59,1.37,0.14,0,0,0.20mm Standard @BBL X1C,pass
+frame,panel left 0,3,94 x 147 x 3,35,0.87,51.64,0,0,0.20mm Standard @BBL X1C,pass
+frame,panel right 1,1,94 x 147 x 3,29,0.78,51.64,0,0,0.20mm Standard @BBL X1C,pass
+frame,lid front left,4,250 x 150 x 8,114,2.42,0.14,0,0,0.20mm Standard @BBL X1C,pass
+frame,beam,1,200.1 x 200.1 x 15,47,1.33,25.09,0,0,0.20mm Strength @BBL X1C,pass
+frame,"plate, display",1,162 x 91 x 2.5,13,0.52,44.14,0,0,0.16mm Optimal @BBL X1C,pass
+frame,"plate, connections",1,56 x 82 x 2.5,12,0.4,84.14,0,0,0.16mm Optimal @BBL X1C,pass
+frame,"plate, mains cable",1,76 x 76 x 2.5,15,0.46,87.14,0,0,0.16mm Optimal @BBL X1C,pass
+frame,8 × post,1,94 x 168 x 14,111,2.98,41.14,0,0,0.20mm Strength @BBL X1C,pass
+frame,2 × rail,1,226 x 36 x 14,63,1.7,12.14,0,0,0.20mm Strength @BBL X1C,pass
+frame,6 × rail,1,226 x 124 x 14,195,5.02,12.14,0,0,0.20mm Strength @BBL X1C,pass
+frame,8 × rail,1,126 x 168 x 14,147,3.9,41.14,0,0,0.20mm Strength @BBL X1C,pass
+frame,1 × rail,1,198 x 198 x 14,38,1.1,26.16,0,0,0.20mm Strength @BBL X1C,pass

@@ -1,0 +1,27 @@
+{
+ "lid_middle": {
+  "push N": 20,
+  "bends mm": 0.57,
+  "stress MPa": 3.7
+ },
+ "lid_seam": {
+  "push N": 20,
+  "bends mm": 0.31,
+  "stress MPa": 8.8
+ },
+ "floor_under_aurelia": {
+  "push N": 50,
+  "bends mm": 0.93,
+  "stress MPa": 5.6
+ },
+ "usb_wall": {
+  "push N": 20,
+  "bends mm": 1.03,
+  "stress MPa": 9.4
+ },
+ "rear_wall": {
+  "push N": 20,
+  "bends mm": 1.87,
+  "stress MPa": 4.5
+ }
+}
