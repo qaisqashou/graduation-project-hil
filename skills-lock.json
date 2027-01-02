@@ -1,29 +1,64 @@
 {
-  "version": 1,
   "skills": {
     "arduino-cli-skill": {
-      "source": "wedsamuel1230/embedded-engineering-skills",
-      "sourceType": "github",
+      "computedHash": "2dbd5349535e67b1466523017e19a0dbd01b5e83a04e22dd333c96f12a1b32ea",
       "skillPath": "skills/arduino-cli-skill/SKILL.md",
-      "computedHash": "5644ac3c75762dcc77115de6fba3b5295f0a0d41741b1b59c920ad735e452fc9"
+      "source": "wedsamuel1230/embedded-engineering-skills",
+      "sourceType": "github"
+    },
+    "bambu-studio-ai": {
+      "commit": "96d6fc850661227338012fc6df68fe98183ca43b",
+      "computedHash": "c340a5dd64d234b03b208d23215e966ddc46119c273e7fba6c9732c02554d5df",
+      "skillPath": "SKILL.md",
+      "source": "heyixuan2/bambu-studio-ai",
+      "sourceType": "github"
+    },
+    "cad": {
+      "commit": "505e299a1bfe506a31c20a655f677c1bed951533",
+      "computedHash": "89985a5b22473fba2cf7060a1bb9ff0420bddeef997ed33f0480f9fbeedb5539",
+      "skillPath": "skills/cad/SKILL.md",
+      "source": "earthtojake/text-to-cad",
+      "sourceType": "github"
+    },
+    "engineering-drawing": {
+      "commit": "505e299a1bfe506a31c20a655f677c1bed951533",
+      "computedHash": "e4e8225c131d446359fc4b0d101a59302778aef08fb355ba45b872de84a1e128",
+      "skillPath": "skills/engineering-drawing/SKILL.md",
+      "source": "earthtojake/text-to-cad",
+      "sourceType": "github"
+    },
+    "fea": {
+      "commit": "505e299a1bfe506a31c20a655f677c1bed951533",
+      "computedHash": "3c8585dbb50e925a14d29c6b284a2fda99a7de772949b025a42130c4e9581ba8",
+      "skillPath": "skills/fea/SKILL.md",
+      "source": "earthtojake/text-to-cad",
+      "sourceType": "github"
     },
     "markitdown": {
-      "source": "jackspace/claudeskillz",
-      "sourceType": "github",
+      "computedHash": "95a7c72592bcfcc713bdd7643f89e43154eeb03e5dcc34e5268657a21517e249",
       "skillPath": "skills/scientific-pkg-markitdown/SKILL.md",
-      "computedHash": "507bd9d6b58dd42f08f4668b93a74b6f54b219ccf91deca8843d4e49ef86310f"
+      "source": "jackspace/claudeskillz",
+      "sourceType": "github"
+    },
+    "render": {
+      "commit": "505e299a1bfe506a31c20a655f677c1bed951533",
+      "computedHash": "3b78bd3587958b0f8236e5c04afe3d101762469c18ecbe2e9168f8e94fa4cb4f",
+      "skillPath": "skills/render/SKILL.md",
+      "source": "earthtojake/text-to-cad",
+      "sourceType": "github"
     },
     "systematic-debugging": {
-      "source": "obra/superpowers",
-      "sourceType": "github",
+      "computedHash": "79ff0583175346e39431b0dc713b223edd1bd7a7ea2b6c8b78b2fb9a3fed6782",
       "skillPath": "skills/systematic-debugging/SKILL.md",
-      "computedHash": "b7b6e98c3bffe371893bdb69845ec61124a65b6a96313dc8d6a2bce4437b13eb"
+      "source": "obra/superpowers",
+      "sourceType": "github"
     },
     "webapp-testing": {
-      "source": "anthropics/skills",
-      "sourceType": "github",
+      "computedHash": "48cd9a742a59250edec6db89cf081ef5465f365e2133f6d6c5e29c380b754b7d",
       "skillPath": "skills/webapp-testing/SKILL.md",
-      "computedHash": "3f14af7f5690695209c22fbf8c8d133769a86d64892602c09bb13f135e14e857"
+      "source": "anthropics/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

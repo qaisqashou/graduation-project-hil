@@ -6,6 +6,10 @@ dist/
 build/
 .vite/
 
+# Python caches
+__pycache__/
+*.py[cod]
+
 # Arduino binaries exported beside sketches
 *.ino.hex
 *.ino.with_bootloader.hex
@@ -26,6 +30,11 @@ build/
 /.claude/skills/systematic-debugging/
 /.claude/skills/arduino-cli-skill/
 /.claude/skills/webapp-testing/
+/.claude/skills/cad/
+/.claude/skills/engineering-drawing/
+/.claude/skills/render/
+/.claude/skills/fea/
+/.claude/skills/bambu-studio-ai/
 /.claude/docs/
 tmp/
 /other-projects/local/
@@ -41,6 +50,11 @@ tmp/
 /docs/presentations/ECB-HIL-AI_First_Presentation.pdf
 /docs/presentations/GTU_graduate_project_presentation_template.pptx
 ~$*
+
+# 3D-printed box. Films are too big for GitHub (limit 100 MiB for a file). "guide_media.py film" in enclosure/src makes the draft again
+/enclosure/out/**/*.mp4
+# Temporary zips, made to send a few prints to the lab in one message
+/enclosure/out/for_lab/
 
 # Logs
 *.log
