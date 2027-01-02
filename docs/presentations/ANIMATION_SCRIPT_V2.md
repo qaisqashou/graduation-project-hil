@@ -221,9 +221,9 @@ Only the blockquotes are spoken. The dialogue and sight gags are dramatized. The
 
 *The board flips over. An empty outline waits beside it. An Arduino drops in, labelled `EMULATOR`.*
 
-> **Narrator**: It passed a hundred and four software tests. Then we put it next to fresh recordings from the real board.
+> **Narrator**: It passed a hundred and fifty software tests. Then we put it next to fresh recordings from the real board.
 
-*A wall of ticks fills up to 104. Two paper strips run side by side, one from the real board and one from the emulator: button, valve, flow pulses.*
+*A wall of ticks fills up to 150. Two paper strips run side by side, one from the real board and one from the emulator: button, valve, flow pulses.*
 
 > **Teammate 2**: And?
 
@@ -249,7 +249,7 @@ Only the blockquotes are spoken. The dialogue and sight gags are dramatized. The
 
 ## Before you show it
 
-**File the comparison result.** The film says the emulator matched the real board in decisions and timing, as the team asked. The project does not hold that result yet: the [emulator status table](../aurelia-emulator/08_group1_five_buttons.md) still lists every real-board comparison as pending. Add the recorded runs so that you can answer when someone asks how close the match was. The film gives no figures.
+**File the comparison result.** The film says the emulator matched the real board in decisions and timing, as the team asked. The project does not hold that result yet: the [emulator status table](../aurelia-emulator/08_group1_five_buttons.md) still lists most real-board comparisons as pending. Add the recorded runs so that you can answer when someone asks how close the match was. The film gives no figures.
 
 **Know what the no-flow scene claims.** It shows how the test works. It does not say what the board did, because no result for `G1_NO_FLOW_001` has been recorded. If you run it, a line with the real outcome would make this scene stronger.
 
@@ -262,6 +262,6 @@ Only the blockquotes are spoken. The dialogue and sight gags are dramatized. The
 | Flow error, new switch, delivery error at two minutes | Reported by the operator ([Group 1 bench result](../aurelia-hil/10_test_scenarios_and_fault_injection.md#group-1-bench-result)). The display wording comes from evidence E27. |
 | Three-second limit and one-second reminder | In the code: `HOST_TIMEOUT_MS` in [FlowPulse.h](../../hil_firmware/FlowPulse.h) and `FLOW_KEEPALIVE_MS` in [HilContext.jsx](../../hil-dashboard/src/context/HilContext.jsx). The narrator says “could explain” because the original run has no synchronized recording. |
 | The December shot | Reported by the operator on 17 December 2026: the shot ended by itself after about five seconds, with no error on the display. It is one run. The `MACHINE READY` text on the drawn display stands for “no error”. |
-| 104 software tests | Run on a computer on 26 December 2026, with no failures ([test results](../aurelia-emulator/08_group1_five_buttons.md)). |
+| 150 software tests | Run on a computer on 28 December 2026, with no failures ([test results](../aurelia-emulator/08_group1_five_buttons.md)). |
 | Same decisions, same timing | Stated by the team. See “Before you show it”. |
 | Code and circuit connections done by AI, using skills | Stated by the team. The three skill cards name skills installed in the project: `arduino-cli-skill`, `systematic-debugging` and `webapp-testing`. |

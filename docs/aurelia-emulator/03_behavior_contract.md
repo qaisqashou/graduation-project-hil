@@ -2,13 +2,19 @@
 
 > **November emulator study.** The setup and assumptions below belong to that run. For the working real board, see the [December bench status](../aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status) and [Group 1 flow result](../aurelia-hil/10_test_scenarios_and_fault_injection.md#group-1-bench-result).
 
-> **Five buttons, 26 December 2026.** [All five Group 1 buttons](08_group1_five_buttons.md) extends this document. Where they differ, use the newer page.
+> **Five buttons and hot water, December 2026.** [Five Group 1 buttons and hot water](08_group1_five_buttons.md) (BC-2 r3) extends this document. Where they differ, use the newer page. PM is now ON whenever EV1, EVL or EVHW is ON.
 
 > **Dashboard, 28 December 2026.** The environment facts in §1.1 describe the November dashboard. Since then:
 > - The Interactive Machine sends a second press of the same dose key as that key, so it can test P17 (ENV-12).
 > - A cold boiler gives a warning and no longer holds back a press (ENV-12).
 > - After a second press or a Stop, the pulses continue until EV1 closes. The `stopping` phase is gone (ENV-13, ENV-19).
 > - EV1 has 1500 ms to close (ENV-10). If it is still open then, the dashboard arms the pulses again, which covers hazard H2.
+
+> **Button 5 during a dose, 28 December 2026.** P15 is now TO_CONTINUOUS instead of STOP, after a user report and one run on the real board ([E31 to E33](01_evidence.md#3-evidence-table)). The new transition T30d takes the place of T30:
+> - The first press of S02 drops the dose and moves the group to G1_CONT. EV1 and PM do not change. The log shows `KEY k=B5 act=TO_CONT`.
+> - The next press of S02 ends the delivery (T30c). A dose key ends it too (T31, proposed).
+> - The 120 s limit still counts from the start of the pour (proposed). After that cut-off, P33 applies as for any button 5 delivery.
+> - T30, examples X-C and X-G2 and the G1B1-STOP row in §6.3 describe P15 = STOP, which can still be selected.
 
 **Contract version `BC-1 r1.1`** · 2026-11-27 · behavior specialist · r1 behavior, now reconciled with signal table SIG-1 r2 (§8.2)
 
@@ -102,7 +108,7 @@ This contract uses logical states only. Pin numbers and physical polarity belong
 
 **Absent from both endpoints:**
 - display, key LEDs and alarm (Mega `fault` is always `"unknown"`);
-- EV2, EVHW and heater (unbound, so telemetry 0 means unbound, A0 §13.8);
+- EV2, EVHW and heater (unbound, so telemetry 0 means unbound, A0 §13.8). The emulator drives EVHW since BC-2 r2;
 - G1 keys 2–4;
 - RESET/ENTER/programming keys;
 - mains.

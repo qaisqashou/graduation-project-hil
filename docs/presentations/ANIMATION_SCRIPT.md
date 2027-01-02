@@ -149,9 +149,9 @@ Only the blockquotes are spoken. The dialogue and sight gags are dramatized. The
 
 ### 04:29–04:50 | Switch seats
 
-> **Narrator** — We also flipped the question. Could we simulate the board, too? With AI's help, we wrote an emulator for some of its decisions. It passed a hundred and four software tests. Next we'll compare its decisions and timing against fresh recordings from the real board.
+> **Narrator** — We also flipped the question. Could we simulate the board, too? With AI's help, we wrote an emulator for some of its decisions. It passed a hundred and fifty software tests. Next we'll compare its decisions and timing against fresh recordings from the real board.
 
-*Keep the virtual machine in place. Flip between two separate drawings, one with the Aurelia board and one with the emulator in its seat. Show `104 software tests passed`. Slide two timelines under a magnifier. Leave the comparison blank. In the notebook margin, sketch `Semester 2 plan · Virtual interface + a second board`.*
+*Keep the virtual machine in place. Flip between two separate drawings, one with the Aurelia board and one with the emulator in its seat. Show `150 software tests passed`. Slide two timelines under a magnifier. Leave the comparison blank. In the notebook margin, sketch `Semester 2 plan · Virtual interface + a second board`.*
 
 ### 04:50–05:00 | The order
 
@@ -184,4 +184,4 @@ Only the blockquotes are spoken. The dialogue and sight gags are dramatized. The
 | [Group 1 brew](../aurelia-hil/10_test_scenarios_and_fault_injection.md#group-1-bench-result) | The operator reported an early alarm, a later timeout and finally an automatic finish with a clear display. The missing reminders are a plausible explanation. The original run lacks a synchronized recording. |
 | [Dashboard](../../hil-dashboard/src/context/HilContext.jsx) and [Mega](../../hil_firmware/FlowPulse.h) | The dashboard renews flow about once per second. The Mega generates roughly 18.5 pulses per second and stops after three seconds without renewal. The old four-second timer belonged to the dashboard's Single button. Revision `8a2b01c` handed Group 1 dosing to the board. Five seconds was the duration of one observed shot. |
 | [Logs](../../hil-dashboard/src/components/Logs.jsx) and [pump status](../aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status) | Show `NEEDS REVIEW` for the automatic dose if the result is visible. A person checked the real display. Leave `PM` lit when the Group 1 valve signal goes off. The pump motor was disconnected. |
-| [Diagnostics](../../hil-dashboard/src/components/AIDiagnostics.jsx), [emulator tests](../aurelia-emulator/08_group1_five_buttons.md) and [roadmap](../project/TWO_SEMESTER_SCOPE.md) | The current diagnostics use rules. The emulator covers selected behaviors including all five Group 1 buttons. The 104 tests ran on a computer. Physical comparison on separate hardware, a virtual interface and another board with its own data remain future work. |
+| [Diagnostics](../../hil-dashboard/src/components/AIDiagnostics.jsx), [emulator tests](../aurelia-emulator/08_group1_five_buttons.md) and [roadmap](../project/TWO_SEMESTER_SCOPE.md) | The current diagnostics use rules. The emulator covers selected behaviors including all five Group 1 buttons and hot water. The 150 tests ran on a computer. Physical comparison on separate hardware, a virtual interface and another board with its own data remain future work. |

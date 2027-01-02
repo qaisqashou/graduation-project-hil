@@ -177,7 +177,7 @@ Current behavior:
 - A virtual boiler below 110 °C or 0.4 bar, or a temperature sensor that is not Hot, gives a warning for coffee and hot water. The press is still sent, so the board decides.
 - The group valve must open within 3 seconds of a start press and close within 1.5 seconds of a second press. Pump-only activity is logged after 2 seconds; this is not a physical interlock.
 - Indices 0–4 mean Single, Double, Long, Too long (two long coffees) and Stop. The Aurelia ends the doses of indices 0–3 in both groups. Pressing the same button again during delivery sends that button again, and the flow pulses continue until the board closes the valve. The real board's answer to a second press of buttons 1–4 is not tested yet.
-- Button 5 (Stop) pours until it is pressed again (user report, 26 December 2026).
+- Button 5 (Stop) pours until it is pressed again (user report, 26 December 2026). During a coffee, the first press of button 5 keeps the water on and the next press stops it (user report, 28 December 2026).
 - The on-screen steam follows the virtual pressure: none below 0.4 bar, weak up to 0.7 bar, full from 0.9 bar.
 - Delivery timing starts after valve-plus-pump detection. It does not reprogram the board's stored dose. Early board shutdown stops emulated flow.
 - External valve-plus-pump activation can start flow automatically; fault injection must account for this automation.

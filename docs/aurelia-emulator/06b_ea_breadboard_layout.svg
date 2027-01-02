@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="1460" viewBox="0 0 1040 1460" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="1596" viewBox="0 0 1040 1596" font-family="Arial, Helvetica, sans-serif">
 <title>EA input adapter, breadboard layout (emulator runs)</title>
-<rect x="0" y="0" width="1040" height="1460" rx="0" fill="#ffffff" stroke="none" stroke-width="0"/>
+<rect x="0" y="0" width="1040" height="1596" rx="0" fill="#ffffff" stroke="none" stroke-width="0"/>
 <text x="20" y="28" font-size="16" text-anchor="start" font-weight="bold" fill="#111111">EA input adapter on a breadboard  ·  emulator runs only  ·  values PROPOSED, no bench check recorded</text>
-<text x="20" y="46" font-size="10" text-anchor="start" font-weight="normal" fill="#333333">Same circuit as the EA block of 06_two_arduino_wiring.svg (TB-E1…TB-E12). Rows 5, 9 and 13 are for buttons 2–4. Optional C1/C2/C4 left out; the temperature path (TB-E8/E9, rows 25–29) is optional.</text>
+<text x="20" y="46" font-size="10" text-anchor="start" font-weight="normal" fill="#333333">Same circuit as the EA block of 06_two_arduino_wiring.svg (TB-E1…TB-E12). Buttons 2–4: rows 5, 9 and 13. Hot water: rows 5 and 11. C1/C2/C4 left out. The temperature path (TB-E8/E9, rows 25–29) is optional.</text>
 <rect x="300" y="60" width="362" height="588" rx="8" fill="#efefef" stroke="#c4c4c4" stroke-width="1.2"/>
 <rect x="463" y="66" width="32" height="576" rx="3" fill="#dedede" stroke="none" stroke-width="0"/>
 <line x1="312" y1="70" x2="312" y2="638" stroke="#1e6fd9" stroke-width="1.4" stroke-linecap="round"/>
@@ -498,7 +498,7 @@
 <text x="166" y="203" font-size="7.5" text-anchor="end" font-weight="normal" fill="#d7eef6">G1 keys 1–4 line · INPUT_PULLUP</text>
 <rect x="198" y="268" width="10" height="8" rx="1" fill="#222222" stroke="#000000" stroke-width="0.6"/>
 <text x="192" y="275.5" font-size="10" text-anchor="end" font-weight="bold" fill="#ffffff">D5</text>
-<text x="166" y="275" font-size="7.5" text-anchor="end" font-weight="normal" fill="#d7eef6">S02 G1 key 5 · INPUT_PULLUP</text>
+<text x="166" y="275" font-size="7.5" text-anchor="end" font-weight="normal" fill="#d7eef6">key 5 + hot water · INPUT_PULLUP</text>
 <rect x="198" y="340" width="10" height="8" rx="1" fill="#222222" stroke="#000000" stroke-width="0.6"/>
 <text x="192" y="347.5" font-size="10" text-anchor="end" font-weight="bold" fill="#ffffff">D6</text>
 <text x="166" y="347" font-size="7.5" text-anchor="end" font-weight="normal" fill="#d7eef6">S04 level · INPUT_PULLUP</text>
@@ -517,15 +517,18 @@
 <rect x="198" y="610" width="10" height="8" rx="1" fill="#222222" stroke="#000000" stroke-width="0.6"/>
 <text x="192" y="617.5" font-size="10" text-anchor="end" font-weight="bold" fill="#ffffff">GND</text>
 <text x="166" y="617" font-size="7.5" text-anchor="end" font-weight="normal" fill="#d7eef6">GND-E</text>
+<rect x="30" y="430" width="10" height="8" rx="1" fill="#222222" stroke="#000000" stroke-width="0.6"/>
+<text x="46" y="437.5" font-size="10" text-anchor="start" font-weight="bold" fill="#ffffff">D8</text>
+<text x="76" y="437" font-size="7.5" text-anchor="start" font-weight="normal" fill="#d7eef6">S06 PM out</text>
 <rect x="30" y="466" width="10" height="8" rx="1" fill="#222222" stroke="#000000" stroke-width="0.6"/>
-<text x="46" y="473.5" font-size="10" text-anchor="start" font-weight="bold" fill="#ffffff">D8</text>
-<text x="76" y="473" font-size="7.5" text-anchor="start" font-weight="normal" fill="#d7eef6">S06 PM out</text>
+<text x="46" y="473.5" font-size="10" text-anchor="start" font-weight="bold" fill="#ffffff">D9</text>
+<text x="76" y="473" font-size="7.5" text-anchor="start" font-weight="normal" fill="#d7eef6">S07 EV1 out</text>
 <rect x="30" y="484" width="10" height="8" rx="1" fill="#222222" stroke="#000000" stroke-width="0.6"/>
-<text x="46" y="491.5" font-size="10" text-anchor="start" font-weight="bold" fill="#ffffff">D9</text>
-<text x="76" y="491" font-size="7.5" text-anchor="start" font-weight="normal" fill="#d7eef6">S07 EV1 out</text>
+<text x="46" y="491.5" font-size="10" text-anchor="start" font-weight="bold" fill="#ffffff">D10</text>
+<text x="76" y="491" font-size="7.5" text-anchor="start" font-weight="normal" fill="#d7eef6">S08 EVL out</text>
 <rect x="30" y="502" width="10" height="8" rx="1" fill="#222222" stroke="#000000" stroke-width="0.6"/>
-<text x="46" y="509.5" font-size="10" text-anchor="start" font-weight="bold" fill="#ffffff">D10</text>
-<text x="76" y="509" font-size="7.5" text-anchor="start" font-weight="normal" fill="#d7eef6">S08 EVL out</text>
+<text x="46" y="509.5" font-size="10" text-anchor="start" font-weight="bold" fill="#ffffff">D12</text>
+<text x="76" y="509" font-size="7.5" text-anchor="start" font-weight="normal" fill="#d7eef6">S14 EVHW out</text>
 <rect x="30" y="538" width="10" height="8" rx="1" fill="#222222" stroke="#000000" stroke-width="0.6"/>
 <text x="46" y="545.5" font-size="10" text-anchor="start" font-weight="bold" fill="#ffffff">GND</text>
 <text x="76" y="545" font-size="7.5" text-anchor="start" font-weight="normal" fill="#d7eef6">2nd GND pin</text>
@@ -549,20 +552,23 @@
 <circle cx="638" cy="596" r="3" fill="#1a1a1a" stroke="#ffffff" stroke-width="0.8"/>
 <text x="430" y="657" font-size="8.5" text-anchor="middle" font-weight="bold" fill="#d32f2f">Uno 5V → + rail (row 29)</text>
 <text x="430" y="690" font-size="8.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">Uno GND → − rail (row 29)</text>
-<path d="M30,470 L8,470 L8,756 L292,756" fill="none" stroke="#b3261e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M30,488 L14,488 L14,740 L292,740" fill="none" stroke="#b3261e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M30,506 L20,506 L20,724 L292,724" fill="none" stroke="#b3261e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M30,542 L26,542 L26,708 L292,708" fill="none" stroke="#1a1a1a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30,434 L4.5,434 L4.5,772 L292,772" fill="none" stroke="#b3261e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30,470 L10,470 L10,756 L292,756" fill="none" stroke="#b3261e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30,488 L15.5,488 L15.5,740 L292,740" fill="none" stroke="#b3261e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30,506 L21,506 L21,724 L292,724" fill="none" stroke="#b3261e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30,542 L26.5,542 L26.5,708 L292,708" fill="none" stroke="#1a1a1a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="292" y="700" width="322" height="16" rx="3" fill="#f1f1f1" stroke="#555555" stroke-width="0.8"/>
-<text x="300" y="712" font-size="9" text-anchor="start" font-weight="normal" fill="#111111">Uno GND (2nd pin) → 817 G in1, then link G in1 → G in2 → G in3</text>
+<text x="300" y="712" font-size="9" text-anchor="start" font-weight="normal" fill="#111111">Uno GND (2nd pin) → 817 G in1, then link G in1 → in2 → in3 → in4</text>
 <rect x="292" y="716" width="322" height="16" rx="3" fill="#fff1ef" stroke="#b3261e" stroke-width="0.8"/>
-<text x="300" y="728" font-size="9" text-anchor="start" font-weight="normal" fill="#7a1a12">Uno D10 → 817 board IN3  (EVL, S08)</text>
+<text x="300" y="728" font-size="9" text-anchor="start" font-weight="normal" fill="#7a1a12">Uno D12 → 817 board IN4  (EVHW, S14, hot water)</text>
 <rect x="292" y="732" width="322" height="16" rx="3" fill="#fff1ef" stroke="#b3261e" stroke-width="0.8"/>
-<text x="300" y="744" font-size="9" text-anchor="start" font-weight="normal" fill="#7a1a12">Uno D9 → 817 board IN2  (EV1, S07)</text>
+<text x="300" y="744" font-size="9" text-anchor="start" font-weight="normal" fill="#7a1a12">Uno D10 → 817 board IN3  (EVL, S08)</text>
 <rect x="292" y="748" width="322" height="16" rx="3" fill="#fff1ef" stroke="#b3261e" stroke-width="0.8"/>
-<text x="300" y="760" font-size="9" text-anchor="start" font-weight="normal" fill="#7a1a12">Uno D8 → 817 board IN1  (PM, S06)</text>
-<text x="622" y="728" font-size="8.5" text-anchor="start" font-weight="normal" fill="#555555">not on the breadboard: these four</text>
-<text x="622" y="741" font-size="8.5" text-anchor="start" font-weight="normal" fill="#555555">go straight to the 817 board</text>
+<text x="300" y="760" font-size="9" text-anchor="start" font-weight="normal" fill="#7a1a12">Uno D9 → 817 board IN2  (EV1, S07)</text>
+<rect x="292" y="764" width="322" height="16" rx="3" fill="#fff1ef" stroke="#b3261e" stroke-width="0.8"/>
+<text x="300" y="776" font-size="9" text-anchor="start" font-weight="normal" fill="#7a1a12">Uno D8 → 817 board IN1  (PM, S06)</text>
+<text x="622" y="736" font-size="8.5" text-anchor="start" font-weight="normal" fill="#555555">not on the breadboard: these five</text>
+<text x="622" y="749" font-size="8.5" text-anchor="start" font-weight="normal" fill="#555555">go straight to the 817 board</text>
 <line x1="452" y1="128" x2="465" y2="128" stroke="#9e9e9e" stroke-width="1.6" stroke-linecap="round"/>
 <line x1="493" y1="128" x2="506" y2="128" stroke="#9e9e9e" stroke-width="1.6" stroke-linecap="round"/>
 <rect x="465" y="123" width="28" height="10" rx="4" fill="#e9d3a7" stroke="#b79b62" stroke-width="0.8"/>
@@ -719,10 +725,14 @@
 <circle cx="542" cy="200" r="3" fill="#7a7a7a" stroke="#ffffff" stroke-width="0.8"/>
 <rect x="700" y="191" width="318" height="18" rx="3" fill="#f6f6f6" stroke="#9a9a9a" stroke-width="0.9"/>
 <text x="708" y="204" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">TB-E2 → relay CH4 NO4, joined to NO5–NO7  (BTN20 pin 5)</text>
-<path d="M542,272 C566,242 670,272 700,272" fill="none" stroke="#7a7a7a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M542,272 C566,242 670,261 700,261" fill="none" stroke="#7a7a7a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="542" cy="272" r="3" fill="#7a7a7a" stroke="#ffffff" stroke-width="0.8"/>
-<rect x="700" y="263" width="318" height="18" rx="3" fill="#f6f6f6" stroke="#9a9a9a" stroke-width="0.9"/>
-<text x="708" y="276" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">TB-E3 → relay CH8 NO8  (BTN20 pin 7) · X2: pass C1b first</text>
+<rect x="700" y="253" width="318" height="16" rx="3" fill="#f6f6f6" stroke="#9a9a9a" stroke-width="0.9"/>
+<text x="708" y="264.5" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">TB-E3 → relay CH8 NO8  (BTN20 pin 7) · X2: pass C1b first</text>
+<path d="M560,272 C584,242 670,281 700,281" fill="none" stroke="#a8830f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="560" cy="272" r="3" fill="#a8830f" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="700" y="273" width="318" height="16" rx="3" fill="#fff8e1" stroke="#c9a227" stroke-width="0.9"/>
+<text x="708" y="284.5" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">TB-E3 → relay CH14 NO14  (hot water, hole i11)</text>
 <path d="M542,344 C566,314 670,344 700,344" fill="none" stroke="#7a7a7a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="542" cy="344" r="3" fill="#7a7a7a" stroke="#ffffff" stroke-width="0.8"/>
 <rect x="700" y="335" width="318" height="18" rx="3" fill="#f6f6f6" stroke="#9a9a9a" stroke-width="0.9"/>
@@ -734,11 +744,11 @@
 <path d="M524,452 C548,422 670,440 700,440" fill="none" stroke="#7a7a7a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="524" cy="452" r="3" fill="#7a7a7a" stroke="#ffffff" stroke-width="0.8"/>
 <rect x="700" y="431" width="318" height="18" rx="3" fill="#f6f6f6" stroke="#9a9a9a" stroke-width="0.9"/>
-<text x="708" y="444" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">TB-E6 → 817 board OUT4  (flow pulses)</text>
+<text x="708" y="444" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">TB-E6 → LCA710 pin 6  (flow pulses, was Inputs 26)</text>
 <path d="M638,470 C658,470 680,466 700,466" fill="none" stroke="#7a7a7a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="638" cy="470" r="3" fill="#7a7a7a" stroke="#ffffff" stroke-width="0.8"/>
 <rect x="700" y="457" width="318" height="18" rx="3" fill="#f6f6f6" stroke="#9a9a9a" stroke-width="0.9"/>
-<text x="708" y="470" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">TB-E7 → 817 board G out4  (flow return, − rail row 22)</text>
+<text x="708" y="470" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">TB-E7 → LCA710 pin 4  (flow return, was Inputs 25, − rail row 22)</text>
 <path d="M542,524 C558,500 640,498 660,504 C680,510 690,518 700,518" fill="none" stroke="#7a7a7a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="542" cy="524" r="3" fill="#7a7a7a" stroke="#ffffff" stroke-width="0.8"/>
 <rect x="700" y="509" width="318" height="18" rx="3" fill="#eef3f8" stroke="#5b7a99" stroke-width="0.9" stroke-dasharray="4,2"/>
@@ -751,63 +761,63 @@
 <circle cx="542" cy="560" r="3" fill="#7a7a7a" stroke="#ffffff" stroke-width="0.8"/>
 <rect x="700" y="557" width="318" height="18" rx="3" fill="#eef3f8" stroke="#5b7a99" stroke-width="0.9" stroke-dasharray="4,2"/>
 <text x="708" y="570" font-size="9.2" text-anchor="start" font-weight="normal" fill="#5b7a99">TB-E9 → 5 kΩ / 150 kΩ junction  (T15 · optional)</text>
-<text x="700" y="96" font-size="9.5" text-anchor="start" font-weight="bold" fill="#555555">HIL side (relay module screws and the 817 board)</text>
-<text x="700" y="600" font-size="8.5" text-anchor="start" font-weight="normal" fill="#555555">Gray wires leave the breadboard. The real Aurelia stays unplugged (DP1–DP5).</text>
+<text x="700" y="96" font-size="9.5" text-anchor="start" font-weight="bold" fill="#555555">HIL side (relay module screws and the LCA710)</text>
+<text x="700" y="600" font-size="8.5" text-anchor="start" font-weight="normal" fill="#555555">Gray wires leave the breadboard (gold: hot water). The real Aurelia stays unplugged.</text>
 <text x="700" y="613" font-size="8.5" text-anchor="start" font-weight="normal" fill="#555555">How the relay-end leads are joined depends on harness option A/B [pending].</text>
-<rect x="20" y="784" width="1000" height="542" rx="6" fill="#fafafa" stroke="#bbbbbb" stroke-width="1"/>
-<text x="32" y="804" font-size="11" text-anchor="start" font-weight="bold" fill="#111111">HOW TO READ THE BOARD</text>
-<text x="32" y="822" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Holes a–e of one numbered row are joined; holes f–j of that row are joined; the centre gap separates them.</text>
-<text x="32" y="836" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Each rail is one long connection. Green = joined signal strip; blue = GND strip (rows 23 and 29); grey-blue dashed = optional.</text>
-<text x="32" y="850" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Every signal uses one row: Uno wire in column a → series resistor across the gap (e to f) → pull-up from j to the + rail</text>
-<text x="32" y="864" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">→ HIL wire out of column h or g. Some boards split the rails halfway: check + and − run the full length.</text>
-<text x="32" y="888" font-size="11" text-anchor="start" font-weight="bold" fill="#111111">BUILD STEPS (parts first, meter checks before any power)</text>
-<circle cx="40" cy="904.5" r="7" fill="#1f6f8b"/>
-<text x="40" y="908" font-size="9" text-anchor="middle" font-weight="bold" fill="#ffffff">1</text>
-<text x="54" y="908" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Row 3, S09 common (TB-E1): RS9 150 Ω (brown-green-brown) e3–f3. Uno D7 → a3. h3 → relay COM4, i3 → relay COM8.</text>
-<circle cx="40" cy="920" r="7" fill="#1f6f8b"/>
-<text x="40" y="923.5" font-size="9" text-anchor="middle" font-weight="bold" fill="#ffffff">2</text>
-<text x="54" y="923.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Row 7, G1 key 1 (TB-E2): RS1 1 kΩ (brown-black-red) e7–f7; RPU1 2.2 kΩ (red-red-red) j7 → + rail. Uno D4 → a7. h7 → relay NO4.</text>
-<circle cx="40" cy="935.5" r="7" fill="#1f6f8b"/>
-<text x="40" y="939" font-size="9" text-anchor="middle" font-weight="bold" fill="#ffffff">3</text>
-<text x="54" y="939" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Row 11, G1 key 5 (TB-E3): RS2 1 kΩ e11–f11; RPU2 2.2 kΩ j11 → + rail. Uno D5 → a11. h11 → relay NO8 (only after check C1b).</text>
-<circle cx="40" cy="951" r="7" fill="#1f6f8b"/>
-<text x="40" y="954.5" font-size="9" text-anchor="middle" font-weight="bold" fill="#ffffff">4</text>
-<text x="54" y="954.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Row 15, water level (TB-E4): RS4 1 kΩ e15–f15; RPU4 2.2 kΩ j15 → + rail. Uno D6 → a15. h15 → relay COM3. Relay NO3 → − rail row 17.</text>
-<circle cx="40" cy="966.5" r="7" fill="#1f6f8b"/>
-<text x="40" y="970" font-size="9" text-anchor="middle" font-weight="bold" fill="#ffffff">5</text>
-<text x="54" y="970" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Row 21, flow (TB-E6): RS3 1 kΩ e21–f21; RPU3 47 kΩ (yellow-violet-orange) j21 → + rail; C3 h21–h23 (1 nF '102'; 1.5 nF '152' is fine).</text>
-<text x="54" y="985.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Uno D2 → a21. g21 → 817 OUT4. Row 23 is a GND strip: black jumper j23 → − rail. 817 G out4 → − rail row 22.</text>
-<circle cx="40" cy="997.5" r="7" fill="#1f6f8b"/>
-<text x="40" y="1001" font-size="9" text-anchor="middle" font-weight="bold" fill="#ffffff">6</text>
-<text x="54" y="1001" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Rails: Uno 5V → + rail, Uno GND → − rail (row 29). Off the breadboard: Uno D8 / D9 / D10 → 817 IN1 / IN2 / IN3, and a 2nd Uno GND</text>
-<text x="54" y="1016.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">pin → 817 G in1, linked on to G in2 and G in3 at the 817 screws. All four 817 jumpers OFF.</text>
-<circle cx="40" cy="1028.5" r="7" fill="#5b7a99"/>
-<text x="40" y="1032" font-size="9" text-anchor="middle" font-weight="bold" fill="#ffffff">7</text>
-<text x="54" y="1032" font-size="9.5" text-anchor="start" font-weight="normal" fill="#5b7a99">OPTIONAL temperature: row 25 RX 100 Ω (brown-black-brown) e25–f25; Uno A1 → a25; h25 → relay COM1, i25 → relay COM2.</text>
-<text x="54" y="1047.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#5b7a99">Row 27 RS5 1 kΩ e27–f27; Uno A0 → a27; h27 → the 5 kΩ / 150 kΩ junction. Row 29 GND strip: jumpers e29–f29 and j29 → − rail row 28;</text>
-<text x="54" y="1063" font-size="9.5" text-anchor="start" font-weight="normal" fill="#5b7a99">RB 27 kΩ 1 % (red-violet-black-red-brown) g27–g29, upright; C5 100 nF ('104') b27–b29. Needs the sketch built with EMU_ENABLE_NTC_LOG = 1.</text>
-<circle cx="40" cy="1075" r="7" fill="#1f6f8b"/>
-<text x="40" y="1078.5" font-size="9" text-anchor="middle" font-weight="bold" fill="#ffffff">8</text>
-<text x="54" y="1078.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Meter checks with NO Uno wires and NO HIL wires plugged in (ohms): a3↔h3 150 Ω; a7↔h7, a11↔h11, a15↔h15, a21↔g21 1.0 kΩ;</text>
-<text x="54" y="1094" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">h7, h11, h15 ↔ + rail 2.2 kΩ; g21 ↔ + rail 47 kΩ; g23 ↔ − rail ≤ 1 Ω; + rail ↔ − rail open (OL). Accept ± 5 %.</text>
-<text x="54" y="1109.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#5b7a99">Optional rows: a25↔h25 100 Ω; a27↔h27 1.0 kΩ; h27 ↔ − rail 27 kΩ; a27 ↔ − rail 28 kΩ; b29 and g29 ↔ − rail ≤ 1 Ω.</text>
-<circle cx="40" cy="1121.5" r="7" fill="#1f6f8b"/>
-<text x="40" y="1125" font-size="9" text-anchor="middle" font-weight="bold" fill="#ffffff">9</text>
-<text x="54" y="1125" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Then plug in the Uno and HIL wires, real Aurelia unplugged, and follow bring-up B2–B6 (06_two_arduino_wiring.md §5). Check resistor</text>
-<text x="54" y="1140.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">values with the meter too: 1 kΩ / 2.2 kΩ, 47 kΩ / 4.7 kΩ and 27 kΩ / 2.7 kΩ are easy to swap by color.</text>
-<text x="32" y="1170" font-size="11" text-anchor="start" font-weight="bold" fill="#111111">PARTS FOR THIS BOARD</text>
-<text x="32" y="1188" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">400-point breadboard (half size) · jumper wires (male–male for the Uno, male–male or ferrule leads to the relay screws)</text>
-<text x="32" y="1202" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Resistors ¼ W: 4 × 1 kΩ (RS1, RS2, RS3, RS4) · 3 × 2.2 kΩ (RPU1, RPU2, RPU4) · 1 × 47 kΩ (RPU3) · 4 × 150 Ω (RS9, RS11, RS12, RS13)</text>
-<text x="32" y="1216" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Capacitor: 1 × 1 nF ceramic '102' (C3; 1.5 nF '152' also fine). The 817 board replaces U1–U3, RL, RPD, RC and TB-M.</text>
-<text x="32" y="1230" font-size="9.5" text-anchor="start" font-weight="normal" fill="#5b7a99">Optional temperature path: 1 × 100 Ω (RX) · 1 × 1 kΩ (RS5) · 1 × 27 kΩ 1 % (RB) · 1 × 100 nF ceramic '104' (C5).</text>
-<text x="32" y="1260" font-size="11" text-anchor="start" font-weight="bold" fill="#111111">SAFETY AND STATUS</text>
-<text x="32" y="1278" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Low voltage only: everything here runs from the Uno's USB 5 V. The real Aurelia is unpowered and disconnected (one controller per run).</text>
-<text x="32" y="1292" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Never connect this board's + or − rail to the Mega, the external 5 V supply, the detector N terminals or the Aurelia.</text>
-<text x="32" y="1306" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Values are PROPOSED (adapter A1.1), not measured. Pins match the emulator sketch: D2, D4–D6 in; D7, A2–A4 key commons; D8–D10 out; A0 / A1 optional.</text>
+<rect x="20" y="800" width="1000" height="542" rx="6" fill="#fafafa" stroke="#bbbbbb" stroke-width="1"/>
+<text x="32" y="820" font-size="11" text-anchor="start" font-weight="bold" fill="#111111">HOW TO READ THE BOARD</text>
+<text x="32" y="838" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Holes a–e of one numbered row are joined; holes f–j of that row are joined; the centre gap separates them.</text>
+<text x="32" y="852" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Each rail is one long connection. Green = joined signal strip; blue = GND strip (rows 23 and 29); grey-blue dashed = optional.</text>
+<text x="32" y="866" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Every signal uses one row: Uno wire in column a → series resistor across the gap (e to f) → pull-up from j to the + rail</text>
+<text x="32" y="880" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">→ HIL wire out of column g, h or i. Some boards split the rails halfway: check + and − run the full length.</text>
+<text x="32" y="904" font-size="11" text-anchor="start" font-weight="bold" fill="#111111">BUILD STEPS (parts first, meter checks before any power)</text>
+<circle cx="40" cy="920.5" r="7" fill="#1f6f8b"/>
+<text x="40" y="924" font-size="9" text-anchor="middle" font-weight="bold" fill="#ffffff">1</text>
+<text x="54" y="924" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Row 3, S09 common (TB-E1): RS9 150 Ω (brown-green-brown) e3–f3. Uno D7 → a3. h3 → relay COM4, i3 → relay COM8.</text>
+<circle cx="40" cy="936" r="7" fill="#1f6f8b"/>
+<text x="40" y="939.5" font-size="9" text-anchor="middle" font-weight="bold" fill="#ffffff">2</text>
+<text x="54" y="939.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Row 7, G1 key 1 (TB-E2): RS1 1 kΩ (brown-black-red) e7–f7; RPU1 2.2 kΩ (red-red-red) j7 → + rail. Uno D4 → a7. h7 → relay NO4.</text>
+<circle cx="40" cy="951.5" r="7" fill="#1f6f8b"/>
+<text x="40" y="955" font-size="9" text-anchor="middle" font-weight="bold" fill="#ffffff">3</text>
+<text x="54" y="955" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Row 11, G1 key 5 (TB-E3): RS2 1 kΩ e11–f11; RPU2 2.2 kΩ j11 → + rail. Uno D5 → a11. h11 → relay NO8 (only after check C1b); i11 → relay NO14.</text>
+<circle cx="40" cy="967" r="7" fill="#1f6f8b"/>
+<text x="40" y="970.5" font-size="9" text-anchor="middle" font-weight="bold" fill="#ffffff">4</text>
+<text x="54" y="970.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Row 15, water level (TB-E4): RS4 1 kΩ e15–f15; RPU4 2.2 kΩ j15 → + rail. Uno D6 → a15. h15 → relay COM3. Relay NO3 → − rail row 17.</text>
+<circle cx="40" cy="982.5" r="7" fill="#1f6f8b"/>
+<text x="40" y="986" font-size="9" text-anchor="middle" font-weight="bold" fill="#ffffff">5</text>
+<text x="54" y="986" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Row 21, flow (TB-E6): RS3 1 kΩ e21–f21; RPU3 47 kΩ (yellow-violet-orange) j21 → + rail; C3 h21–h23 (1 nF '102'; 1.5 nF '152' is fine).</text>
+<text x="54" y="1001.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Uno D2 → a21. g21 → LCA710 pin 6. Row 23 is a GND strip: black jumper j23 → − rail. LCA710 pin 4 → − rail row 22.</text>
+<circle cx="40" cy="1013.5" r="7" fill="#1f6f8b"/>
+<text x="40" y="1017" font-size="9" text-anchor="middle" font-weight="bold" fill="#ffffff">6</text>
+<text x="54" y="1017" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Rails: Uno 5V → + rail, Uno GND → − rail (row 29). Off the breadboard: Uno D8 / D9 / D10 / D12 → 817 IN1 / IN2 / IN3 / IN4, and a 2nd Uno GND</text>
+<text x="54" y="1032.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">pin → 817 G in1, linked on to G in2, G in3 and G in4 at the 817 screws. All four 817 jumpers OFF.</text>
+<circle cx="40" cy="1044.5" r="7" fill="#5b7a99"/>
+<text x="40" y="1048" font-size="9" text-anchor="middle" font-weight="bold" fill="#ffffff">7</text>
+<text x="54" y="1048" font-size="9.5" text-anchor="start" font-weight="normal" fill="#5b7a99">OPTIONAL temperature: row 25 RX 100 Ω (brown-black-brown) e25–f25; Uno A1 → a25; h25 → relay COM1, i25 → relay COM2.</text>
+<text x="54" y="1063.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#5b7a99">Row 27 RS5 1 kΩ e27–f27; Uno A0 → a27; h27 → the 5 kΩ / 150 kΩ junction. Row 29 GND strip: jumpers e29–f29 and j29 → − rail row 28;</text>
+<text x="54" y="1079" font-size="9.5" text-anchor="start" font-weight="normal" fill="#5b7a99">RB 27 kΩ 1 % (red-violet-black-red-brown) g27–g29, upright; C5 100 nF ('104') b27–b29. Needs the sketch built with EMU_ENABLE_NTC_LOG = 1.</text>
+<circle cx="40" cy="1091" r="7" fill="#1f6f8b"/>
+<text x="40" y="1094.5" font-size="9" text-anchor="middle" font-weight="bold" fill="#ffffff">8</text>
+<text x="54" y="1094.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Meter checks with NO Uno wires and NO HIL wires plugged in (ohms): a3↔h3 150 Ω; a7↔h7, a11↔h11, a15↔h15, a21↔g21 1.0 kΩ;</text>
+<text x="54" y="1110" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">h7, h11, h15 ↔ + rail 2.2 kΩ; g21 ↔ + rail 47 kΩ; g23 ↔ − rail ≤ 1 Ω; + rail ↔ − rail open (OL). Accept ± 5 %.</text>
+<text x="54" y="1125.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#5b7a99">Optional rows: a25↔h25 100 Ω; a27↔h27 1.0 kΩ; h27 ↔ − rail 27 kΩ; a27 ↔ − rail 28 kΩ; b29 and g29 ↔ − rail ≤ 1 Ω.</text>
+<circle cx="40" cy="1137.5" r="7" fill="#1f6f8b"/>
+<text x="40" y="1141" font-size="9" text-anchor="middle" font-weight="bold" fill="#ffffff">9</text>
+<text x="54" y="1141" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Then plug in the Uno and HIL wires, real Aurelia unplugged, and follow bring-up B2–B6 (06_two_arduino_wiring.md §5). Check resistor</text>
+<text x="54" y="1156.5" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">values with the meter too: 1 kΩ / 2.2 kΩ, 47 kΩ / 4.7 kΩ and 27 kΩ / 2.7 kΩ are easy to swap by color.</text>
+<text x="32" y="1186" font-size="11" text-anchor="start" font-weight="bold" fill="#111111">PARTS FOR THIS BOARD</text>
+<text x="32" y="1204" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">400-point breadboard (half size) · jumper wires (male–male for the Uno, male–male or ferrule leads to the relay screws)</text>
+<text x="32" y="1218" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Resistors ¼ W: 4 × 1 kΩ (RS1, RS2, RS3, RS4) · 3 × 2.2 kΩ (RPU1, RPU2, RPU4) · 1 × 47 kΩ (RPU3) · 4 × 150 Ω (RS9, RS11, RS12, RS13)</text>
+<text x="32" y="1232" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Capacitor: 1 × 1 nF ceramic '102' (C3; 1.5 nF '152' also fine). The 817 board replaces U1–U3, RL, RPD, RC and TB-M; the flow comes from the LCA710.</text>
+<text x="32" y="1246" font-size="9.5" text-anchor="start" font-weight="normal" fill="#5b7a99">Optional temperature path: 1 × 100 Ω (RX) · 1 × 1 kΩ (RS5) · 1 × 27 kΩ 1 % (RB) · 1 × 100 nF ceramic '104' (C5).</text>
+<text x="32" y="1276" font-size="11" text-anchor="start" font-weight="bold" fill="#111111">SAFETY AND STATUS</text>
+<text x="32" y="1294" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Low voltage only: everything here runs from the Uno's USB 5 V. The real Aurelia is unpowered and disconnected (one controller per run).</text>
+<text x="32" y="1308" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Never connect this board's + or − rail to the Mega, the external 5 V supply, the detector N terminals or the Aurelia.</text>
+<text x="32" y="1322" font-size="9.5" text-anchor="start" font-weight="normal" fill="#111111">Values are PROPOSED (adapter A1.1), not measured. Pins match the emulator sketch: D2, D4–D6 in; D7, A2–A4 key commons; D8–D10, D12 out; A0 / A1 optional.</text>
 <g id="keys-2-4">
 <rect x="198" y="160" width="10" height="8" rx="1" fill="#222222" stroke="#000000" stroke-width="0.6"/>
 <text x="192" y="167.5" font-size="10" text-anchor="end" font-weight="bold" fill="#ffffff">A2</text>
-<text x="166" y="167" font-size="7.5" text-anchor="end" font-weight="normal" fill="#d7eef6">S11 key 2 common</text>
+<text x="166" y="167" font-size="7.5" text-anchor="end" font-weight="normal" fill="#d7eef6">S11 key 2 + hot-water common</text>
 <path d="M208,164 L218,155 L372,155 L380,164" fill="none" stroke="#6d4c41" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="380" cy="164" r="3" fill="#6d4c41" stroke="#ffffff" stroke-width="0.8"/>
 <line x1="452" y1="164" x2="465" y2="164" stroke="#9e9e9e" stroke-width="1.6" stroke-linecap="round"/>
@@ -820,10 +830,14 @@
 <circle cx="452" cy="164" r="2.2" fill="#8a8a8a"/>
 <circle cx="506" cy="164" r="2.2" fill="#8a8a8a"/>
 <text x="479" y="155" font-size="8" text-anchor="middle" font-weight="normal" fill="#333333">RS11 150 Ω</text>
-<path d="M542,164 C566,134 670,164 700,164" fill="none" stroke="#7a7a7a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M542,164 C566,134 670,158 700,158" fill="none" stroke="#7a7a7a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="542" cy="164" r="3" fill="#7a7a7a" stroke="#ffffff" stroke-width="0.8"/>
-<rect x="700" y="155" width="318" height="18" rx="3" fill="#f6f6f6" stroke="#9a9a9a" stroke-width="0.9"/>
-<text x="708" y="168" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">TB-E10 → relay CH5 COM5  (button 2, BTN20 pin 12)</text>
+<rect x="700" y="150" width="318" height="16" rx="3" fill="#f6f6f6" stroke="#9a9a9a" stroke-width="0.9"/>
+<text x="708" y="161.5" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">TB-E10 → relay CH5 COM5  (button 2, BTN20 pin 12)</text>
+<path d="M560,164 C584,134 670,178 700,178" fill="none" stroke="#a8830f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="560" cy="164" r="3" fill="#a8830f" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="700" y="170" width="318" height="16" rx="3" fill="#fff8e1" stroke="#c9a227" stroke-width="0.9"/>
+<text x="708" y="181.5" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">TB-E10 → relay CH14 COM14  (hot water, hole i5)</text>
 <rect x="198" y="232" width="10" height="8" rx="1" fill="#222222" stroke="#000000" stroke-width="0.6"/>
 <text x="192" y="239.5" font-size="10" text-anchor="end" font-weight="bold" fill="#ffffff">A3</text>
 <text x="166" y="239" font-size="7.5" text-anchor="end" font-weight="normal" fill="#d7eef6">S12 key 3 common</text>
@@ -862,12 +876,21 @@
 <circle cx="542" cy="308" r="3" fill="#7a7a7a" stroke="#ffffff" stroke-width="0.8"/>
 <rect x="700" y="299" width="318" height="18" rx="3" fill="#f6f6f6" stroke="#9a9a9a" stroke-width="0.9"/>
 <text x="708" y="312" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">TB-E12 → relay CH7 COM7  (button 4, BTN20 pin 2)</text>
-<rect x="20" y="1334" width="1000" height="112" rx="6" fill="#fff8e1" stroke="#c9a227" stroke-width="1"/>
-<text x="32" y="1354" font-size="11" text-anchor="start" font-weight="bold" fill="#111111">BUTTONS 2, 3 AND 4 (added 26 December 2026, SIG-1 r3, needs emulator sketch fw6)</text>
-<text x="32" y="1372" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">Row 5: RS11 150 Ω e5–f5, Uno A2 → a5, h5 → relay COM5.   Row 9: RS12 150 Ω e9–f9, Uno A3 → a9, h9 → relay COM6.   Row 13: RS13 150 Ω e13–f13, Uno A4 → a13, h13 → relay COM7.</text>
-<text x="32" y="1387" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">Relay side: NO4, NO5, NO6 and NO7 must be one net (the BTN20 pin 5 line). If your harness does not already join them, link NO4 → NO5 → NO6 → NO7 at the relay screws.</text>
-<text x="32" y="1402" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">COM4, COM5, COM6 and COM7 must stay separate from each other. Extra parts: 3 × 150 Ω (brown-green-brown), included in the parts list.</text>
-<text x="32" y="1417" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">Extra meter checks, unpowered, no Uno or HIL wires: a5↔h5, a9↔h9, a13↔h13 150 Ω. Relay screws with all relays off: NO4↔NO5↔NO6↔NO7 ≤ 1 Ω; COM4↔COM5↔COM6↔COM7 open (OL).</text>
-<text x="32" y="1432" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">D7 is now scanned with A2–A4, so a steady LOW on D7 is no longer expected. See 08_group1_five_buttons.md.</text>
+<rect x="20" y="1350" width="1000" height="112" rx="6" fill="#fff8e1" stroke="#c9a227" stroke-width="1"/>
+<text x="32" y="1370" font-size="11" text-anchor="start" font-weight="bold" fill="#111111">BUTTONS 2, 3 AND 4 (added 26 December 2026, SIG-1 r3)</text>
+<text x="32" y="1388" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">Row 5: RS11 150 Ω e5–f5, Uno A2 → a5, h5 → relay COM5 (i5: see hot water).   Row 9: RS12 150 Ω e9–f9, Uno A3 → a9, h9 → relay COM6.   Row 13: RS13 150 Ω e13–f13, Uno A4 → a13, h13 → relay COM7.</text>
+<text x="32" y="1403" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">Relay side: NO4, NO5, NO6 and NO7 must be one net (the BTN20 pin 5 line). If your harness does not already join them, link NO4 → NO5 → NO6 → NO7 at the relay screws.</text>
+<text x="32" y="1418" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">COM4, COM5, COM6 and COM7 must stay separate from each other. Extra parts: 3 × 150 Ω (brown-green-brown), included in the parts list.</text>
+<text x="32" y="1433" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">Extra meter checks, unpowered, no Uno or HIL wires: a5↔h5, a9↔h9, a13↔h13 150 Ω. Relay screws with all relays off: NO4↔NO5↔NO6↔NO7 ≤ 1 Ω; COM4↔COM5↔COM6↔COM7 open (OL).</text>
+<text x="32" y="1448" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">D7 is now scanned with A2–A4, so a steady LOW on D7 is no longer expected. See 08_group1_five_buttons.md.</text>
+</g>
+<g id="hot-water">
+<rect x="20" y="1470" width="1000" height="112" rx="6" fill="#fff8e1" stroke="#c9a227" stroke-width="1"/>
+<text x="32" y="1490" font-size="11" text-anchor="start" font-weight="bold" fill="#111111">HOT WATER ✱ (added 28 December 2026, SIG-1 r4, needs emulator sketch fw7 or later)</text>
+<text x="32" y="1508" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">Key: i5 → relay COM14 (joins it to COM5) and i11 → relay NO14 (joins it to NO8). You press ✱ in the dashboard: no button to fit, no new Uno pin, no new resistor.</text>
+<text x="32" y="1523" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">Flow: it moves off the 817 board to the LCA710 you already have. g21 → pin 6, − rail row 22 → pin 4. Pins 1 and 2 keep their Mega leads (D5 through the 240 Ω, and GND).</text>
+<text x="32" y="1538" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">Valve: 817 channel 4 is then free. Uno D12 → IN4, Uno GND → G in4, OUT4 → Mega D25, G out4 → Mega GND. Never wire D12 straight to D25: the grounds must stay apart.</text>
+<text x="32" y="1553" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">Meter checks, all power off: relay COM14 ↔ NO14 open (OL); if it reads ≤ 1 Ω the lead is on NC14, move it to NO14. LCA710 pins 1, 2 ↔ pins 4, 6 open (OL).</text>
+<text x="32" y="1568" font-size="9.2" text-anchor="start" font-weight="normal" fill="#111111">Fit all of these wires in one go and upload the sketch. With the key wires but not the valve wires, the dashboard sees the pump run without a valve. See 08_group1_five_buttons.md.</text>
 </g>
 </svg>

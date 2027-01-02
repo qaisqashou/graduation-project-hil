@@ -2,7 +2,7 @@
 
 > **November emulator study.** The setup and assumptions below belong to that run. For the working real board, see the [December bench status](../aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status) and [Group 1 flow result](../aurelia-hil/10_test_scenarios_and_fault_injection.md#group-1-bench-result).
 
-> **Five buttons, 26 December 2026.** [All five Group 1 buttons](08_group1_five_buttons.md) adds three key commons (A2–A4, 150 Ω each). Where the two differ, use the newer page. The linked drawing and schedule already include them.
+> **Five buttons and hot water, December 2026.** [Five Group 1 buttons and hot water](08_group1_five_buttons.md) adds three key commons (A2–A4, 150 Ω each), the hot-water key on the D5 line and the hot-water valve output on D12. The flow signal moved from the 817 Module to the LCA710. Where the two differ, use the newer page. The linked drawing and schedule already include all of this.
 
 **Revision A1.1 (board selected by the user; pairs with SIG-1 r2.1 and BC-1 r1)** · 2026-11-27 · adapter specialist
 
@@ -212,7 +212,7 @@ GND-E ------------------- U pin2 (cathode)    Mega internal pull-up 20-50 k to M
 - **RC 1 kΩ** limits a Mega pin mis-set as OUTPUT HIGH to 5 mA.
 - **RPD 47 kΩ** holds the LED off while the emulator pin is tri-stated in reset.
 - **V4:** RL 470 Ω [P].
-- **Do not use** the spare CH3/CH4 of the HIL 817 Module. Their jumpers join input G and output G (R09), and the module sits in the real-run path.
+- **Do not use** the spare CH3/CH4 of the HIL 817 Module. Their jumpers join input G and output G (R09), and the module sits in the real-run path. *Replaced:* the drawings now use all four channels for outputs, with every jumper OFF ([schedule](06_two_arduino_wiring.md), section 2.3).
 
 | Item | Value |
 |---|---|
@@ -238,7 +238,7 @@ GND-E ------------------- U pin2 (cathode)    Mega internal pull-up 20-50 k to M
 | S10 | DRV_NTC_EXC (optional) | A1 (D15) | A1 (D55) | A1 | PENDING |
 | — | Reserved, never used | D0/D1, D13 | D0/D1, D13 | D0/D1, D13 | Strapping/boot pins |
 
-Reserve / no-bind: RSV-01 flow G2 (D3), RSV-02 EV2 (D11), RSV-03 EVHW (D12), RSV-04 G1 B2–B4 (A2–A4), RSV-05 G2 and the HW key (V2 only), RSV-06 heater. See [05 §3](05_signal_table.md).
+Reserve / no-bind: RSV-01 flow G2 (D3), RSV-02 EV2 (D11), RSV-03 EVHW (D12), RSV-04 G1 B2–B4 (A2–A4), RSV-05 G2 and the HW key (V2 only), RSV-06 heater. RSV-03, RSV-04 and the HW key have been bound since then. See [05 §3](05_signal_table.md).
 
 ---
 
@@ -247,10 +247,11 @@ Reserve / no-bind: RSV-01 flow G2 (D3), RSV-02 EV2 (D11), RSV-03 EVHW (D12), RSV
 | Stage | In emulator runs | Consequence for comparison |
 |---|---|---|
 | AC detector CH3, CH5, CH2 (L3/L5/L2 inputs, optos, filtering, SO stage) | **BYPASSED**, not tested | Detector latency and 50 Hz ripple, its response to the 156–166 VAC unloaded OFF leakage [M], and its active level are not exercised. The leakage may explain idle `pm = 1` (E17, I-4). The substitute switches within microseconds. |
-| AC detector CH1, CH4 | SO leads lifted | `heater = 0`, `evhw = 0` mean unbound. `ev2` has no detector channel and also reads 0. |
+| AC detector CH1, CH4 | SO leads lifted | `heater = 0` means unbound. `evhw` meant the same until SIG-1 r4; now Uno D12 drives it through 817 channel 4. `ev2` has no detector channel and also reads 0. |
 | Relay CH3, CH4, CH8 coil drive and contacts | Exercised | Contacts carry 2.3 mA DC instead of the Aurelia's matrix current or AC LP excitation |
-| 817 Module CH1 | Exercised | Output at 5 V and about 0.1 mA through its 3 kΩ, instead of about 11.4 V into a ~1 kΩ board pull-up. The emulator receives pulses the real board rejected (E12/E18). |
-| Mega flow generation, D22/D24/D26 inputs, dashboard | Exercised, unchanged sketch | Mega must run `2f03029` or later (check B9) |
+| 817 Module CH1 (flow, up to SIG-1 r3) | Exercised | Output at 5 V and about 0.1 mA through its 3 kΩ, instead of about 11.4 V into a ~1 kΩ board pull-up. The emulator receives pulses the real board rejected (E12/E18). |
+| LCA710 (flow, since SIG-1 r4) | Exercised | The same part as in the real-board runs. Its contact switches 5 V at about 0.1 mA instead of the board's 11.4 V pull-up. |
+| Mega flow generation, D22/D24/D25/D26 inputs, dashboard | Exercised, unchanged sketch | Mega must run `2f03029` or later (check B9) |
 
 ---
 
@@ -263,9 +264,9 @@ DP1–DP6, with actions and restore checks, are in [06 §6](06_two_arduino_wirin
 | DP1 | Mains plug out; B0 < 1 VAC at the detector L–N screws |
 | DP2 | BTN20 harness off the Aurelia, onto TB-E1…E3; unbound pins insulated |
 | DP3 | Inputs harness off the Aurelia, onto TB-E4…E9; pins 22/23 insulated |
-| DP4 | Detector SO1–SO5 leads lifted to a park header; adapter leads on D26/D22/D24 and Mega GND |
+| DP4 | Detector SO1–SO5 leads lifted to a park header; adapter leads on D26/D22/D24, D25 (since SIG-1 r4) and Mega GND |
 | DP5 | Aurelia Outputs (12→1) unplugged (preferred) |
-| **DP6 (A1)** | 817 Module CH1 and CH2 input-G/output-G jumpers **OFF** in both run types |
+| **DP6 (A1)** | 817 Module CH1 and CH2 input-G/output-G jumpers **OFF** in both run types. All four are OFF in the one-board layout. |
 
 ---
 
@@ -336,7 +337,7 @@ DP1–DP6, with actions and restore checks, are in [06 §6](06_two_arduino_wirin
 5. **Pulses require PM and EV1 together**, plus dashboard arming and a keepalive within 3 s. Dropping either output disarms Brew until it is re-armed [S].
 6. **Outputs S06–S08 are active HIGH at the emulator pin.** Write LOW before `pinMode(OUTPUT)`. Reset or power loss reads OFF at the Mega. Never use D0, D1 or D13.
 7. **Opening the emulator's USB serial port resets the board** through DTR → 100 nF (R14; present on the CH340 clone, inferred). Pins tri-state for the reset plus about 0.5 s of bootloader. Open EMU-LOG before a run.
-8. In emulator runs, telemetry `ev2`, `evhw` and `heater` = 0 means **unbound**.
+8. In emulator runs, telemetry `ev2` and `heater` = 0 means **unbound**. `evhw` comes from the emulator since SIG-1 r4.
 9. **S05 (optional):** drive S10 HIGH, settle ≥ 5 ms, read A0 ratiometrically, classify at 0.5 VCC and 0.05 VCC, and log only.
 10. **Clock tolerance:** the clone's 328P clock may be a ceramic resonator, about ±0.5 % (≈ ±0.6 s over 120 s; inferred, to confirm by B10). Timing comparisons against the real board must allow for the measured value.
 
@@ -346,6 +347,7 @@ DP1–DP6, with actions and restore checks, are in [06 §6](06_two_arduino_wirin
 
 | Revision | Date | Change |
 |---|---|---|
+| A1.1 note | 2026-12-28 | Pointers to SIG-1 r4 added: hot-water valve on D12 through 817 channel 4, hot-water key on the D5 line, flow through the LCA710. The A1 calculations are unchanged. |
 | A1.1 correction | 2026-12-27 | Detector SO4 goes to Mega D27 (Heater Enable, Outputs pin 10), so its lead is lifted from D27 and returned there. No emulator pin changed. |
 | A0 | 2026-11-27 | Draft, pre-reconciliation: electrical feasibility, proposed binding, bypass, contention/backfeed, checks C1–C10 and B0–B9. |
 | A1.1 | 2026-11-27 | **Board selected by the user**: V1 = Uno-compatible clone, ATmega328P SMD, `arduino:avr:uno`. V2 kept as the alternative; V4 not used. Added clone notes in §3: CH340 enumeration (VID:PID 1A86:7523 typical), identifying the board versus the HIL Mega before any upload, wrong-board protection, DTR auto-reset, and resonator clock ±0.5 % measured by B10. CH340 and resonator are inferred from the photo, to confirm. Pairs SIG-1 r2.1. **No pin, level or part changed.** |

@@ -120,7 +120,7 @@ Semester 2 milestones are interface modeling, virtual Aurelia integration, physi
 ## Limits and Current Status
 
 - **Real board · 19 December 2026.** The operator reports that all functions in the two-group HIL setup work except pump shutoff. **PM stays ON** on both the dashboard and the AC detector LED. [Bench status and evidence](../aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status) The Mega sketch enables Group 1, Group 2 and hot water (`G1_BUTTON1_ONLY = false`).
-- The [emulator firmware](../aurelia-emulator/08_group1_five_buttons.md) covers all five Group 1 buttons, compiles and passes its 104 host replay tests. Physical comparison, the virtual interface and the other-board demonstration require separate validation.
+- The [emulator firmware](../aurelia-emulator/08_group1_five_buttons.md) covers all five Group 1 buttons and hot water, compiles and passes its 150 host replay tests. Physical comparison, the virtual interface and the other-board demonstration require separate validation.
 - Full display emulation, service/programming controls, Group 3/4 behavior, real high-power loads and complete automatic repair diagnosis remain outside the first prototype.
 - Keep measured evidence separate from simulated outputs and AI-generated assumptions.
 

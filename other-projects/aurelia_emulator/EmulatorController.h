@@ -1,11 +1,11 @@
-// EmulatorController.h -- portable Aurelia controller model for Group 1 keys 1-5 (BC-1 r1.1 extended by BC-2 r1).
+// EmulatorController.h -- portable Aurelia controller model for Group 1 keys 1-5 and hot water (BC-1 r1.1 extended by BC-2 r3).
 //
 // No Arduino.h, no STL, no heap, no exceptions. C++11 (AVR core 1.8.8 builds with -std=gnu++11).
 // The same source is compiled by the Arduino sketch and by the host replay in test/.
 //
 // Inputs   : sampled key levels as a bit mask (KeyScan.h), level probe S04, raw S03 edges with microsecond timestamps,
 //            a uint32_t millisecond clock (and a microsecond clock for the S03 path).
-// Outputs  : logical PM / EV1 / EVL, and an event/cause log callback (EMU-LOG, BC-1 section 4.7).
+// Outputs  : logical PM / EV1 / EVL / EVHW, and an event/cause log callback (EMU-LOG, BC-1 section 4.7).
 // Timing   : every elapsed-time comparison is wrap-safe: (uint32_t)(now - t0) >= T.
 #pragma once
 
@@ -37,6 +37,8 @@ struct EmuParams {
   uint8_t  refillInDelivery;  // P23
   uint8_t  key5InCont;        // P30
   uint32_t keyHoldMs;         // P31
+  uint32_t hotWaterMs;        // P34 (seconds x 1000)
+  uint8_t  hotWaterSecondPress;  // P35
 
   static EmuParams defaults();  // fills every field from EmulatorConfig.h
 };
@@ -48,7 +50,7 @@ enum EmuEvent : uint8_t {
   EV_REFILL_ON,
   EV_REFILL_OFF,
   EV_LEVEL_ERR,      // n, cause C4
-  EV_KEY,            // key (1..5), act
+  EV_KEY,            // key (1..5, KEY_HW), act
   EV_KEY_HOLD,       // key
   EV_DLV_ON,         // mode DOSE / CONT, key
   EV_DOSER_OK,       // n
@@ -57,7 +59,10 @@ enum EmuEvent : uint8_t {
   EV_STOP_B5,        // n, mode (DOSE / CONT), cause X1
   EV_STOP_DOSE_KEY,  // n, key, cause X2
   EV_DLV_ERR,        // n, cause C2
-  EV_OUT             // pm, ev1, evl
+  EV_HW_ON,          // hot water starts
+  EV_HW_DONE,        // P34 reached, cause C5
+  EV_STOP_HW,        // second press, cause X4
+  EV_OUT             // pm, ev1, evl, evhw
 };
 
 enum EmuCause : uint8_t {
@@ -66,12 +71,14 @@ enum EmuCause : uint8_t {
   CAUSE_C2_DLV_ERR,       // controller: 120 s limit
   CAUSE_C3_DOSER_STOP,    // controller: doser window with P10 = STOP
   CAUSE_C4_LEVEL_ERR,     // controller: refill limit
+  CAUSE_C5_HW_DONE,       // controller: hot-water time reached (P34)
   CAUSE_X1_STOP_B5,       // key 5 (dashboard "Stop")
   CAUSE_X2_STOP_DOSE_KEY, // dose key pressed during a delivery
-  CAUSE_X3_RESET          // power / reset
+  CAUSE_X3_RESET,         // power / reset
+  CAUSE_X4_STOP_HW        // hot-water key pressed again
 };
 
-enum EmuKeyAct : uint8_t { ACT_NONE = 0, ACT_START, ACT_STOP, ACT_START_CONT, ACT_IGNORE, ACT_ACK };
+enum EmuKeyAct : uint8_t { ACT_NONE = 0, ACT_START, ACT_STOP, ACT_START_CONT, ACT_IGNORE, ACT_ACK, ACT_TO_CONT };
 enum EmuMode : uint8_t { MODE_NONE = 0, MODE_DOSE, MODE_CONT };
 
 struct EmuLogRecord {
@@ -79,11 +86,11 @@ struct EmuLogRecord {
   uint16_t n;         // accepted pulses since delivery onset (where meaningful)
   uint8_t  event;     // EmuEvent
   uint8_t  cause;     // EmuCause
-  uint8_t  key;       // 0, or 1..5
+  uint8_t  key;       // 0, 1..5 or KEY_HW
   uint8_t  act;       // EmuKeyAct
   uint8_t  mode;      // EmuMode
   uint8_t  lpWet;     // 1 = WET (EV_RUN)
-  uint8_t  pm, ev1, evl;  // output snapshot (EV_OUT; also filled on every record)
+  uint8_t  pm, ev1, evl, evhw;  // output snapshot (EV_OUT; also filled on every record)
 };
 
 typedef void (*EmuLogFn)(void* ctx, const EmuLogRecord& rec);
@@ -158,9 +165,10 @@ class EmulatorController {
   void update(uint32_t nowMs, uint32_t nowUs, uint8_t keys, bool s04Wet);
 
   // outputs (logical)
-  bool pm() const { return ev1() || evl(); }   // I1: PM = EV1 OR EVL
+  bool pm() const { return ev1() || evl() || evhw(); }   // I1: PM = EV1 OR EVL OR EVHW
   bool ev1() const { return outEv1_; }
   bool evl() const { return outEvl_; }
+  bool evhw() const { return outEvhw_; }
 
   Region region() const { return region_; }
   G1State g1() const { return g1_; }
@@ -182,6 +190,8 @@ class EmulatorController {
   void onPulse(uint32_t now);
   void onKey5(uint32_t now);
   void onDoseKey(uint32_t now, uint8_t key);
+  void onHotWaterKey(uint32_t now);
+  void endHotWater(EmuEvent ev, EmuCause cause);
   uint16_t doseTarget() const { return p_.dosePulses[doseKey_ ? doseKey_ - 1 : 0]; }
   void computeOutputs(uint32_t now);
 
@@ -194,7 +204,7 @@ class EmulatorController {
   G1State g1_;
   LevelState lvl_;
 
-  DebouncedBit key_[5], lp_;       // key_[k - 1] = key k
+  DebouncedBit key_[KEY_COUNT], lp_;   // key_[k - 1] = key k
   PulseFilter pf_;
   uint32_t latestUs_;       // newest microsecond reading seen (clock or edge timestamp), signed-compared
   bool usValid_;
@@ -207,10 +217,12 @@ class EmulatorController {
   bool doserChecked_;       // DOSER_OK / DOSER_ERR already logged for this delivery
   uint8_t doseKey_;         // key that started the running dose (1..4), 0 otherwise
   bool cutWasCont_;         // the last delivery was a key 5 one (P33 uses it in G1_ERRLATCH)
-  uint32_t keyPressedAt_[5];
+  bool hwRun_;              // hot water running. Independent of g1_: both may run at once (manual 6.6)
+  uint32_t tHwOn_;
+  uint32_t keyPressedAt_[KEY_COUNT];
   uint8_t holdLogged_;      // bit mask, as keys
 
-  bool outEv1_, outEvl_, outPm_;   // last committed outputs (for change detection)
+  bool outEv1_, outEvl_, outEvhw_, outPm_;   // last committed outputs (for change detection)
   EmuCause lastCause_;             // cause of the output change being committed (I3)
 };
 

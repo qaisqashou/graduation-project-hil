@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild and run the Aurelia emulator host replay (BC-1 r1.1 + BC-2 r1). Exits non-zero on any failure.
+# Rebuild and run the Aurelia emulator host replay (BC-1 r1.1 + BC-2 r3). Exits non-zero on any failure.
 # Run from anywhere. Host compiler: GCC 7.4.0 bundled with Questa (already installed; nothing else is installed).
 # The executable goes in tmp/aurelia-emulator-host (gitignored). Override with EMU_TEST_OUT; override the compiler directory with GXX_DIR.
 set -euo pipefail

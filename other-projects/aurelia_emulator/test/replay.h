@@ -1,4 +1,4 @@
-// replay.h -- host replay harness for the Aurelia emulator controller (BC-1 r1.1 worked examples, BC-2 r1 keys 1-5).
+// replay.h -- host replay harness for the Aurelia emulator controller (BC-1 r1.1 worked examples, BC-2 r3 keys 1-5 and hot water).
 // Host-only (uses the STL). Compiles the SAME controller source the sketch uses.
 //
 // The harness steps a 1 ms test clock. At each tick it sets the raw inputs from timestamped development input
@@ -28,22 +28,22 @@ struct Iv { int a, b; };                                  // [a, b) in scenario 
 struct Train { int t0; int period; int count; bool gated; bool dead; };  // pulse k (1..count) starts at t0 + period*(k-1), PULSE for period/2
 struct Forced { int a, b; bool pulse; };                  // force the S03 level in [a, b)
 
-struct OutEdge { int t; int sig; int level; unsigned cause; unsigned n; };  // sig: 0 pm, 1 ev1, 2 evl
+struct OutEdge { int t; int sig; int level; unsigned cause; unsigned n; };  // sig: 0 pm, 1 ev1, 2 evl, 3 evhw
 struct LogRec { int t; emu::EmuLogRecord r; };
 
-static const int PM = 0, EV1 = 1, EVL = 2;
+static const int PM = 0, EV1 = 1, EVL = 2, EVHW = 3, SIG_COUNT = 4;
 
 class Sim {
  public:
   Sim() : p(emu::EmuParams::defaults()), pre(3000), endT(1000), ms0(123456u), us0(7890123u),
-          prevOut{false, false, false} {
+          prevOut{false, false, false, false} {
     p.dosePulses[0] = 150;   // the BC-1 worked examples are written for a 150-pulse key 1; BC-2 tests set their own
   }
 
   emu::EmuParams p;
   int pre, endT;
   uint32_t ms0, us0;                    // clock origin at tick s = -pre
-  std::vector<Iv> key[5], dry;          // key[k-1] = key k closed; S04 DRY (default WET)
+  std::vector<Iv> key[emu::KEY_COUNT], dry;   // key[k-1] = key k closed; S04 DRY (default WET)
   std::vector<Train> trains;
   std::vector<Forced> forced;
   std::vector<int> resets;              // emulator resets at these scenario times (T41)
@@ -67,6 +67,7 @@ class Sim {
   void press(int k, int a, int b) { Iv v = {a, b}; key[k - 1].push_back(v); }
   void press1(int a, int b) { press(1, a, b); }   // S01 = key 1
   void press2(int a, int b) { press(5, a, b); }   // S02 = key 5
+  void pressHw(int a, int b) { press(emu::KEY_HW, a, b); }
   void dryIv(int a, int b) { Iv v = {a, b}; dry.push_back(v); }
   void force(int a, int b, bool pulse) { Forced f = {a, b, pulse}; forced.push_back(f); }
 
@@ -74,7 +75,7 @@ class Sim {
     bool prevRaw = false;
     for (int s = -pre; s <= endT; s++) {
       const uint32_t ms = msOf(s), us = usOf(s);
-      if (s == -pre) { ctrl.begin(ms, p, &Sim::logCb, this); prevOut[0] = prevOut[1] = prevOut[2] = false; }
+      if (s == -pre) { ctrl.begin(ms, p, &Sim::logCb, this); for (int i = 0; i < SIG_COUNT; i++) prevOut[i] = false; }
       for (size_t i = 0; i < resets.size(); i++)
         if (resets[i] == s) { ctrl.begin(ms, p, &Sim::logCb, this); }
       // Mega model for gated trains: pulses run only while it reads PM AND EV1 (ENV-04)
@@ -86,7 +87,7 @@ class Sim {
       if (raw != prevRaw) { ctrl.onS03Edge(us, raw); prevRaw = raw; }
       curS_ = s;
       uint8_t keys = 0;
-      for (uint8_t k = 1; k <= 5; k++) if (in(key[k - 1], s)) keys |= emu::keyBit(k);
+      for (uint8_t k = 1; k <= emu::KEY_COUNT; k++) if (in(key[k - 1], s)) keys |= emu::keyBit(k);
       ctrl.update(ms, us, keys, !(in(dry, s) || dryAlways));
       noteOut(s);
     }
@@ -105,7 +106,7 @@ class Sim {
   }
 
  private:
-  bool prevOut[3];
+  bool prevOut[SIG_COUNT];
   int curS_ = -100000;
 
   static bool in(const std::vector<Iv>& v, int s) {
@@ -125,8 +126,8 @@ class Sim {
     return lvl;
   }
   void noteOut(int s) {
-    const bool now[3] = {ctrl.pm(), ctrl.ev1(), ctrl.evl()};
-    for (int i = 0; i < 3; i++) {
+    const bool now[SIG_COUNT] = {ctrl.pm(), ctrl.ev1(), ctrl.evl(), ctrl.evhw()};
+    for (int i = 0; i < SIG_COUNT; i++) {
       if (now[i] != prevOut[i]) {
         OutEdge e; e.t = s; e.sig = i; e.level = now[i] ? 1 : 0;
         e.cause = 0; e.n = 0;
@@ -171,9 +172,11 @@ static inline const char* causeName(unsigned c) {
     case emu::CAUSE_C2_DLV_ERR: return "C2 DLV_ERR (fault, 120 s limit)";
     case emu::CAUSE_C3_DOSER_STOP: return "C3 DOSER_STOP (controller, doser window)";
     case emu::CAUSE_C4_LEVEL_ERR: return "C4 LEVEL_ERR (fault, refill 90 s)";
+    case emu::CAUSE_C5_HW_DONE: return "C5 HW_DONE (controller decision, hot-water time)";
     case emu::CAUSE_X1_STOP_B5: return "X1 STOP_B5 (dashboard Stop = S02)";
     case emu::CAUSE_X2_STOP_DOSE_KEY: return "X2 STOP_DOSE_KEY (dose key pressed again)";
     case emu::CAUSE_X3_RESET: return "X3 RESET";
+    case emu::CAUSE_X4_STOP_HW: return "X4 STOP_HW (hot-water key pressed again)";
     default: return "none";
   }
 }
@@ -240,18 +243,19 @@ class Test {
 
   void noLog(const Sim& s, emu::EmuEvent ev) { check(s.countLog(ev) == 0, "unexpected log event %d x%d", (int)ev, s.countLog(ev)); }
 
-  // Print PASS / FAIL with the observed end time, cause and pulse count.
-  void finish(const Sim& s, const char* extra = "") {
-    std::vector<OutEdge> e = s.sigEdges(EV1);
+  // Print PASS / FAIL with the observed end time, cause and pulse count of one valve.
+  void finish(const Sim& s, const char* extra = "", int sig = EV1) {
+    const char* v = sig == EVHW ? "EVHW" : "EV1";
+    std::vector<OutEdge> e = s.sigEdges(sig);
     int on = -1, end = -1; unsigned cause = 0, n = 0;
     for (size_t i = 0; i < e.size(); i++) {
       if (e[i].level == 1 && on < 0) on = e[i].t;
       if (e[i].level == 0) { end = e[i].t; cause = e[i].cause; n = e[i].n; }
     }
     char tail[300];
-    if (end >= 0) snprintf(tail, sizeof tail, "EV1 on=%d end=%d ms cause=%s n=%u", on, end, causeName(cause), n);
-    else if (on >= 0) snprintf(tail, sizeof tail, "EV1 on=%d, no EV1 end in the run", on);
-    else snprintf(tail, sizeof tail, "EV1 never on");
+    if (end >= 0) snprintf(tail, sizeof tail, "%s on=%d end=%d ms cause=%s n=%u", v, on, end, causeName(cause), n);
+    else if (on >= 0) snprintf(tail, sizeof tail, "%s on=%d, no %s end in the run", v, on, v);
+    else snprintf(tail, sizeof tail, "%s never on", v);
     rep_.total++;
     if (!ok_) rep_.failed++;
     printf("%s  %-9s %s | %s %s%s\n", ok_ ? "PASS" : "FAIL", id_, title_, tail, extra, ok_ ? "" : why_.c_str());

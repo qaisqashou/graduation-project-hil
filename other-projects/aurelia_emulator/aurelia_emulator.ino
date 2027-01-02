@@ -1,11 +1,12 @@
-// aurelia_emulator.ino -- controller emulator for Group 1, all five buttons (run EMU-G1K5).
+// aurelia_emulator.ino -- controller emulator for Group 1, all five buttons, and hot water (run EMU-G1K5-HW).
 //   Buttons 1-4: start a programmed dose that stops by itself (volumes: P07_DOSE_CC_G1 in EmulatorConfig.h).
-//   Button 5   : water on, press again for water off.
+//   Button 5   : water on, press again for water off. During a dose it keeps the water on; press again to stop.
+//   Hot water  : runs for a set time (P34_HOT_WATER_S in EmulatorConfig.h), press again to stop it early.
 //
 // Runs on a SECOND Arduino and stands in for the Nuova Simonelli Aurelia Plus 04900714 / 8NS00714 control board.
 // The existing Arduino Mega keeps running hil_firmware/hil_firmware.ino (unchanged).
 //
-// Five-button spec  : BC-2 r1, SIG-1 r3 (docs/aurelia-emulator/08_group1_five_buttons.md), which extends
+// Button spec       : BC-2 r3, SIG-1 r4 (docs/aurelia-emulator/08_group1_five_buttons.md), which extends
 //   behavior contract BC-1 r1.1 (docs/aurelia-emulator/03_behavior_contract.md) and
 //   signal table SIG-1 r2.1     (docs/aurelia-emulator/05_signal_table.md section 4; EmulatorConfig.h part 2)
 // Terminal schedule : docs/aurelia-emulator/06_two_arduino_wiring.md, adapter design Revision A1.1
@@ -17,9 +18,9 @@
 // This sketch has been compiled and replayed on a host. It has NOT been uploaded or run on hardware.
 //
 // All decision logic is in EmulatorController (portable, same source as the host replay). This file only does I/O:
-//   * the five keys are scanned one common at a time (KeyScan.h), and level probe S04 is read every loop pass (P27);
+//   * the six keys are scanned one common at a time (KeyScan.h), and level probe S04 is read every loop pass (P27);
 //   * S03 edges are captured by an interrupt into a small ring of micros() timestamps (BC-1 P27) and drained each loop;
-//   * outputs PM/EV1/EVL are written when the controller changes them;
+//   * outputs PM/EV1/EVL/EVHW are written when the controller changes them;
 //   * EMU-LOG (BC-1 section 4.7) goes out on Serial at 115200 from a small queue, only when the TX buffer has room,
 //     so the loop never blocks. Open the log port BEFORE a run: opening it resets an Uno (adapter A1 section 13.7, R14).
 //
@@ -34,7 +35,7 @@
 #define EMU_ENABLE_NTC_LOG 0
 #endif
 
-#define EMU_BUILD_ID "EMU-G1K5 fw6 " __DATE__ " " __TIME__
+#define EMU_BUILD_ID "EMU-G1K5-HW fw9 " __DATE__ " " __TIME__
 
 static_assert(S03_MIN_IDLE_MS == emu_cfg::P06_T_PULSE_MIN_MS, "SIG-1 S03_MIN_IDLE_MS must equal BC-1 P06");
 static_assert(S03_MIN_PULSE_MS == emu_cfg::P06_T_PULSE_MIN_MS, "SIG-1 S03_MIN_PULSE_MS must equal BC-1 P06");
@@ -48,7 +49,7 @@ static emu::EmuLogRecord g_logq[LOGQ_N];
 static uint8_t g_logHead = 0, g_logTail = 0;
 static uint16_t g_logDrops = 0;
 
-static bool g_wPm = false, g_wEv1 = false, g_wEvl = false;   // last values written to the pins
+static bool g_wPm = false, g_wEv1 = false, g_wEvl = false, g_wEvhw = false;   // last values written to the pins
 static uint16_t g_lastLoggedN = 0;
 static uint16_t g_lastOvf = 0;
 static uint32_t g_lastPulseLogMs = 0;
@@ -75,11 +76,18 @@ static void printCause(uint8_t c) {
     case emu::CAUSE_C2_DLV_ERR:    Serial.print(F(" cause=C2")); break;
     case emu::CAUSE_C3_DOSER_STOP: Serial.print(F(" cause=C3")); break;
     case emu::CAUSE_C4_LEVEL_ERR:  Serial.print(F(" cause=C4")); break;
+    case emu::CAUSE_C5_HW_DONE:    Serial.print(F(" cause=C5")); break;
     case emu::CAUSE_X1_STOP_B5:    Serial.print(F(" cause=X1")); break;
     case emu::CAUSE_X2_STOP_DOSE_KEY: Serial.print(F(" cause=X2")); break;
     case emu::CAUSE_X3_RESET:      Serial.print(F(" cause=X3")); break;
+    case emu::CAUSE_X4_STOP_HW:    Serial.print(F(" cause=X4")); break;
     default: break;
   }
+}
+static void printKey(uint8_t key) {   // " k=B1".." k=B5", or " k=HW" for hot water
+  Serial.print(F(" k="));
+  if (key == emu::KEY_HW) Serial.print(F("HW"));
+  else { Serial.print('B'); Serial.print(key); }
 }
 static void printN(const emu::EmuLogRecord& r) { Serial.print(F(" n=")); Serial.print(r.n); }
 static void printMode(uint8_t m) {
@@ -98,29 +106,34 @@ static void printRecord(const emu::EmuLogRecord& r) {
     case emu::EV_REFILL_OFF: Serial.print(F("REFILL_OFF")); break;
     case emu::EV_LEVEL_ERR:  Serial.print(F("LEVEL_ERR")); printN(r); printCause(r.cause); break;
     case emu::EV_KEY:
-      Serial.print(F("KEY "));
-      if (r.act == emu::ACT_ACK) { Serial.print(F("act=ACK k=B")); Serial.print(r.key); break; }
-      Serial.print(F("k=B")); Serial.print(r.key);
+      Serial.print(F("KEY"));
+      if (r.act == emu::ACT_ACK) { Serial.print(F(" act=ACK")); printKey(r.key); break; }
+      printKey(r.key);
       Serial.print(F(" act="));
       switch (r.act) {
         case emu::ACT_START:      Serial.print(F("START")); break;
         case emu::ACT_STOP:       Serial.print(F("STOP")); break;
         case emu::ACT_START_CONT: Serial.print(F("START_CONT")); break;
+        case emu::ACT_TO_CONT:    Serial.print(F("TO_CONT")); break;
         default:                  Serial.print(F("IGNORE")); break;
       }
       break;
-    case emu::EV_KEY_HOLD:   Serial.print(F("KEY_HOLD k=B")); Serial.print(r.key); break;
-    case emu::EV_DLV_ON:     Serial.print(F("DLV_ON k=B")); Serial.print(r.key); printMode(r.mode); break;
+    case emu::EV_KEY_HOLD:   Serial.print(F("KEY_HOLD")); printKey(r.key); break;
+    case emu::EV_DLV_ON:     Serial.print(F("DLV_ON")); printKey(r.key); printMode(r.mode); break;
     case emu::EV_DOSER_OK:   Serial.print(F("DOSER_OK")); printN(r); break;
     case emu::EV_DOSER_ERR:  Serial.print(F("DOSER_ERR")); printN(r); printCause(r.cause); break;
-    case emu::EV_DOSE_DONE:  Serial.print(F("DOSE_DONE k=B")); Serial.print(r.key); printN(r); printCause(r.cause); break;
+    case emu::EV_DOSE_DONE:  Serial.print(F("DOSE_DONE")); printKey(r.key); printN(r); printCause(r.cause); break;
     case emu::EV_STOP_B5:    Serial.print(F("STOP_B5")); printN(r); if (r.mode == emu::MODE_CONT) printMode(r.mode); printCause(r.cause); break;
     case emu::EV_STOP_DOSE_KEY: Serial.print(F("STOP_B")); Serial.print(r.key); printN(r); if (r.mode == emu::MODE_CONT) printMode(r.mode); printCause(r.cause); break;
     case emu::EV_DLV_ERR:    Serial.print(F("DLV_ERR")); printN(r); if (r.mode == emu::MODE_CONT) printMode(r.mode); printCause(r.cause); break;
+    case emu::EV_HW_ON:      Serial.print(F("HW_ON")); break;
+    case emu::EV_HW_DONE:    Serial.print(F("HW_DONE")); printCause(r.cause); break;
+    case emu::EV_STOP_HW:    Serial.print(F("STOP_HW")); printCause(r.cause); break;
     case emu::EV_OUT:
       Serial.print(F("OUT pm=")); Serial.print(r.pm);
       Serial.print(F(" ev1=")); Serial.print(r.ev1);
       Serial.print(F(" evl=")); Serial.print(r.evl);
+      Serial.print(F(" evhw=")); Serial.print(r.evhw);
       printCause(r.cause);
       break;
     default:                 Serial.print(F("?")); break;
@@ -145,7 +158,7 @@ static void printBanner() {
   Serial.print(F("  signals ")); Serial.print(F(EMU_SIG_VERSION));
   Serial.println();
   Serial.println(F("# board: Uno-compatible clone ATmega328P (user-selected); pins PROVISIONAL (X2 route, 817 Module topology)"));
-  Serial.println(F("# NOT hardware-tested. Doses are configured values, not measured on the Aurelia"));
+  Serial.println(F("# NOT hardware-tested. Doses set to the pour times of the real board on 28 Dec 2026 (E33)"));
   Serial.print(F("# P01 T_BOOT_ms=")); Serial.print(p.bootMs); Serial.println(F(" proposed"));
   Serial.print(F("# P02 T_KEY_DEBOUNCE_ms=")); Serial.print(p.keyDebounceMs); Serial.println(F(" proposed"));
   Serial.println(F("# P03 KEY_ACT_EDGE=PRESS pending(U7) fixed"));
@@ -156,6 +169,8 @@ static void printBanner() {
     Serial.print(F("# P07 dose B")); Serial.print(i + 1); Serial.print('='); Serial.print(emu_cfg::P07_DOSE_CC_G1[i]);
     Serial.print(F("cc pulses=")); Serial.println(p.dosePulses[i]);
   }
+  Serial.print(F("# P34 HOT_WATER_s=")); Serial.print(p.hotWaterMs / 1000UL); Serial.println(F(" user choice, not measured on the board"));
+  Serial.print(F("# P35 HOT_WATER_SECOND_PRESS=")); Serial.print(p.hotWaterSecondPress ? F("STOP") : F("IGNORE")); Serial.println(F(" user choice"));
   Serial.print(F("# P08 T_DOSER_WINDOW_ms=")); Serial.print(p.doserWindowMs); Serial.println(F(" manufacturer/design intent"));
   Serial.print(F("# P09 DOSER_MIN_PULSES=")); Serial.print(p.doserMinPulses); Serial.println(F(" proposed"));
   Serial.print(F("# P10 DOSER_ERR_ACTION=")); Serial.print(p.doserErrAction ? F("STOP") : F("CONTINUE")); Serial.println(F(" manufacturer/design intent"));
@@ -163,7 +178,7 @@ static void printBanner() {
   Serial.print(F("# P12 T_DELIVERY_MAX_ms=")); Serial.print(p.deliveryMaxMs); Serial.println(F(" manufacturer/design intent; key 5: user report"));
   Serial.println(F("# P13 MAX_TIME_ACTION=OFF+LATCH manufacturer/design intent fixed"));
   Serial.print(F("# P14 T_FLOW_STALL_ms=")); Serial.print(p.flowStallMs); Serial.println(F(" (0=disabled) pending(U6)"));
-  Serial.print(F("# P15 KEY5_IN_DOSE=")); Serial.print(p.key5InDose ? F("STOP") : F("IGNORE")); Serial.println(F(" proposed pending(U1b)"));
+  Serial.print(F("# P15 KEY5_IN_DOSE=")); Serial.print(p.key5InDose == emu_cfg::KEY5_DOSE_TO_CONTINUOUS ? F("TO_CONTINUOUS") : (p.key5InDose ? F("STOP") : F("IGNORE"))); Serial.println(F(" user report"));
   Serial.print(F("# P16 KEY5_IN_IDLE=")); Serial.print(p.key5InIdle ? F("START_CONTINUOUS") : F("IGNORE")); Serial.println(F(" user report"));
   Serial.print(F("# P17 DOSE_KEY_IN_DELIVERY=")); Serial.print(p.doseKeyInDelivery ? F("STOP") : F("IGNORE")); Serial.println(F(" proposed pending(U2)"));
   Serial.print(F("# P32 OTHER_DOSE_KEY_IN_DOSE=")); Serial.print(p.otherKeyInDose ? F("STOP") : F("IGNORE")); Serial.println(F(" proposed pending"));
@@ -212,7 +227,7 @@ static void pumpNtc(uint32_t nowMs) {
 }
 #endif
 
-// ---- Group 1 key scan (KeyScan.h): one common LOW at a time, never blocking -------------------------------------
+// ---- key scan (KeyScan.h): one common LOW at a time, never blocking ----------------------------------------------
 static void driveKeyCommon(uint8_t slot) {
   digitalWrite(PIN_KEY_COM[slot], LOW);   // the latch is already LOW: a common is never driven HIGH
   pinMode(PIN_KEY_COM[slot], OUTPUT);
@@ -229,11 +244,12 @@ static void scanKeys() {
 
 // ---- setup / loop -----------------------------------------------------------------------------------------------
 static void writeOutputs() {
-  // Pins change only when the controller's logical output changes (BC-1 I2). PM = EV1 OR EVL is computed in the controller.
-  const bool pm = g_ctrl.pm(), ev1 = g_ctrl.ev1(), evl = g_ctrl.evl();
+  // Pins change only when the controller's logical output changes (BC-1 I2). PM = EV1 OR EVL OR EVHW comes from the controller.
+  const bool pm = g_ctrl.pm(), ev1 = g_ctrl.ev1(), evl = g_ctrl.evl(), evhw = g_ctrl.evhw();
   if (pm != g_wPm)   { digitalWrite(PIN_S06_OUT_PM,  pm  ? OUT_ON_LEVEL : OUT_OFF_LEVEL); g_wPm = pm; }
   if (ev1 != g_wEv1) { digitalWrite(PIN_S07_OUT_EV1, ev1 ? OUT_ON_LEVEL : OUT_OFF_LEVEL); g_wEv1 = ev1; }
   if (evl != g_wEvl) { digitalWrite(PIN_S08_OUT_EVL, evl ? OUT_ON_LEVEL : OUT_OFF_LEVEL); g_wEvl = evl; }
+  if (evhw != g_wEvhw) { digitalWrite(PIN_S14_OUT_EVHW, evhw ? OUT_ON_LEVEL : OUT_OFF_LEVEL); g_wEvhw = evhw; }
 }
 
 void setup() {
@@ -241,6 +257,7 @@ void setup() {
   digitalWrite(PIN_S06_OUT_PM, OUT_OFF_LEVEL);  pinMode(PIN_S06_OUT_PM, OUTPUT);
   digitalWrite(PIN_S07_OUT_EV1, OUT_OFF_LEVEL); pinMode(PIN_S07_OUT_EV1, OUTPUT);
   digitalWrite(PIN_S08_OUT_EVL, OUT_OFF_LEVEL); pinMode(PIN_S08_OUT_EVL, OUTPUT);
+  digitalWrite(PIN_S14_OUT_EVHW, OUT_OFF_LEVEL); pinMode(PIN_S14_OUT_EVHW, OUTPUT);
   // Inputs per SIG-1: key lines and S04 INPUT_PULLUP; S03 INPUT only (never INPUT_PULLUP: the adapter's external 47 kohm is the pull-up).
   pinMode(PIN_KEY_LINE5, PINMODE_KEY_LINE);
   pinMode(PIN_KEY_LINE7, PINMODE_KEY_LINE);

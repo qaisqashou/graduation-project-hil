@@ -1,4 +1,4 @@
-// EmulatorController.cpp -- portable controller for Group 1 keys 1-5. Implements BC-1 r1.1 extended by BC-2 r1.
+// EmulatorController.cpp -- portable controller for Group 1 keys 1-5 and hot water. Implements BC-1 r1.1 extended by BC-2 r3.
 // See EmulatorController.h. No Arduino.h, no STL, no heap, no exceptions.
 //
 // Citation key: Txx / Pxx / Ixx / Xx / Cx = BC-1 r1.1 (docs/aurelia-emulator/03_behavior_contract.md);
@@ -35,6 +35,8 @@ EmuParams EmuParams::defaults() {
   p.refillInDelivery = emu_cfg::P23_REFILL_IN_DELIVERY;
   p.key5InCont       = emu_cfg::P30_KEY5_IN_CONT;
   p.keyHoldMs        = emu_cfg::P31_T_KEY_HOLD_MS;
+  p.hotWaterMs       = emu_cfg::P34_HOT_WATER_S * 1000UL;
+  p.hotWaterSecondPress = emu_cfg::P35_HOT_WATER_SECOND_PRESS;
   return p;
 }
 
@@ -97,9 +99,9 @@ EmulatorController::EmulatorController()
       region_(REGION_BOOT), g1_(G1_IDLE), lvl_(LVL_OK),
       latestUs_(0), usValid_(false),
       tBoot_(0), tOn_(0), tRefill_(0), tLastPulse_(0), n_(0), doserChecked_(false),
-      doseKey_(0), cutWasCont_(false), holdLogged_(0),
-      outEv1_(false), outEvl_(false), outPm_(false), lastCause_(CAUSE_NONE) {
-  for (uint8_t i = 0; i < 5; i++) { key_[i].reset(false, 0); keyPressedAt_[i] = 0; }
+      doseKey_(0), cutWasCont_(false), hwRun_(false), tHwOn_(0), holdLogged_(0),
+      outEv1_(false), outEvl_(false), outEvhw_(false), outPm_(false), lastCause_(CAUSE_NONE) {
+  for (uint8_t i = 0; i < KEY_COUNT; i++) { key_[i].reset(false, 0); keyPressedAt_[i] = 0; }
   lp_.reset(false, 0);
   pf_.reset();
 }
@@ -118,10 +120,11 @@ void EmulatorController::emit(EmuEvent ev, EmuCause cause, uint8_t key, uint8_t 
   r.pm = outPm_;
   r.ev1 = outEv1_;
   r.evl = outEvl_;
+  r.evhw = outEvhw_;
   log_(logCtx_, r);
 }
 
-// T01: reset / power-on -> BOOT. EV1, EVL, PM OFF; inputs ignored until P01 (T02). I4/T39: key filters start RELEASED.
+// T01: reset / power-on -> BOOT. EV1, EVL, EVHW, PM OFF; inputs ignored until P01 (T02). I4/T39: key filters start RELEASED.
 void EmulatorController::begin(uint32_t nowMs, const EmuParams& params, EmuLogFn logFn, void* logCtx) {
   p_ = params;
   log_ = logFn;
@@ -130,17 +133,18 @@ void EmulatorController::begin(uint32_t nowMs, const EmuParams& params, EmuLogFn
   region_ = REGION_BOOT;
   g1_ = G1_IDLE;
   lvl_ = LVL_OK;
-  for (uint8_t i = 0; i < 5; i++) { key_[i].reset(false, nowMs); keyPressedAt_[i] = nowMs; }
+  for (uint8_t i = 0; i < KEY_COUNT; i++) { key_[i].reset(false, nowMs); keyPressedAt_[i] = nowMs; }
   holdLogged_ = 0;
   doseKey_ = 0;
+  hwRun_ = false;
   lp_.reset(false, nowMs);  // "The level reads DRY until the first stable reading" (BC-1 4.3)
   pf_.reset();
   usValid_ = false;
   tBoot_ = nowMs;
-  tOn_ = tRefill_ = tLastPulse_ = nowMs;
+  tOn_ = tRefill_ = tLastPulse_ = tHwOn_ = nowMs;
   n_ = 0;
   doserChecked_ = false;
-  outEv1_ = outEvl_ = outPm_ = false;
+  outEv1_ = outEvl_ = outEvhw_ = outPm_ = false;
   lastCause_ = CAUSE_NONE;
   emit(EV_BOOT, CAUSE_X3_RESET, 0, ACT_NONE, MODE_NONE, 0);  // T41: cause X3 is logged on the boot banner
 }
@@ -172,13 +176,15 @@ void EmulatorController::endDelivery(uint32_t now, G1State next, EmuEvent ev, Em
   cutWasCont_ = (mode == MODE_CONT);
 }
 
-// T12 / T36: refill limit -> HALT. EV1, EVL, PM OFF. Only a reset recovers (T13, P22, E20, E07).
+// T12 / T36: refill limit -> HALT. EV1, EVL, EVHW, PM OFF: the manual halts "all the functions" (E20).
+// Only a reset recovers (T13, P22, E20, E07).
 void EmulatorController::haltLevelError(uint32_t now) {
   (void)now;
   if (!delivering(g1_)) n_ = 0;
   region_ = REGION_HALT;
   g1_ = G1_IDLE;
   doseKey_ = 0;
+  hwRun_ = false;
   lastCause_ = CAUSE_C4_LEVEL_ERR;
   emit(EV_LEVEL_ERR, CAUSE_C4_LEVEL_ERR, 0, ACT_NONE, MODE_NONE, 0);
 }
@@ -219,7 +225,7 @@ void EmulatorController::onPulse(uint32_t now) {
   }
 }
 
-// Key 5, S02 (the manual/continuous key; dashboard "Stop"). T30, T30c, T32, T34.
+// Key 5, S02 (the manual/continuous key; dashboard "Stop"). T30, T30c, T30d, T32, T34.
 void EmulatorController::onKey5(uint32_t now) {
   switch (g1_) {
     case G1_ERRLATCH:  // T34 / P19: consumed as an acknowledgement; P33: after key 5's own cut-off it also restarts the water
@@ -246,8 +252,14 @@ void EmulatorController::onKey5(uint32_t now) {
         emit(EV_KEY, CAUSE_NONE, 5, ACT_IGNORE, MODE_CONT, 0);
       }
       break;
-    default:           // G1_ONSET, G1_DOSE, G1_NOFLOW: T30 / P15
-      if (p_.key5InDose == emu_cfg::KEY_STOP) {
+    default:           // G1_ONSET, G1_DOSE, G1_NOFLOW: P15
+      if (p_.key5InDose == emu_cfg::KEY5_DOSE_TO_CONTINUOUS) {
+        // T30d: the dose is dropped and the same pour goes on as a key 5 delivery, so the next key 5 press ends it (T30c).
+        // EV1 and PM do not move. tOn_ is kept: P12 limits the whole pour to 120 s from its start (proposed).
+        emit(EV_KEY, CAUSE_NONE, 5, ACT_TO_CONT, MODE_DOSE, 0);
+        g1_ = G1_CONT;
+        doseKey_ = 0;
+      } else if (p_.key5InDose == emu_cfg::KEY_STOP) {  // T30
         emit(EV_KEY, CAUSE_NONE, 5, ACT_STOP, MODE_DOSE, 0);
         endDelivery(now, G1_IDLE, EV_STOP_B5, CAUSE_X1_STOP_B5, MODE_DOSE);
       } else {
@@ -282,6 +294,28 @@ void EmulatorController::onDoseKey(uint32_t now, uint8_t key) {
   }
 }
 
+// Hot-water key. One press runs EVHW for P34, a second press ends it early (P35). It neither reads nor changes the Group 1
+// state: hot water can run during a coffee (manual 6.6), and it does not clear a Group 1 error (proposed).
+void EmulatorController::onHotWaterKey(uint32_t now) {
+  if (!hwRun_) {
+    hwRun_ = true;
+    tHwOn_ = now;
+    emit(EV_KEY, CAUSE_NONE, KEY_HW, ACT_START, MODE_NONE, 0);
+    emit(EV_HW_ON, CAUSE_NONE, KEY_HW, ACT_NONE, MODE_NONE, 0);
+  } else if (p_.hotWaterSecondPress == emu_cfg::KEY_STOP) {
+    emit(EV_KEY, CAUSE_NONE, KEY_HW, ACT_STOP, MODE_NONE, 0);
+    endHotWater(EV_STOP_HW, CAUSE_X4_STOP_HW);
+  } else {
+    emit(EV_KEY, CAUSE_NONE, KEY_HW, ACT_IGNORE, MODE_NONE, 0);
+  }
+}
+
+void EmulatorController::endHotWater(EmuEvent ev, EmuCause cause) {
+  hwRun_ = false;
+  lastCause_ = cause;
+  emit(ev, cause, KEY_HW, ACT_NONE, MODE_NONE, 0);
+}
+
 // BC-1 4.2 output equations, I1, I2. Written (and logged) only when a value changes.
 void EmulatorController::computeOutputs(uint32_t now) {
   (void)now;
@@ -289,17 +323,20 @@ void EmulatorController::computeOutputs(uint32_t now) {
   const bool ev1 = run && delivering(g1_);
   const bool suspend = (p_.refillInDelivery == emu_cfg::REFILL_IN_DELIVERY_SUSPEND) && ev1;  // P23
   const bool evl = run && (lvl_ == LVL_REFILL) && !suspend;
-  const bool pm = ev1 || evl;  // I1: PM = EV1 OR EVL, P05 = P26 = 0
-  if (ev1 != outEv1_ || evl != outEvl_ || pm != outPm_) {
+  const bool evhw = run && hwRun_;
+  const bool pm = ev1 || evl || evhw;  // I1: PM = EV1 OR EVL OR EVHW, P05 = P26 = 0
+  if (ev1 != outEv1_ || evl != outEvl_ || evhw != outEvhw_ || pm != outPm_) {
     outEv1_ = ev1;
     outEvl_ = evl;
+    outEvhw_ = evhw;
     outPm_ = pm;
     emit(EV_OUT, lastCause_, 0, ACT_NONE, MODE_NONE, 0);  // I3: every output change is logged with its cause
   }
 }
 
 // One evaluation, BC-1 section 4.4:
-//   1 sample and condition; 2 timers (refill, delivery, doser window); 3 accepted pulses; 4 level; 5 keys (key 5 before 1..4); 6 outputs.
+//   1 sample and condition; 2 timers (refill, delivery, doser window, hot water); 3 accepted pulses; 4 level;
+//   5 keys (key 5 before 1..4; hot water on its own); 6 outputs.
 void EmulatorController::update(uint32_t nowMs, uint32_t nowUs, uint8_t keys, bool s04Wet) {
   nowMs_ = nowMs;
   lastCause_ = CAUSE_NONE;
@@ -308,7 +345,7 @@ void EmulatorController::update(uint32_t nowMs, uint32_t nowUs, uint8_t keys, bo
   if (!usValid_) { latestUs_ = nowUs; usValid_ = true; }
   else if ((int32_t)(nowUs - latestUs_) > 0) latestUs_ = nowUs;  // never poll earlier than an already-seen edge
   uint8_t pressed = 0;  // keys newly accepted as PRESSED in this evaluation
-  for (uint8_t k = 1; k <= 5; k++) {
+  for (uint8_t k = 1; k <= KEY_COUNT; k++) {
     if (key_[k - 1].sample((keys & keyBit(k)) != 0, nowMs, p_.keyDebounceMs) > 0) {  // P02
       pressed |= keyBit(k);
       keyPressedAt_[k - 1] = nowMs;
@@ -320,7 +357,7 @@ void EmulatorController::update(uint32_t nowMs, uint32_t nowUs, uint8_t keys, bo
   uint16_t pulses = pf_.takeAccepted();
 
   // T42 / P31: a key held PRESSED for P31 logs KEY_HOLD once (log only; programming is not emulated).
-  for (uint8_t k = 1; k <= 5; k++) {
+  for (uint8_t k = 1; k <= KEY_COUNT; k++) {
     if (key_[k - 1].stable() && !(holdLogged_ & keyBit(k)) && elapsedAtLeast(nowMs, keyPressedAt_[k - 1], p_.keyHoldMs)) {
       holdLogged_ |= keyBit(k);
       emit(EV_KEY_HOLD, CAUSE_NONE, k, ACT_NONE, MODE_NONE, 0);
@@ -342,7 +379,7 @@ void EmulatorController::update(uint32_t nowMs, uint32_t nowUs, uint8_t keys, bo
     return;
   }
 
-  // ---- 2. timers: refill limit (T12/T36), delivery limit (T28), doser window (T24/T25/T27) --
+  // ---- 2. timers: refill limit (T12/T36), delivery limit (T28), doser window (T24/T25/T27), hot water (P34) --
   if (lvl_ == LVL_REFILL && elapsedAtLeast(nowMs, tRefill_, p_.refillMaxMs)) {
     haltLevelError(nowMs);  // HALT pre-empts everything (BC-1 4.4)
     computeOutputs(nowMs);
@@ -378,6 +415,8 @@ void EmulatorController::update(uint32_t nowMs, uint32_t nowUs, uint8_t keys, bo
     }
   }
 
+  if (hwRun_ && elapsedAtLeast(nowMs, tHwOn_, p_.hotWaterMs)) endHotWater(EV_HW_DONE, CAUSE_C5_HW_DONE);
+
   // ---- 3. accepted pulses (T23, T26, T29; T35 outside delivering states) ---------------------
   while (pulses > 0) {
     onPulse(nowMs);
@@ -394,7 +433,7 @@ void EmulatorController::update(uint32_t nowMs, uint32_t nowUs, uint8_t keys, bo
     emit(EV_REFILL_OFF, CAUSE_NONE, 0, ACT_NONE, MODE_NONE, 0);
   }
 
-  // ---- 5. keys: only one per evaluation, key 5 first, then the lowest dose key (P18, T40) ----------
+  // ---- 5. keys: one Group 1 key per evaluation, key 5 first, then the lowest dose key (P18, T40). Hot water is separate --
   bool taken = false;
   if (pressed & keyBit(5)) { onKey5(nowMs); taken = true; }
   for (uint8_t k = 1; k <= 4; k++) {
@@ -402,6 +441,7 @@ void EmulatorController::update(uint32_t nowMs, uint32_t nowUs, uint8_t keys, bo
     if (taken) emit(EV_KEY, CAUSE_NONE, k, ACT_IGNORE, MODE_NONE, 0);  // tie rule, dropped
     else { onDoseKey(nowMs, k); taken = true; }
   }
+  if (pressed & keyBit(KEY_HW)) onHotWaterKey(nowMs);
 
   // ---- 6. compute the outputs (I2: once per evaluation), write the ones that changed, log --------
   computeOutputs(nowMs);

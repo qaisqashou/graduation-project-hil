@@ -114,6 +114,17 @@ Board revision for every row: `04900714 / 8NS00714` from a user screenshot. The 
 | E28 | Operator account of cold startup, 2026-11-28 | Unassigned | Water cold, tank empty | Startup and refill | EVL and PM indicated ON during virtual refill. At full level EVL indicated OFF while PM still indicated ON. No physical pump was connected. | See E29 for the follow-up observation window | Operator observation | Pump channel LED identified in follow-up E29. Other valve states and corresponding telemetry unknown | User report (development evidence) |
 | E29 | Operator follow-up, 2026-11-28 | Unassigned | HIL bench, no physical pump | Virtual refill reached full level | Operator identified the channel 3 (SO3) LED on the isolated AC detector and reported that the pump indication stayed ON after EVL went OFF at full level. At the end of an estimated 3–5 min of observation SO3 was still ON, and the Aurelia display showed `MACHINE READY` with no error visible. | Elapsed time estimated by operator. Start of timing and eventual SO3 off time unknown | Visual observation | PM detector channel 3. No simultaneous dashboard reading or board-output measurement supplied. | User report (development evidence) |
 | E30 | Operator follow-up, 2026-11-28 | Unassigned | Bench without physical pump. Display showed `MACHINE READY` and refill valve EVL was OFF at the time of measurement. | Pump-channel voltage check | Operator reported 205 V AC between Aurelia AC output pin 5 (PM) and a point called “GND”. | AC volts mode, elapsed time unspecified | Operator-reported meter reading | Physical identity of “GND” unresolved. E01 used machine neutral as its reference. | User report (development evidence) |
+| E31 | [Dashboard screenshot](01_evidence_E31.png) sent by the user, 2026-12-28 15:55 local. Test `G1_B5_STOP_001`, that afternoon's version | Unassigned (no saved telemetry) | Real board on the HIL bench. G1 button 3 dose running. | Button 5 pressed by the test, 1.6 s into the delivery | EV1 did not close after the press. It was next reported closed 92.8 s into the delivery. | s after EV1 opened | Telemetry every 500 ms | EV1 detector channel → Mega D22 → dashboard. **What closed EV1 at 92.8 s was not recorded.** The test text says the board ended it, which is the dashboard's inference. A second press is not excluded. | HIL command/telemetry |
+| E32 | User statement, 2026-12-28 evening, about E31 | — | Real board, coffee dose running | Button 5 pressed, then pressed again | “if u press it first time it work second time it stop”: the first press keeps the water on, the second press stops it | None given | Recollection | Not stated | user report |
+| E33 | [Dashboard screenshot](01_evidence_E33.png) sent by the user, 2026-12-28 16:36 local. Automatic tests for G1 buttons 1 to 5 and hot water | Unassigned (no saved telemetry) | Real board on the HIL bench. Each test starts from an idle group. | Buttons 1 to 4 pressed once each. Button 5 and ✱ each pressed, then pressed again. | Buttons 1 to 4: EV1 and PM on 0.3 to 0.5 s after the press. The doses ended by themselves after 4.5, 7.0, 9.0 and 11.0 s. Button 5: pressed again at 23.0 s, EV1 closed 0.5 s later. ✱: EVHW on 0.4 s after the press, pressed again at 9.8 s, EVHW closed 0.2 s later. | s, from the dashboard's result text | Telemetry every 500 ms | EV1, EVHW and PM detector channels → Mega D22, D25 and D26 → dashboard. The volumes and the hot-water time programmed on the board were not recorded. | HIL command/telemetry |
+
+**December rows (E31 to E33).** Added on 28 December 2026 for the [current emulator sketch](08_group1_five_buttons.md). They are newer than the November cutoff above. The emulator uses these readings of them (inference):
+
+- **Button 5 during a dose turns it into a pour that runs until the next press.** E31 shows the first press. E32 reports both.
+- **The second press of ✱ very probably closed EVHW.** The board's own timer could also have ended in the same half second.
+- **The hot-water time programmed on the board is probably longer than 9 s,** because EVHW was still on just before the second press.
+- **Relay 8 does not press button 4.** That dose ends after 11.0 s, and the button 5 pour ran for 23 s. This speaks against the second route in dispute X2. Continuity check C1b is still open.
+- **The four dose times of E33 set the emulator's doses** since sketch fw9 (user request, 28 December 2026). E33 is therefore development data for these times. It cannot also count as a comparison of the emulator with the board.
 
 ## 4. End-to-end HIL trace
 
@@ -146,6 +157,8 @@ Board revision for every row: `04900714 / 8NS00714` from a user screenshot. The 
 - **Board-side evidence for Stop: none.** The “Stop” label is a dashboard label ([brewControl L18](../../hil-dashboard/src/domain/brewControl.js)). E09 only records that shorting BTN20 1↔7 made the machine react “as G1 button 5”. The manual's “continuous” key (E19, E21) may be that button, but this is inference (§9-A1). If button 5 is a continuous start/stop key, a “Stop” sent while the group is idle could **start** a continuous delivery (inference; G1B5-IDLE capture).
 
 ## 5. Stop press vs board-initiated stop
+
+> **Newer evidence, 28 December 2026.** The table below is the November status. For rows (a) and (b1), see E31 to E33 in section 3.
 
 | Question | Evidence | Status |
 |---|---|---|

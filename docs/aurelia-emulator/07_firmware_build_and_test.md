@@ -2,7 +2,7 @@
 
 > **November emulator study.** The setup and assumptions below belong to that run. For the working real board, see the [December bench status](../aurelia-hil/10_test_scenarios_and_fault_injection.md#current-bench-status) and [Group 1 flow result](../aurelia-hil/10_test_scenarios_and_fault_injection.md#group-1-bench-result).
 
-> **Five buttons, 26 December 2026.** [All five Group 1 buttons](08_group1_five_buttons.md) extends this document. Where they differ, use the newer page.
+> **Five buttons and hot water, December 2026.** This page records the November firmware fw3. The current sketch is fw9. Its build and test results are in [Five Group 1 buttons and hot water](08_group1_five_buttons.md#6-tests).
 
 **Run EMU-G1B1** · 27 November 2026 · Firmware candidate **fw3** · **BC-1 r1.1** and **SIG-1 r2.1**
 
